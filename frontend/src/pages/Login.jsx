@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
-  Layers,
+  Cloud,
   Mail,
   Lock,
   Eye,
@@ -49,10 +49,10 @@ const Login = () => {
 
           <div className="relative space-y-6">
             <Link to="/" className="inline-flex items-center space-x-2.5">
-              <div className="h-9 w-9 rounded-xl bg-white text-[#3730A3] flex items-center justify-center font-bold shadow-md">
-                <Layers className="h-5 w-5" />
+              <div className="h-9 w-9 rounded-xl bg-white flex items-center justify-center font-bold shadow-md p-0.5">
+                <img src="/logo.png" alt="CloudForms" className="h-full w-full object-contain" />
               </div>
-              <span className="text-xl font-bold tracking-tight text-white">FormCraft</span>
+              <span className="text-xl font-bold tracking-tight text-white">CloudForms</span>
             </Link>
 
             <div className="pt-4 space-y-2">
@@ -75,7 +75,7 @@ const Login = () => {
               </div>
               <div className="flex items-center space-x-2.5">
                 <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-                <span>Instant live share links & unique slugs</span>
+                <span>Instant live share links for anyone</span>
               </div>
             </div>
           </div>
@@ -88,7 +88,7 @@ const Login = () => {
               ))}
             </div>
             <p className="text-xs text-indigo-100 italic leading-relaxed">
-              "FormCraft makes designing forms and inspecting responses lightning fast."
+              "CloudForms makes designing forms and inspecting responses lightning fast."
             </p>
             <p className="text-[11px] text-indigo-300 font-semibold">— Sarah K., Product Team Lead</p>
           </div>
@@ -99,7 +99,7 @@ const Login = () => {
           <div className="max-w-md w-full mx-auto space-y-6">
             <div className="space-y-1.5">
               <h3 className="text-2xl font-bold tracking-tight text-slate-900">
-                Sign In to FormCraft
+                Sign In to CloudForms
               </h3>
               <p className="text-xs sm:text-sm text-slate-500">
                 Enter your registered credentials to access your dashboard

@@ -1,5 +1,5 @@
 /**
- * Theme Presets and Configuration Schema for Custom Form Builder
+ * Theme Presets and Configuration Schema for CloudForms
  * 
  * Standard 13-property theme data structure:
  *  1. preset: 'minimal' | 'modern' | 'professional' | 'creative' | 'dark' | 'pastel' | 'elegant' | 'nature' | 'custom'

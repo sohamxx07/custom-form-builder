@@ -23,6 +23,8 @@ import {
   Image as ImageIcon,
   Check,
   Sparkles,
+  CreditCard,
+  Fingerprint,
 } from 'lucide-react';
 import { DEFAULT_THEME, sanitizeTheme, isThemeDark, isTextLight, isColorDark } from '../lib/themePresets';
 import { getFieldIconComponent } from '../lib/fieldIcons';
@@ -118,6 +120,17 @@ const PublicForm = () => {
     clearFieldError(fieldId);
   };
 
+  const handlePanChange = (fieldId, value) => {
+    const upper = value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+    handleInputChange(fieldId, upper);
+  };
+
+  const handleAadhaarChange = (fieldId, value) => {
+    const digits = value.replace(/\D/g, '').slice(0, 12);
+    const formatted = digits.replace(/(\d{4})(?=\d)/g, '$1 ').trim();
+    handleInputChange(fieldId, formatted);
+  };
+
   const handleCheckboxToggle = (fieldId, optionValue) => {
     setAnswers((prev) => {
       const current = Array.isArray(prev[fieldId]) ? prev[fieldId] : [];
@@ -185,6 +198,47 @@ const PublicForm = () => {
     setSubmitting(true);
     setSubmitError('');
     setValidationErrors({});
+
+    // Client-side pre-validation
+    const clientErrors = {};
+    const formFields = form?.fields || [];
+    for (const f of formFields) {
+      const val = answers[f.id];
+      const isMissing = val === undefined || val === null || val === '' || (Array.isArray(val) && val.length === 0);
+
+      if (f.required && isMissing) {
+        clientErrors[f.id] = `"${f.label}" is required.`;
+        continue;
+      }
+
+      if (!isMissing) {
+        if (f.type === 'pan') {
+          const strVal = String(val).trim().toUpperCase();
+          const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+          if (!panRegex.test(strVal)) {
+            clientErrors[f.id] = `Please enter a valid 10-character PAN Card number (e.g. ABCDE1234F) for "${f.label}".`;
+          }
+        } else if (f.type === 'aadhaar') {
+          const digits = String(val).replace(/\s+/g, '').trim();
+          const aadhaarRegex = /^[2-9][0-9]{11}$/;
+          if (!aadhaarRegex.test(digits)) {
+            clientErrors[f.id] = `Please enter a valid 12-digit Aadhaar number (cannot start with 0 or 1) for "${f.label}".`;
+          }
+        } else if (f.type === 'email') {
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!emailRegex.test(String(val).trim())) {
+            clientErrors[f.id] = `Please enter a valid email address for "${f.label}".`;
+          }
+        }
+      }
+    }
+
+    if (Object.keys(clientErrors).length > 0) {
+      setValidationErrors(clientErrors);
+      setSubmitError('Please correct the highlighted errors before submitting.');
+      setSubmitting(false);
+      return;
+    }
 
     try {
       const response = await api.post(`/public/forms/${slug}/submit`, {
@@ -356,7 +410,7 @@ const PublicForm = () => {
           </CardHeader>
           <CardFooter className="pt-2">
             <Button asChild className="w-full">
-              <Link to="/">Go to FormCraft Home</Link>
+              <Link to="/">Go to CloudForms Home</Link>
             </Button>
           </CardFooter>
         </Card>
@@ -440,9 +494,13 @@ const PublicForm = () => {
               </Button>
             </div>
           </CardContent>
-          <div className="px-6 py-3 border-t border-black/5 flex items-center justify-center gap-1.5 text-xs opacity-60">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Form submitted securely via FormCraft</span>
+          <div className="px-6 py-3 border-t border-black/5 flex flex-col sm:flex-row items-center justify-center gap-1.5 text-xs opacity-60">
+            <div className="flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Form submitted securely via CloudForms</span>
+            </div>
+            <span className="hidden sm:inline">•</span>
+            <span className="text-[11px]">A product by CloudRegex Infotech Pvt Ltd</span>
           </div>
         </Card>
       </div>
@@ -652,6 +710,56 @@ const PublicForm = () => {
                         style={inputStyle}
                         data-dark={isDark ? "true" : "false"}
                       />
+                    )}
+
+                    {/* PAN Card Input */}
+                    {field.type === 'pan' && (
+                      <div className="space-y-1.5">
+                        <div className="relative">
+                          <Input
+                            type="text"
+                            value={fieldAnswer || ''}
+                            onChange={(e) => handlePanChange(field.id, e.target.value)}
+                            placeholder={field.placeholder || 'e.g. ABCDE1234F'}
+                            maxLength={10}
+                            autoCapitalize="characters"
+                            autoCorrect="off"
+                            className="h-11 pl-10 pr-3.5 text-sm font-mono tracking-wider uppercase transition-all focus-visible:ring-2"
+                            style={inputStyle}
+                            data-dark={isDark ? "true" : "false"}
+                          />
+                          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none opacity-50">
+                            <CreditCard className="w-4 h-4" />
+                          </div>
+                        </div>
+                        <p className="text-[11px] opacity-60 flex items-center gap-1">
+                          <span>Format: 5 letters, 4 numbers, 1 letter (e.g. ABCDE1234F)</span>
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Aadhaar Number Input */}
+                    {field.type === 'aadhaar' && (
+                      <div className="space-y-1.5">
+                        <div className="relative">
+                          <Input
+                            type="text"
+                            value={fieldAnswer || ''}
+                            onChange={(e) => handleAadhaarChange(field.id, e.target.value)}
+                            placeholder={field.placeholder || 'e.g. 2345 6789 0123'}
+                            maxLength={14}
+                            className="h-11 pl-10 pr-3.5 text-sm font-mono tracking-wider transition-all focus-visible:ring-2"
+                            style={inputStyle}
+                            data-dark={isDark ? "true" : "false"}
+                          />
+                          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none opacity-50">
+                            <Fingerprint className="w-4 h-4" />
+                          </div>
+                        </div>
+                        <p className="text-[11px] opacity-60 flex items-center gap-1">
+                          <span>12-digit number (cannot start with 0 or 1). Format validation only.</span>
+                        </p>
+                      </div>
                     )}
 
                     {/* 2. Email Address */}
@@ -1043,7 +1151,15 @@ const PublicForm = () => {
                     Never submit passwords or sensitive credentials through web forms.
                   </p>
                   <p className="text-xs opacity-60 mt-0.5">
-                    Powered by <strong className="font-semibold">FormCraft</strong>
+                    Powered by <strong className="font-semibold">CloudForms</strong> • A product by{' '}
+                    <a
+                      href="https://cloudregex.com/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline hover:opacity-100"
+                    >
+                      CloudRegex Infotech Pvt Ltd
+                    </a>
                   </p>
                 </div>
 

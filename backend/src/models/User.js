@@ -54,6 +54,9 @@ User.prototype.comparePassword = async function (candidatePassword) {
 
 User.associate = (models) => {
   User.hasMany(models.Form, { foreignKey: 'userId', as: 'forms' });
+  User.hasOne(models.UserUsage, { foreignKey: 'userId', as: 'usage', onDelete: 'CASCADE' });
+  User.hasMany(models.Subscription, { foreignKey: 'userId', as: 'subscriptions', onDelete: 'CASCADE' });
+  User.hasMany(models.Payment, { foreignKey: 'userId', as: 'payments', onDelete: 'CASCADE' });
 };
 
 module.exports = User;

@@ -27,37 +27,41 @@ const Landing = () => {
   };
 
   const fieldTypes = [
-    { name: 'Short Text', desc: 'Single-line text responses', tag: 'Text' },
-    { name: 'Email Address', desc: 'Validated email input', tag: 'Email' },
-    { name: 'Number', desc: 'Numeric values with limiters', tag: 'Number' },
-    { name: 'Date Picker', desc: 'Calendar date selection with validation', tag: 'Date' },
-    { name: 'Long Paragraph', desc: 'Multi-line detailed responses', tag: 'Textarea' },
-    { name: 'Dropdown Select', desc: 'Clean single selection menu', tag: 'Select' },
-    { name: 'Radio Choices', desc: 'Single option selection', tag: 'Radio' },
-    { name: 'Checkboxes', desc: 'Multi-select options list', tag: 'Checkbox' },
-    { name: 'File & Image Upload', desc: 'Upload images & files with live preview', tag: 'File' },
+    { name: 'Short Text', desc: 'Single-line answers for names, titles, and short notes', tag: 'Text' },
+    { name: 'Email Address', desc: 'Contact email input with automatic formatting check', tag: 'Email' },
+    { name: 'Phone & Number', desc: 'Numeric answers, telephone numbers, and quantities', tag: 'Number' },
+    { name: 'Date Picker', desc: 'Calendar date selection for appointments and events', tag: 'Calendar' },
+    { name: 'Long Paragraph', desc: 'Multi-line text area for feedback and detailed answers', tag: 'Paragraph' },
+    { name: 'Choice Menu', desc: 'Clean dropdown list to select one option', tag: 'Menu' },
+    { name: 'Single Choice', desc: 'Select one option from clear circular buttons', tag: 'Choice' },
+    { name: 'Checkboxes', desc: 'Multi-select options list for multiple answers', tag: 'Checkboxes' },
+    { name: 'File & Photo Upload', desc: 'Upload documents, receipts, or photos with live preview', tag: 'Upload' },
   ];
 
   const faqs = [
     {
-      q: 'Do respondents need an account to submit answers?',
-      a: 'No! Your published forms generate clean, public web links with unique slugs. Anyone with the link can view and submit answers on any desktop, tablet, or mobile phone without logging in.',
+      q: 'Do people filling out my form need to create an account or sign in?',
+      a: 'No! When you publish a form, you receive a direct, shareable web link. Anyone with the link can open, fill out, and submit answers from any mobile phone, tablet, or computer without signing up.',
     },
     {
-      q: 'What types of fields are supported in FormCraft?',
-      a: 'FormCraft supports 9 essential field types: Text, Email, Number, Date Picker, Textarea, Dropdown Select, Radio choices, Checkboxes (multi-select), and File/Image Upload with custom size limits, image thumbnail previews, and extension filters.',
+      q: 'What types of questions and answers can I include in my form?',
+      a: 'You can collect short text answers, email addresses, phone numbers, calendar dates, detailed feedback paragraphs, single-choice selection lists, multiple-choice checkboxes, and file or photo uploads with instant previews.',
     },
     {
-      q: 'Can I test my form before publishing it to the public?',
-      a: 'Yes! FormCraft includes a dedicated interactive Form Preview Mode where you can test-drive every field, upload test files, and inspect responsive layouts just like your respondents would.',
+      q: 'Can I test my form before sharing it with my audience?',
+      a: 'Yes! CloudForms includes an interactive Preview Mode where you can test-drive your form just like your respondents will experience it. You can even adjust questions and theme styling directly inside the preview.',
     },
     {
-      q: 'How are respondent answers organized and viewed?',
-      a: 'You get a real-time Responses Dashboard for each form. You can search by respondent ID or answers, sort submissions newest-first, and click to view full response details in an inspection modal.',
+      q: 'How do I view the answers submitted by respondents?',
+      a: 'All responses appear instantly in your private Responses Dashboard. You can search answers, organize submissions from newest to oldest, and click on any submission to view the complete details.',
     },
     {
-      q: 'Is there a limit on how many forms I can create?',
-      a: 'FormCraft is completely free for creators. You can create as many draft and published forms as you need.',
+      q: 'Can I customize the colors and appearance of my form?',
+      a: 'Yes! You can choose from pre-made themes or customize background colors, primary accent colors, fonts, and banner headers to match your personal or company style.',
+    },
+    {
+      q: 'Is there any fee or limit on how many forms I can create?',
+      a: 'CloudForms is completely free for creators. You can create as many draft and published forms as you need without any subscription limits.',
     },
   ];
 
@@ -119,11 +123,11 @@ const Landing = () => {
                 </div>
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  <span>Instant public URL slugs</span>
+                  <span>Instant shareable web links</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  <span>8 Interactive field types</span>
+                  <span>9+ Question types</span>
                 </div>
               </div>
             </div>
@@ -137,7 +141,7 @@ const Landing = () => {
                     <div className="h-3 w-3 rounded-full bg-red-500/80" />
                     <div className="h-3 w-3 rounded-full bg-amber-500/80" />
                     <div className="h-3 w-3 rounded-full bg-emerald-500/80" />
-                    <span className="text-[11px] font-mono text-slate-400 ml-2">formcraft.io/dashboard</span>
+                    <span className="text-[11px] font-mono text-slate-400 ml-2">cloudforms.io/dashboard</span>
                   </div>
                   <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-[10px] py-0">
                     Live Analytics
@@ -192,7 +196,7 @@ const Landing = () => {
                     </div>
                     <div>
                       <p className="font-semibold text-white">Client Onboarding Form</p>
-                      <p className="text-[10px] text-slate-400">slug: client-onboarding-x92</p>
+                      <p className="text-[10px] text-slate-400">link: cloudforms.com/forms/feedback</p>
                     </div>
                   </div>
                   <span className="text-[11px] font-semibold text-emerald-400 bg-emerald-950/50 border border-emerald-500/20 px-2 py-0.5 rounded-full">
@@ -239,7 +243,7 @@ const Landing = () => {
             Everything you need to collect information seamlessly
           </h2>
           <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
-            From intuitive field customization to one-click publishing and deep response analysis, FormCraft provides the complete workflow in one cohesive interface.
+            From intuitive field customization to one-click publishing and deep response analysis, CloudForms provides the complete workflow in one cohesive interface.
           </p>
         </div>
 
@@ -269,7 +273,7 @@ const Landing = () => {
                 9+ Field Types
               </CardTitle>
               <CardDescription className="text-sm text-slate-600 leading-relaxed">
-                Support for single text, email, number, date picker, textarea, dropdowns, radio lists, multi-select checkboxes, and image/file uploads with live preview.
+                Support for short text, contact info, numbers, dates, long written answers, single choices, multiple-select options, and photo or document attachments with live preview.
               </CardDescription>
             </CardHeader>
           </Card>
@@ -284,7 +288,7 @@ const Landing = () => {
                 One-Click Publishing
               </CardTitle>
               <CardDescription className="text-sm text-slate-600 leading-relaxed">
-                Publish draft forms with collision-free, memorable URL slugs. Copy and distribute your public links with a single click.
+                Publish your forms with clean, memorable web addresses. Copy and share your direct form link with anyone via email, chat, or social media in one click.
               </CardDescription>
             </CardHeader>
           </Card>
@@ -346,7 +350,7 @@ const Landing = () => {
               From idea to live submissions in minutes
             </h2>
             <p className="text-sm sm:text-base text-slate-400 leading-relaxed">
-              FormCraft removes the friction between conceptualizing a questionnaire and receiving clean data.
+              CloudForms removes the friction between conceptualizing a questionnaire and receiving clean data.
             </p>
           </div>
 
@@ -369,7 +373,7 @@ const Landing = () => {
               </div>
               <h3 className="text-lg font-bold text-white">Add Custom Fields</h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Choose text, dropdowns, checkboxes, or file uploads. Mark required inputs and set options with ease.
+                Choose text answers, selection menus, checkboxes, or file attachments. Mark required questions and configure choices with ease.
               </p>
             </div>
 
@@ -380,7 +384,7 @@ const Landing = () => {
               </div>
               <h3 className="text-lg font-bold text-white">Test & Publish</h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Test inputs in our dedicated Interactive Preview Mode. Then click Publish to receive your unique public slug link.
+                Test inputs in our dedicated Interactive Preview Mode. Then click Publish to receive your instant shareable form link.
               </p>
             </div>
 
@@ -403,13 +407,13 @@ const Landing = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div className="space-y-6">
             <Badge className="bg-[#EEF2FF] text-[#3730A3] border border-indigo-100 text-xs px-3 py-1 font-semibold">
-              Why Creators Choose FormCraft
+              Why Creators Choose CloudForms
             </Badge>
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">
               Designed for speed, built for complete reliability
             </h2>
             <p className="text-base text-slate-600 leading-relaxed">
-              Whether you need a quick feedback survey, client onboarding questionnaire, or file submission portal, FormCraft guarantees a seamless respondent journey.
+              Whether you need a quick feedback survey, client onboarding questionnaire, or file submission portal, CloudForms guarantees a seamless respondent journey.
             </p>
 
             <div className="space-y-4 pt-2">
@@ -429,7 +433,7 @@ const Landing = () => {
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-slate-900">Automated Validation</h4>
-                  <p className="text-xs text-slate-500 mt-0.5">Required fields, email syntax, numeric inputs, and file upload parameters are validated on both client and backend.</p>
+                  <p className="text-xs text-slate-500 mt-0.5">Required questions, valid emails, numbers, and file sizes are automatically verified before submission so you always get clean data.</p>
                 </div>
               </div>
 
@@ -449,7 +453,7 @@ const Landing = () => {
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-slate-900">Strict Creator Isolation</h4>
-                  <p className="text-xs text-slate-500 mt-0.5">JWT token authentication ensures form creators can only access and manage their own forms and private responses.</p>
+                  <p className="text-xs text-slate-500 mt-0.5">Strict privacy controls ensure that only you can access and manage your forms and submitted responses.</p>
                 </div>
               </div>
             </div>
@@ -472,7 +476,7 @@ const Landing = () => {
               </div>
               <div>
                 <h3 className="font-bold text-slate-900 text-base">Production-Grade Security</h3>
-                <p className="text-xs text-slate-500">Built with modern Node.js, Sequelize & React</p>
+                <p className="text-xs text-slate-500">Built for high availability and maximum data privacy</p>
               </div>
             </div>
 
@@ -483,16 +487,16 @@ const Landing = () => {
               </div>
               <div className="space-y-2 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-700">File Type Sanitization</span>
-                  <span className="font-mono text-slate-500">Allowed Exts Only</span>
+                  <span className="text-slate-700">Spam & Abuse Protection</span>
+                  <span className="text-slate-600 font-medium">Automatic Rate Limiting</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-700">Payload Size Protection</span>
-                  <span className="font-mono text-slate-500">Configurable (1 - 50 MB)</span>
+                  <span className="text-slate-700">Attachment Safety</span>
+                  <span className="text-slate-600 font-medium">Verified File Uploads</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-700">Database Schema</span>
-                  <span className="font-mono text-slate-500">SQLite + JSON Answers</span>
+                  <span className="text-slate-700">Data Storage & Backup</span>
+                  <span className="text-slate-600 font-medium">Encrypted & Secure</span>
                 </div>
               </div>
             </div>
@@ -506,25 +510,70 @@ const Landing = () => {
 
       {/* 6. ABOUT SECTION */}
       <section id="about" className="py-20 bg-white border-y border-slate-200/80">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-          <Badge className="bg-[#EEF2FF] text-[#3730A3] border border-indigo-100 text-xs px-3 py-1 font-semibold">
-            About FormCraft
-          </Badge>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-            Crafting the future of open, customizable form software
-          </h2>
-          <p className="text-base sm:text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed">
-            FormCraft was engineered to bridge the gap between clunky, slow spreadsheet forms and expensive proprietary survey tools. We believe creators should have complete freedom to define fields, customize input parameters, and review answers with maximum simplicity.
-          </p>
-          <div className="pt-4 flex flex-wrap justify-center gap-4">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
+          <div className="space-y-4">
+            <Badge className="bg-[#EEF2FF] text-[#3730A3] border border-indigo-100 text-xs px-3 py-1 font-semibold">
+              About CloudForms
+            </Badge>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+              Building the future of smart, customizable forms
+            </h2>
+            <p className="text-base sm:text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed">
+              CloudForms was engineered to bridge the gap between clunky, slow forms and expensive proprietary survey tools. We believe creators should have complete freedom to define fields, customize input parameters, and review answers with maximum simplicity.
+            </p>
+          </div>
+
+          <div className="pt-2 flex flex-wrap justify-center gap-4">
             <div className="px-5 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700">
-              Modern JavaScript Stack
+              100% Free for Creators
             </div>
             <div className="px-5 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700">
-              Tailwind CSS & shadcn/ui
+              Instant Shareable Web Links
             </div>
             <div className="px-5 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700">
-              Express & Sequelize REST APIs
+              Real-Time Response Analytics
+            </div>
+          </div>
+
+          {/* Company Attribution Card */}
+          <div className="pt-4 max-w-2xl mx-auto">
+            <div className="bg-gradient-to-br from-slate-50 to-indigo-50/30 border border-slate-200/90 rounded-2xl p-6 sm:p-7 shadow-sm text-left">
+              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5">
+                <div className="p-2.5 rounded-2xl bg-white border border-slate-200/80 shadow-sm shrink-0 flex items-center justify-center">
+                  <img
+                    src="/logo.png"
+                    alt="CloudRegex Infotech Pvt Ltd"
+                    className="w-16 h-16 object-contain rounded-lg"
+                  />
+                </div>
+                <div className="space-y-2 text-center sm:text-left flex-1">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600">
+                      Company Attribution
+                    </span>
+                    <span className="text-xs text-slate-500 font-medium">
+                      Baramati, Maharashtra, India
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-bold text-slate-900">
+                    CloudRegex Infotech Pvt Ltd
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    CloudForms is developed and maintained by <strong>CloudRegex Infotech Pvt Ltd</strong>, providing next-generation digital platforms and engineering excellence.
+                  </p>
+                  <div className="pt-2">
+                    <a
+                      href="https://cloudregex.com/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center text-xs font-bold text-indigo-600 hover:text-indigo-800 transition group"
+                    >
+                      Visit cloudregex.com
+                      <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-0.5" />
+                    </a>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -540,7 +589,7 @@ const Landing = () => {
             Frequently Asked Questions
           </h2>
           <p className="text-sm text-slate-600">
-            Have questions about how FormCraft works? We have answers.
+            Have questions about how CloudForms works? We have answers.
           </p>
         </div>
 
@@ -584,23 +633,15 @@ const Landing = () => {
             Ready to integrate or have feedback?
           </h2>
           <p className="text-sm text-slate-600 max-w-xl mx-auto">
-            Our platform is actively maintained and expanding. Contact our development team or explore the open repository on GitHub.
+            Have questions, feedback, or need assistance? Our support team is here to help you get the most out of CloudForms.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
             <a
-              href="mailto:support@formcraft.example"
+              href="mailto:support@cloudforms.io"
               className="inline-flex items-center text-xs font-semibold bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 px-4 py-2.5 rounded-lg shadow-sm transition"
             >
               <Mail className="w-4 h-4 mr-2 text-[#4F46E5]" />
-              support@formcraft.example
-            </a>
-            <a
-              href="https://github.com/sohamxx07/custom-form-builder"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-lg shadow-sm transition"
-            >
-              View on GitHub
+              support@cloudforms.io
             </a>
           </div>
         </div>

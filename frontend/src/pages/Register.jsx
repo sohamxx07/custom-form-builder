@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
-  Layers,
+  Cloud,
   Mail,
   Lock,
   User as UserIcon,
@@ -67,10 +67,10 @@ const Register = () => {
 
           <div className="relative space-y-6">
             <Link to="/" className="inline-flex items-center space-x-2.5">
-              <div className="h-9 w-9 rounded-xl bg-white text-[#3730A3] flex items-center justify-center font-bold shadow-md">
-                <Layers className="h-5 w-5" />
+              <div className="h-9 w-9 rounded-xl bg-white flex items-center justify-center font-bold shadow-md p-0.5">
+                <img src="/logo.png" alt="CloudForms" className="h-full w-full object-contain" />
               </div>
-              <span className="text-xl font-bold tracking-tight text-white">FormCraft</span>
+              <span className="text-xl font-bold tracking-tight text-white">CloudForms</span>
             </Link>
 
             <div className="pt-4 space-y-2">
@@ -110,7 +110,7 @@ const Register = () => {
               ))}
             </div>
             <p className="text-xs text-indigo-100 italic leading-relaxed">
-              "We replaced three different tools with FormCraft. Everything works seamlessly."
+              "We replaced three different tools with CloudForms. Everything works seamlessly."
             </p>
             <p className="text-[11px] text-indigo-300 font-semibold">— Marcus Chen, Ops Director</p>
           </div>

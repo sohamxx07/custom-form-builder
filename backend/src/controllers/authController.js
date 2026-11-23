@@ -1,5 +1,6 @@
-const { User } = require('../models');
+const { User, UserUsage, Subscription, sequelize } = require('../models');
 const generateToken = require('../utils/generateToken');
+const { getOrCreateFreePlan } = require('../utils/subscriptionService');
 
 const register = async (req, res) => {
   try {
@@ -50,11 +51,45 @@ const register = async (req, res) => {
       });
     }
 
-    // Password hashing is handled automatically by the User model beforeCreate hook
-    const user = await User.create({
-      name: name.trim(),
-      email: normalizedEmail,
-      password: password.trim(),
+    // Atomically create User, UserUsage, and Free Subscription in a single transaction
+    const user = await sequelize.transaction(async (t) => {
+      const newUser = await User.create(
+        {
+          name: name.trim(),
+          email: normalizedEmail,
+          password: password.trim(),
+        },
+        { transaction: t }
+      );
+
+      // Initialize usage baseline with 0 forms created and 0 active forms
+      await UserUsage.create(
+        {
+          userId: newUser.id,
+          lifetimeFormsCreated: 0,
+          activeFormsCount: 0,
+          lastFormCreatedAt: null,
+        },
+        { transaction: t }
+      );
+
+      // Ensure Free plan exists and assign active lifetime subscription
+      const freePlan = await getOrCreateFreePlan(t);
+
+      await Subscription.create(
+        {
+          userId: newUser.id,
+          planId: freePlan.id,
+          status: 'active',
+          billingInterval: 'lifetime',
+          currentPeriodStart: newUser.createdAt || new Date(),
+          currentPeriodEnd: null,
+          cancelAtPeriodEnd: false,
+        },
+        { transaction: t }
+      );
+
+      return newUser;
     });
 
     return res.status(201).json({

@@ -1,29 +1,66 @@
-const { Form, FormField } = require('../models');
+const { Form, FormField, sequelize } = require('../models');
 const { generateUniqueSlug } = require('../utils/generateSlug');
+const { checkFormCreationQuota, recordFormCreation, recordFormDeletion } = require('../utils/subscriptionService');
 
 // POST /api/forms - Create a new form
 const createForm = async (req, res) => {
-  try {
-    const { title, description } = req.body;
+  const { title, description } = req.body;
 
-    if (!title || !title.trim()) {
-      return res.status(400).json({
-        data: null,
-        message: 'Title is required',
+  if (!title || !title.trim()) {
+    return res.status(400).json({
+      data: null,
+      message: 'Title is required',
+    });
+  }
+
+  // Use a Sequelize transaction with concurrency control
+  const transactionOptions = {};
+  if (sequelize.getDialect() === 'sqlite') {
+    transactionOptions.type = sequelize.Sequelize.Transaction.TYPES.IMMEDIATE;
+  }
+  const t = await sequelize.transaction(transactionOptions);
+  try {
+    // 1. Check form creation quota with row lock
+    const quota = await checkFormCreationQuota(req.user.id, { transaction: t, lock: true });
+
+    if (!quota.allowed) {
+      await t.rollback();
+      return res.status(403).json({
+        data: {
+          limit: quota.plan.formLimit,
+          lifetimeFormsCreated: quota.usage.lifetimeFormsCreated,
+          activeFormsCount: quota.usage.activeFormsCount,
+          upgradeRequired: true,
+        },
+        message: `You have reached your ${quota.plan.formLimit}-form lifetime limit on the Free plan. Please upgrade to CloudForms Pro to create more forms.`,
       });
     }
 
-    const form = await Form.create({
-      title: title.trim(),
-      description: description ? description.trim() : null,
-      userId: req.user.id,
-    });
+    // 2. Create the form
+    const form = await Form.create(
+      {
+        title: title.trim(),
+        description: description ? description.trim() : null,
+        userId: req.user.id,
+      },
+      { transaction: t }
+    );
+
+    // 3. Atomically update usage counters
+    await recordFormCreation(req.user.id, form.id, { transaction: t });
+
+    // 4. Commit transaction
+    await t.commit();
 
     return res.status(201).json({
       data: form,
       message: 'Form created successfully',
     });
   } catch (error) {
+    if (t && !t.finished) {
+      await t.rollback();
+    }
+
     if (error.name === 'SequelizeValidationError') {
       return res.status(400).json({
         data: null,
@@ -31,6 +68,7 @@ const createForm = async (req, res) => {
       });
     }
 
+    console.error('Error creating form:', error);
     return res.status(500).json({
       data: null,
       message: 'An error occurred while creating the form',
@@ -154,28 +192,46 @@ const updateForm = async (req, res) => {
 
 // DELETE /api/forms/:id - Delete a form belonging to the authenticated user
 const deleteForm = async (req, res) => {
+  const transactionOptions = {};
+  if (sequelize.getDialect() === 'sqlite') {
+    transactionOptions.type = sequelize.Sequelize.Transaction.TYPES.IMMEDIATE;
+  }
+  const t = await sequelize.transaction(transactionOptions);
   try {
     const form = await Form.findOne({
       where: {
         id: req.params.id,
         userId: req.user.id,
       },
+      transaction: t,
     });
 
     if (!form) {
+      await t.rollback();
       return res.status(404).json({
         data: null,
         message: 'Form not found',
       });
     }
 
-    await form.destroy();
+    // 1. Destroy form record
+    await form.destroy({ transaction: t });
+
+    // 2. Decrement activeFormsCount (min 0), keep lifetimeFormsCreated untouched
+    await recordFormDeletion(req.user.id, { transaction: t });
+
+    await t.commit();
 
     return res.status(200).json({
       data: null,
       message: 'Form deleted successfully',
     });
   } catch (error) {
+    if (t && !t.finished) {
+      await t.rollback();
+    }
+
+    console.error('Error deleting form:', error);
     return res.status(500).json({
       data: null,
       message: 'An error occurred while deleting the form',
@@ -271,6 +327,18 @@ const testSubmit = async (req, res) => {
             if (invalidChoices.length > 0) {
               errors[field.id] = `Invalid selection [${invalidChoices.join(', ')}] for "${field.label}".`;
             }
+          }
+        } else if (field.type === 'pan') {
+          const strVal = String(val).trim().toUpperCase();
+          const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+          if (!panRegex.test(strVal)) {
+            errors[field.id] = `Please enter a valid 10-character PAN Card number (e.g. ABCDE1234F) for "${field.label}".`;
+          }
+        } else if (field.type === 'aadhaar') {
+          const digits = String(val).replace(/\s+/g, '').trim();
+          const aadhaarRegex = /^[2-9][0-9]{11}$/;
+          if (!aadhaarRegex.test(digits)) {
+            errors[field.id] = `Please enter a valid 12-digit Aadhaar number (cannot start with 0 or 1) for "${field.label}".`;
           }
         }
       }

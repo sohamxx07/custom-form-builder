@@ -3,6 +3,10 @@ const User = require('./User');
 const Form = require('./Form');
 const FormField = require('./FormField');
 const FormResponse = require('./FormResponse');
+const Plan = require('./Plan');
+const UserUsage = require('./UserUsage');
+const Subscription = require('./Subscription');
+const Payment = require('./Payment');
 
 const db = {
   sequelize,
@@ -10,6 +14,10 @@ const db = {
   Form,
   FormField,
   FormResponse,
+  Plan,
+  UserUsage,
+  Subscription,
+  Payment,
 };
 
 // Run model associations if defined

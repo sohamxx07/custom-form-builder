@@ -1,0 +1,108 @@
+const { DataTypes } = require('sequelize');
+const sequelize = require('../config/db');
+
+const Subscription = sequelize.define(
+  'Subscription',
+  {
+    id: {
+      type: DataTypes.INTEGER,
+      primaryKey: true,
+      autoIncrement: true,
+    },
+    userId: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: 'users',
+        key: 'id',
+      },
+    },
+    planId: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: 'plans',
+        key: 'id',
+      },
+    },
+    status: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      defaultValue: 'pending',
+      validate: {
+        isIn: {
+          args: [['pending', 'active', 'past_due', 'cancelled', 'expired']],
+          msg: 'Invalid subscription status. Must be pending, active, past_due, cancelled, or expired',
+        },
+      },
+    },
+    billingInterval: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      defaultValue: 'lifetime',
+      validate: {
+        isIn: {
+          args: [['lifetime', 'month', 'year']],
+          msg: 'Invalid billing interval. Must be lifetime, month, or year',
+        },
+      },
+    },
+    currentPeriodStart: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      defaultValue: DataTypes.NOW,
+    },
+    currentPeriodEnd: {
+      type: DataTypes.DATE,
+      allowNull: true,
+      defaultValue: null,
+    },
+    cancelAtPeriodEnd: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
+    cancelledAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+      defaultValue: null,
+    },
+    razorpaySubscriptionId: {
+      type: DataTypes.STRING,
+      allowNull: true,
+      defaultValue: null,
+    },
+    razorpayCustomerId: {
+      type: DataTypes.STRING,
+      allowNull: true,
+      defaultValue: null,
+    },
+    metadata: {
+      type: DataTypes.JSON,
+      allowNull: true,
+      defaultValue: null,
+      get() {
+        const rawValue = this.getDataValue('metadata');
+        if (!rawValue) return null;
+        if (typeof rawValue === 'object') return rawValue;
+        try {
+          return JSON.parse(rawValue);
+        } catch (e) {
+          return rawValue;
+        }
+      },
+    },
+  },
+  {
+    tableName: 'subscriptions',
+    timestamps: true,
+  }
+);
+
+Subscription.associate = (models) => {
+  Subscription.belongsTo(models.User, { foreignKey: 'userId', as: 'user' });
+  Subscription.belongsTo(models.Plan, { foreignKey: 'planId', as: 'plan' });
+  Subscription.hasMany(models.Payment, { foreignKey: 'subscriptionId', as: 'payments' });
+};
+
+module.exports = Subscription;

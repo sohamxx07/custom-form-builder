@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { Form, FormField, FormResponse } = require('../models');
+const { encryptValue, getMaskedValue, maskPan, maskAadhaar } = require('../utils/crypto');
 
 // Global safe extension whitelist for public uploads
 const SAFE_UPLOAD_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'doc', 'docx', 'xls', 'xlsx'];
@@ -446,6 +447,38 @@ const submitPublicForm = async (req, res) => {
           break;
         }
 
+        case 'pan': {
+          const strVal = String(val).trim().toUpperCase();
+          const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+          if (!panRegex.test(strVal)) {
+            errors[field.id] = `Please enter a valid 10-character PAN Card number (e.g. ABCDE1234F) for "${field.label}".`;
+          } else {
+            try {
+              sanitizedAnswers[field.id] = encryptValue(strVal, 'pan');
+            } catch (encErr) {
+              console.error('PAN encryption error:', encErr);
+              throw new Error('Secure data encryption failed. Your submission was not saved.');
+            }
+          }
+          break;
+        }
+
+        case 'aadhaar': {
+          const digits = String(val).replace(/\s+/g, '').trim();
+          const aadhaarRegex = /^[2-9][0-9]{11}$/;
+          if (!aadhaarRegex.test(digits)) {
+            errors[field.id] = `Please enter a valid 12-digit Aadhaar number (cannot start with 0 or 1) for "${field.label}".`;
+          } else {
+            try {
+              sanitizedAnswers[field.id] = encryptValue(digits, 'aadhaar');
+            } catch (encErr) {
+              console.error('Aadhaar encryption error:', encErr);
+              throw new Error('Secure data encryption failed. Your submission was not saved.');
+            }
+          }
+          break;
+        }
+
         default:
           sanitizedAnswers[field.id] = val;
           break;
@@ -475,11 +508,22 @@ const submitPublicForm = async (req, res) => {
       answers: sanitizedAnswers,
     });
 
+    // Mask sensitive identity values in API response payload
+    const maskedAnswersForResponse = {};
+    for (const f of fields) {
+      const ans = sanitizedAnswers[f.id];
+      if (ans === undefined || ans === null) {
+        maskedAnswersForResponse[f.id] = ans;
+      } else {
+        maskedAnswersForResponse[f.id] = getMaskedValue(ans, f.type);
+      }
+    }
+
     return res.status(201).json({
       data: {
         id: formResponse.id,
         formId: formResponse.formId,
-        answers: formResponse.answers,
+        answers: maskedAnswersForResponse,
         submittedAt: formResponse.createdAt,
       },
       message: 'Response submitted successfully! Thank you for your feedback.',

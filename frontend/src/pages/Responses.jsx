@@ -40,6 +40,10 @@ import {
   Image as ImageIcon,
   ImageOff,
   Palette,
+  CreditCard,
+  Fingerprint,
+  Lock,
+  ShieldCheck,
 } from 'lucide-react';
 
 const Responses = () => {
@@ -169,10 +173,52 @@ const Responses = () => {
     });
   }, [responses, searchTerm]);
 
+  // Masking helpers for sensitive identity fields
+  const maskPan = (val) => {
+    if (!val) return '';
+    const str = typeof val === 'object' && val?.masked ? val.masked : String(val).trim();
+    if (str.includes('****')) return str;
+    if (str.length === 10) {
+      return `${str.slice(0, 5)}****${str.slice(9)}`;
+    }
+    return str.length > 5 ? `${str.slice(0, 5)}****${str.slice(-1)}` : '**********';
+  };
+
+  const maskAadhaar = (val) => {
+    if (!val) return '';
+    const str = typeof val === 'object' && val?.masked ? val.masked : String(val).trim();
+    if (str.includes('XXXX')) return str;
+    const digits = str.replace(/\s+/g, '');
+    if (digits.length === 12) {
+      return `XXXX XXXX ${digits.slice(8)}`;
+    }
+    return 'XXXX XXXX XXXX';
+  };
+
   // Helper to format an answer for display in the table
   const renderTableAnswerValue = (field, answer) => {
     if (answer === undefined || answer === null || answer === '') {
       return <span className="text-muted-foreground/60 italic text-xs">— (No answer)</span>;
+    }
+
+    if (field.type === 'pan') {
+      const masked = maskPan(answer);
+      return (
+        <span className="inline-flex items-center text-xs font-mono font-medium text-slate-800 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">
+          <CreditCard className="w-3 h-3 mr-1 text-[#4F46E5] shrink-0" />
+          <span>{masked}</span>
+        </span>
+      );
+    }
+
+    if (field.type === 'aadhaar') {
+      const masked = maskAadhaar(answer);
+      return (
+        <span className="inline-flex items-center text-xs font-mono font-medium text-slate-800 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">
+          <Fingerprint className="w-3 h-3 mr-1 text-[#4F46E5] shrink-0" />
+          <span>{masked}</span>
+        </span>
+      );
     }
 
     if (field.type === 'checkbox') {
@@ -769,6 +815,28 @@ const Responses = () => {
                               </div>
                             );
                           })()
+                        ) : field.type === 'pan' ? (
+                          <div className="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                            <div className="flex items-center space-x-2.5 font-mono text-sm font-bold text-slate-900">
+                              <CreditCard className="w-4 h-4 text-[#4F46E5]" />
+                              <span>{maskPan(answer)}</span>
+                            </div>
+                            <Badge variant="outline" className="text-[10px] bg-white text-slate-600 border-slate-200 flex items-center gap-1 font-semibold">
+                              <Lock className="w-3 h-3 text-slate-400" />
+                              <span>Masked for Security</span>
+                            </Badge>
+                          </div>
+                        ) : field.type === 'aadhaar' ? (
+                          <div className="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                            <div className="flex items-center space-x-2.5 font-mono text-sm font-bold text-slate-900">
+                              <Fingerprint className="w-4 h-4 text-[#4F46E5]" />
+                              <span>{maskAadhaar(answer)}</span>
+                            </div>
+                            <Badge variant="outline" className="text-[10px] bg-white text-slate-600 border-slate-200 flex items-center gap-1 font-semibold">
+                              <Lock className="w-3 h-3 text-slate-400" />
+                              <span>Masked for Security</span>
+                            </Badge>
+                          </div>
                         ) : field.type === 'checkbox' ? (
                           <div className="flex flex-wrap gap-1.5">
                             {(Array.isArray(answer) ? answer : [answer]).map((item, i) => (

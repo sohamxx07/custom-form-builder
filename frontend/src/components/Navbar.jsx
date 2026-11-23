@@ -13,7 +13,7 @@ import {
   LayoutDashboard,
   Plus,
   LogOut,
-  Layers,
+  Cloud,
   Menu,
   X,
   ArrowRight,
@@ -55,12 +55,16 @@ const Navbar = () => {
               to={isAuthenticated ? '/dashboard' : '/'}
               className="flex items-center space-x-2.5 transition-all hover:opacity-90 group"
             >
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#4F46E5] to-[#3730A3] text-white shadow-md shadow-indigo-500/25 group-hover:scale-105 transition-transform">
-                <Layers className="h-5 w-5" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl overflow-hidden bg-white shadow-sm border border-slate-200/80 group-hover:scale-105 transition-transform p-0.5">
+                <img
+                  src="/logo.png"
+                  alt="CloudForms Logo"
+                  className="h-full w-full object-contain"
+                />
               </div>
               <div className="flex items-center space-x-2">
                 <span className="text-xl font-bold tracking-tight text-slate-900">
-                  FormCraft
+                  CloudForms
                 </span>
               </div>
             </Link>

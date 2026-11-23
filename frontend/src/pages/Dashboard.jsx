@@ -35,7 +35,7 @@ import {
   Check,
   LayoutDashboard,
   FolderOpen,
-  Layers,
+  Cloud,
   LogOut,
   Menu,
   X,
@@ -130,12 +130,12 @@ const Dashboard = () => {
           {/* Sidebar Header / Brand */}
           <div className="flex items-center justify-between">
             <Link to="/dashboard" className="flex items-center space-x-2.5">
-              <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#4F46E5] to-[#3730A3] text-white flex items-center justify-center font-bold shadow-sm shadow-indigo-500/25">
-                <Layers className="h-5 w-5" />
+              <div className="h-9 w-9 rounded-xl bg-white border border-slate-200/80 flex items-center justify-center p-0.5 shadow-sm">
+                <img src="/logo.png" alt="CloudForms" className="h-full w-full object-contain" />
               </div>
               <div>
                 <span className="text-lg font-bold tracking-tight text-slate-900 block leading-tight">
-                  FormCraft
+                  CloudForms
                 </span>
                 <span className="text-[10px] text-slate-400 font-medium tracking-wider uppercase block">
                   Workspace

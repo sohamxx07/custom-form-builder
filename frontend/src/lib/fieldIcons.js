@@ -20,6 +20,8 @@ import {
   Type,
   FileText,
   HelpCircle,
+  CreditCard,
+  Fingerprint,
 } from 'lucide-react';
 
 /**
@@ -30,6 +32,8 @@ export const AVAILABLE_FIELD_ICONS = [
   { id: 'UserRound', label: 'Person / Name', icon: UserRound },
   { id: 'Mail', label: 'Email', icon: Mail },
   { id: 'Phone', label: 'Phone / Mobile', icon: Phone },
+  { id: 'CreditCard', label: 'PAN / ID Card', icon: CreditCard },
+  { id: 'Fingerprint', label: 'Aadhaar / Identity', icon: Fingerprint },
   { id: 'CalendarDays', label: 'Date / Calendar', icon: CalendarDays },
   { id: 'MapPin', label: 'Location / Address', icon: MapPin },
   { id: 'Hash', label: 'Number / Count', icon: Hash },
@@ -68,6 +72,8 @@ const ICON_MAP = {
   Clock,
   Type,
   FileText,
+  CreditCard,
+  Fingerprint,
 };
 
 /**
@@ -116,9 +122,19 @@ export const detectFieldIcon = (label = '', type = 'text') => {
   if (/\b(time|hour|timing|duration|shift)\b/i.test(text)) {
     return Clock;
   }
+  if (/\b(pan|pancard|tax\s*id)\b/i.test(text)) {
+    return CreditCard;
+  }
+  if (/\b(aadhaar|aadhar|uid|uidai)\b/i.test(text)) {
+    return Fingerprint;
+  }
 
   // Fallback to field type
   switch (type) {
+    case 'pan':
+      return CreditCard;
+    case 'aadhaar':
+      return Fingerprint;
     case 'email':
       return Mail;
     case 'number':

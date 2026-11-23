@@ -12,6 +12,8 @@ const SUPPORTED_FIELD_TYPES = [
   'radio',
   'checkbox',
   'file',
+  'pan',
+  'aadhaar',
 ];
 
 const CHOICE_FIELD_TYPES = ['select', 'radio', 'checkbox'];

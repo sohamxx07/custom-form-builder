@@ -1,4 +1,22 @@
 const { Form, FormField, FormResponse } = require('../models');
+const { getMaskedValue, maskPan, maskAadhaar } = require('../utils/crypto');
+
+const maskAnswersObject = (answersObj, fields) => {
+  if (!answersObj || typeof answersObj !== 'object') return {};
+  const fieldMap = new Map();
+  (fields || []).forEach((f) => fieldMap.set(String(f.id), f));
+
+  const masked = {};
+  for (const [key, val] of Object.entries(answersObj)) {
+    const field = fieldMap.get(String(key));
+    if (field && (field.type === 'pan' || field.type === 'aadhaar')) {
+      masked[key] = getMaskedValue(val, field.type);
+    } else {
+      masked[key] = val;
+    }
+  }
+  return masked;
+};
 
 // GET /api/forms/:formId/responses - Get all responses for a form belonging to the creator
 const getFormResponses = async (req, res) => {
@@ -46,10 +64,12 @@ const getFormResponses = async (req, res) => {
         answersObj = r.answers;
       }
 
+      const maskedAnswers = maskAnswersObject(answersObj, form.fields);
+
       return {
         id: r.id,
         formId: r.formId,
-        answers: answersObj,
+        answers: maskedAnswers,
         createdAt: r.createdAt,
         updatedAt: r.updatedAt,
       };
@@ -133,6 +153,8 @@ const getSingleResponse = async (req, res) => {
       answersObj = response.answers;
     }
 
+    const maskedAnswers = maskAnswersObject(answersObj, form.fields);
+
     return res.status(200).json({
       data: {
         form: {
@@ -144,7 +166,7 @@ const getSingleResponse = async (req, res) => {
         response: {
           id: response.id,
           formId: response.formId,
-          answers: answersObj,
+          answers: maskedAnswers,
           createdAt: response.createdAt,
           updatedAt: response.updatedAt,
         },

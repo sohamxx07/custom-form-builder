@@ -50,6 +50,8 @@ import {
   Radio,
   CheckSquare,
   CalendarDays,
+  CreditCard,
+  Fingerprint,
 } from 'lucide-react';
 import ThemeCustomizer from '../components/ThemeCustomizer';
 import { DEFAULT_THEME, sanitizeTheme, isThemeDark, isTextLight, isColorDark } from '../lib/themePresets';
@@ -65,6 +67,8 @@ const SUPPORTED_FIELD_TYPES = [
   { value: 'radio', label: 'Multiple Choice (Radio)', icon: Radio, desc: 'One choice' },
   { value: 'checkbox', label: 'Checkboxes (Multi-select)', icon: CheckSquare, desc: 'Multi-select' },
   { value: 'file', label: 'File / Image Upload', icon: FileUp, desc: 'Docs & images' },
+  { value: 'pan', label: 'PAN Card Number', icon: CreditCard, desc: 'ABCDE1234F format' },
+  { value: 'aadhaar', label: 'Aadhaar Number', icon: Fingerprint, desc: '12-digit UID' },
 ];
 
 const CHOICE_TYPES = ['select', 'radio', 'checkbox'];
@@ -1330,6 +1334,61 @@ const FormPreview = () => {
                         />
                       )}
 
+                      {/* PAN Card Input */}
+                      {field.type === 'pan' && (
+                        <div className="space-y-1.5">
+                          <div className="relative">
+                            <Input
+                              type="text"
+                              value={fieldAnswer || ''}
+                              onChange={(e) => {
+                                const upper = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+                                handleInputChange(field.id, upper);
+                              }}
+                              placeholder={field.placeholder || 'e.g. ABCDE1234F'}
+                              maxLength={10}
+                              className="h-11 pl-10 pr-3.5 text-sm font-mono tracking-wider uppercase transition-all focus-visible:ring-2"
+                              style={inputStyle}
+                              data-dark={isDark ? "true" : "false"}
+                            />
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none opacity-50">
+                              <CreditCard className="w-4 h-4" />
+                            </div>
+                          </div>
+                          <p className="text-[11px] opacity-60 flex items-center gap-1">
+                            <span>Format: 5 letters, 4 numbers, 1 letter (e.g. ABCDE1234F)</span>
+                          </p>
+                        </div>
+                      )}
+
+                      {/* Aadhaar Number Input */}
+                      {field.type === 'aadhaar' && (
+                        <div className="space-y-1.5">
+                          <div className="relative">
+                            <Input
+                              type="text"
+                              value={fieldAnswer || ''}
+                              onChange={(e) => {
+                                const digits = e.target.value.replace(/\D/g, '').slice(0, 12);
+                                const formatted = digits.replace(/(\d{4})(?=\d)/g, '$1 ').trim();
+                                handleInputChange(field.id, formatted);
+                              }}
+                              placeholder={field.placeholder || 'e.g. 2345 6789 0123'}
+                              maxLength={14}
+                              className="h-11 pl-10 pr-3.5 text-sm font-mono tracking-wider transition-all focus-visible:ring-2"
+                              style={inputStyle}
+                              data-dark={isDark ? "true" : "false"}
+                            />
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none opacity-50">
+                              <Fingerprint className="w-4 h-4" />
+                            </div>
+                          </div>
+                          <p className="text-[11px] opacity-60 flex items-center gap-1">
+                            <span>12-digit number (cannot start with 0 or 1). Format validation only.</span>
+                          </p>
+                        </div>
+                      )}
+
                       {/* 2. Email Address */}
                       {field.type === 'email' && (
                         <Input
@@ -1934,7 +1993,15 @@ const FormPreview = () => {
                 <Input
                   value={fieldPlaceholder}
                   onChange={(e) => setFieldPlaceholder(e.target.value)}
-                  placeholder={fieldType === 'date' ? 'e.g. Choose your date of birth' : 'e.g. Enter response...'}
+                  placeholder={
+                    fieldType === 'date'
+                      ? 'e.g. Choose your date of birth'
+                      : fieldType === 'pan'
+                      ? 'e.g. ABCDE1234F'
+                      : fieldType === 'aadhaar'
+                      ? 'e.g. 2345 6789 0123'
+                      : 'e.g. Enter response...'
+                  }
                   className="h-10 text-sm rounded-xl"
                 />
               </div>

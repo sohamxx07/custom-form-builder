@@ -49,6 +49,8 @@ import {
   MapPin,
   Upload,
   Palette,
+  CreditCard,
+  Fingerprint,
 } from 'lucide-react';
 import { getFieldIconComponent, detectFieldIcon, AVAILABLE_FIELD_ICONS } from '../lib/fieldIcons';
 
@@ -62,6 +64,8 @@ const SUPPORTED_FIELD_TYPES = [
   { value: 'radio', label: 'Multiple Choice (Radio)', icon: Radio, desc: 'One choice' },
   { value: 'checkbox', label: 'Checkboxes (Multi-select)', icon: CheckSquare, desc: 'Multi-select' },
   { value: 'file', label: 'File / Image Upload', icon: FileUp, desc: 'Docs & images' },
+  { value: 'pan', label: 'PAN Card Number', icon: CreditCard, desc: 'ABCDE1234F format' },
+  { value: 'aadhaar', label: 'Aadhaar Number', icon: Fingerprint, desc: '12-digit UID' },
 ];
 
 const CHOICE_TYPES = ['select', 'radio', 'checkbox'];
@@ -668,7 +672,15 @@ const FormBuilder = () => {
                         type="text"
                         value={placeholder}
                         onChange={(e) => setPlaceholder(e.target.value)}
-                        placeholder={type === 'date' ? 'e.g. Choose your date of birth' : 'e.g. Enter your response...'}
+                        placeholder={
+                          type === 'date'
+                            ? 'e.g. Choose your date of birth'
+                            : type === 'pan'
+                            ? 'e.g. ABCDE1234F'
+                            : type === 'aadhaar'
+                            ? 'e.g. 2345 6789 0123'
+                            : 'e.g. Enter your response...'
+                        }
                         className="h-9 rounded-xl text-sm"
                       />
                     </div>
@@ -945,6 +957,28 @@ const FormBuilder = () => {
                               placeholder={field.placeholder || 'Text input'}
                               className="h-9 text-xs bg-white text-slate-400 cursor-not-allowed rounded-lg border-slate-200"
                             />
+                          )}
+
+                          {field.type === 'pan' && (
+                            <div className="relative">
+                              <Input
+                                disabled
+                                placeholder={field.placeholder || 'e.g. ABCDE1234F'}
+                                className="h-9 text-xs bg-white text-slate-400 cursor-not-allowed rounded-lg border-slate-200 font-mono tracking-wider pl-9 uppercase"
+                              />
+                              <CreditCard className="w-4 h-4 text-slate-400 absolute left-2.5 top-2.5 pointer-events-none" />
+                            </div>
+                          )}
+
+                          {field.type === 'aadhaar' && (
+                            <div className="relative">
+                              <Input
+                                disabled
+                                placeholder={field.placeholder || 'e.g. 2345 6789 0123'}
+                                className="h-9 text-xs bg-white text-slate-400 cursor-not-allowed rounded-lg border-slate-200 font-mono tracking-wider pl-9"
+                              />
+                              <Fingerprint className="w-4 h-4 text-slate-400 absolute left-2.5 top-2.5 pointer-events-none" />
+                            </div>
                           )}
 
                           {field.type === 'email' && (
