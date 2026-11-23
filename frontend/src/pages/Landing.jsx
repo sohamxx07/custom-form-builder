@@ -74,7 +74,7 @@ const Landing = () => {
             <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-semibold text-indigo-200">
                 <Sparkles className="w-3.5 h-3.5 text-indigo-300" />
-                <span>Next-Gen Custom Form Studio & SaaS Builder</span>
+                <span>Next-Gen Custom Form Studio & Form Builder</span>
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.15]">
@@ -239,7 +239,7 @@ const Landing = () => {
             Everything you need to collect information seamlessly
           </h2>
           <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
-            From intuitive field customization to one-click publishing and deep response analysis, FormCraft provides the complete workflow in one cohesive SaaS interface.
+            From intuitive field customization to one-click publishing and deep response analysis, FormCraft provides the complete workflow in one cohesive interface.
           </p>
         </div>
 

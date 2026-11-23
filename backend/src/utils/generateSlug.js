@@ -48,6 +48,11 @@ const generateUniqueSlug = async (title, Model, currentRecordId = null) => {
     }
   }
 
+  // Fallback: If 10 random suffix collisions occurred, append current timestamp to ensure uniqueness
+  if (!isUnique) {
+    finalSlug = `${baseSlug}-${Date.now().toString(36)}`;
+  }
+
   return finalSlug;
 };
 

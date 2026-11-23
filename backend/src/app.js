@@ -12,6 +12,19 @@ const errorMiddleware = require('./middleware/errorMiddleware');
 
 const app = express();
 
+// Trust proxy configuration for environments behind reverse proxies (Nginx, Cloudflare, etc.)
+// Disabled by default to prevent client IP spoofing via arbitrary X-Forwarded-For headers
+if (process.env.TRUST_PROXY) {
+  const trustProxyVal = process.env.TRUST_PROXY === 'true'
+    ? true
+    : process.env.TRUST_PROXY === 'false'
+    ? false
+    : !isNaN(Number(process.env.TRUST_PROXY))
+    ? Number(process.env.TRUST_PROXY)
+    : process.env.TRUST_PROXY;
+  app.set('trust proxy', trustProxyVal);
+}
+
 // Middlewares
 app.use(cors());
 app.use(express.json());

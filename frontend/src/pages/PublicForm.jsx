@@ -24,7 +24,7 @@ import {
   Check,
   Sparkles,
 } from 'lucide-react';
-import { DEFAULT_THEME, sanitizeTheme } from '../lib/themePresets';
+import { DEFAULT_THEME, sanitizeTheme, isThemeDark, isTextLight, isColorDark } from '../lib/themePresets';
 import { getFieldIconComponent } from '../lib/fieldIcons';
 
 const PublicForm = () => {
@@ -233,11 +233,7 @@ const PublicForm = () => {
 
   const currentRadius = theme.cardRadius || '12px';
   const currentShadow = theme.cardShadow || 'sm';
-  const isDark =
-    theme.preset === 'dark' ||
-    theme.preset === 'modern' ||
-    theme.backgroundColor === '#090D16' ||
-    theme.backgroundColor === '#0F172A';
+  const isDark = isThemeDark(theme);
 
   const getShadowClass = () => {
     switch (currentShadow) {
@@ -261,12 +257,16 @@ const PublicForm = () => {
     fontFamily: theme.fontFamily,
   };
 
-  // Theme-adaptive input styles
+  // Theme-adaptive input styles with guaranteed high contrast
+  const inputTextColor = isDark
+    ? (isTextLight(theme.textColor) ? theme.textColor : '#F8FAFC')
+    : (isColorDark(theme.textColor) ? theme.textColor : '#0F172A');
+
   const inputStyle = {
     borderRadius: currentRadius,
     backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.95)',
     borderColor: isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(0, 0, 0, 0.12)',
-    color: theme.textColor,
+    color: inputTextColor,
     fontFamily: theme.fontFamily,
   };
 
@@ -650,6 +650,7 @@ const PublicForm = () => {
                         placeholder={field.placeholder || 'Enter your response...'}
                         className="h-11 px-3.5 text-sm transition-all focus-visible:ring-2"
                         style={inputStyle}
+                        data-dark={isDark ? "true" : "false"}
                       />
                     )}
 
@@ -662,6 +663,7 @@ const PublicForm = () => {
                         placeholder={field.placeholder || 'name@example.com'}
                         className="h-11 px-3.5 text-sm transition-all focus-visible:ring-2"
                         style={inputStyle}
+                        data-dark={isDark ? "true" : "false"}
                       />
                     )}
 
@@ -674,6 +676,7 @@ const PublicForm = () => {
                         placeholder={field.placeholder || '0'}
                         className="h-11 px-3.5 text-sm transition-all focus-visible:ring-2"
                         style={inputStyle}
+                        data-dark={isDark ? "true" : "false"}
                       />
                     )}
 
@@ -686,6 +689,7 @@ const PublicForm = () => {
                           onChange={(e) => handleInputChange(field.id, e.target.value)}
                           className="h-11 px-3.5 text-sm font-medium transition-all focus-visible:ring-2"
                           style={inputStyle}
+                          data-dark={isDark ? "true" : "false"}
                         />
                         {field.placeholder && (
                           <p className="text-[11px] opacity-60 pl-1">{field.placeholder}</p>
@@ -702,6 +706,7 @@ const PublicForm = () => {
                         placeholder={field.placeholder || 'Write your detailed response here...'}
                         className="p-3.5 text-sm leading-relaxed transition-all focus-visible:ring-2"
                         style={inputStyle}
+                        data-dark={isDark ? "true" : "false"}
                       />
                     )}
 
@@ -712,11 +717,27 @@ const PublicForm = () => {
                         onChange={(e) => handleInputChange(field.id, e.target.value)}
                         className="h-11 px-3.5 text-sm font-medium transition-all focus-visible:ring-2 cursor-pointer"
                         style={inputStyle}
+                        data-dark={isDark ? "true" : "false"}
                       >
-                        <option value="">-- Choose an option --</option>
+                        <option
+                          value=""
+                          style={{
+                            backgroundColor: isDark ? '#1E293B' : '#FFFFFF',
+                            color: isDark ? '#F8FAFC' : '#0F172A',
+                          }}
+                        >
+                          -- Choose an option --
+                        </option>
                         {Array.isArray(field.options) &&
                           field.options.map((opt, optIdx) => (
-                            <option key={optIdx} value={opt}>
+                            <option
+                              key={optIdx}
+                              value={opt}
+                              style={{
+                                backgroundColor: isDark ? '#1E293B' : '#FFFFFF',
+                                color: isDark ? '#F8FAFC' : '#0F172A',
+                              }}
+                            >
                               {opt}
                             </option>
                           ))}
@@ -736,23 +757,23 @@ const PublicForm = () => {
                                 style={{
                                   borderRadius: currentRadius,
                                   backgroundColor: isSelected
-                                    ? `${theme.primaryColor}14`
+                                    ? (isDark ? `${theme.primaryColor}25` : `${theme.primaryColor}14`)
                                     : isDark
-                                    ? 'rgba(255, 255, 255, 0.03)'
-                                    : 'rgba(255, 255, 255, 0.75)',
+                                    ? 'rgba(255, 255, 255, 0.05)'
+                                    : 'rgba(255, 255, 255, 0.85)',
                                   borderColor: isSelected
                                     ? theme.primaryColor
                                     : isDark
-                                    ? 'rgba(255, 255, 255, 0.12)'
-                                    : 'rgba(0, 0, 0, 0.1)',
-                                  color: theme.textColor,
+                                    ? 'rgba(255, 255, 255, 0.14)'
+                                    : 'rgba(0, 0, 0, 0.12)',
+                                  color: isDark ? '#F8FAFC' : (theme.textColor || '#0F172A'),
                                 }}
                               >
                                 <div className="flex items-center space-x-3">
                                   <span
                                     className="w-4 h-4 rounded-full border flex items-center justify-center transition-all shrink-0"
                                     style={{
-                                      borderColor: isSelected ? theme.primaryColor : 'currentColor',
+                                      borderColor: isSelected ? theme.primaryColor : isDark ? 'rgba(255, 255, 255, 0.4)' : 'rgba(0, 0, 0, 0.25)',
                                       backgroundColor: isSelected ? theme.primaryColor : 'transparent',
                                     }}
                                   >
@@ -787,23 +808,23 @@ const PublicForm = () => {
                                 style={{
                                   borderRadius: currentRadius,
                                   backgroundColor: isChecked
-                                    ? `${theme.primaryColor}14`
+                                    ? (isDark ? `${theme.primaryColor}25` : `${theme.primaryColor}14`)
                                     : isDark
-                                    ? 'rgba(255, 255, 255, 0.03)'
-                                    : 'rgba(255, 255, 255, 0.75)',
+                                    ? 'rgba(255, 255, 255, 0.05)'
+                                    : 'rgba(255, 255, 255, 0.85)',
                                   borderColor: isChecked
                                     ? theme.primaryColor
                                     : isDark
-                                    ? 'rgba(255, 255, 255, 0.12)'
-                                    : 'rgba(0, 0, 0, 0.1)',
-                                  color: theme.textColor,
+                                    ? 'rgba(255, 255, 255, 0.14)'
+                                    : 'rgba(0, 0, 0, 0.12)',
+                                  color: isDark ? '#F8FAFC' : (theme.textColor || '#0F172A'),
                                 }}
                               >
                                 <div className="flex items-center space-x-3">
                                   <span
                                     className="w-4 h-4 rounded-md border flex items-center justify-center transition-all shrink-0"
                                     style={{
-                                      borderColor: isChecked ? theme.primaryColor : 'currentColor',
+                                      borderColor: isChecked ? theme.primaryColor : isDark ? 'rgba(255, 255, 255, 0.4)' : 'rgba(0, 0, 0, 0.25)',
                                       backgroundColor: isChecked ? theme.primaryColor : 'transparent',
                                     }}
                                   >

@@ -1,6 +1,37 @@
 const fs = require('fs');
 const { Form, FormField } = require('../models');
 
+// Supported field types
+const SUPPORTED_FIELD_TYPES = [
+  'text',
+  'email',
+  'number',
+  'date',
+  'textarea',
+  'select',
+  'radio',
+  'checkbox',
+  'file',
+];
+
+const CHOICE_FIELD_TYPES = ['select', 'radio', 'checkbox'];
+
+// Validates choice field options (select, radio, checkbox)
+const validateChoiceOptions = (options, type) => {
+  if (!Array.isArray(options) || options.length === 0) {
+    return {
+      error: `Options list is required for ${type} questions and must contain at least one choice.`,
+    };
+  }
+  const cleanOptions = options.map((opt) => String(opt).trim()).filter(Boolean);
+  if (cleanOptions.length === 0) {
+    return {
+      error: 'Options list cannot contain only empty choices.',
+    };
+  }
+  return { validOptions: cleanOptions };
+};
+
 // Whitelist of supported extensions mapped to standard MIME types
 const ALLOWED_EXTENSION_MIME_MAP = {
   pdf: ['application/pdf'],
@@ -95,6 +126,14 @@ const createField = async (req, res) => {
     }
 
     const normalizedType = type.trim().toLowerCase();
+
+    if (!SUPPORTED_FIELD_TYPES.includes(normalizedType)) {
+      return res.status(400).json({
+        data: null,
+        message: `Invalid field type '${normalizedType}'. Supported types: ${SUPPORTED_FIELD_TYPES.join(', ')}`,
+      });
+    }
+
     let fieldOptions = options || null;
 
     // Validate file upload configuration if type is 'file'
@@ -104,6 +143,15 @@ const createField = async (req, res) => {
         return res.status(400).json({
           data: null,
           message: fileErr,
+        });
+      }
+      fieldOptions = validOptions;
+    } else if (CHOICE_FIELD_TYPES.includes(normalizedType)) {
+      const { error: choiceErr, validOptions } = validateChoiceOptions(options, normalizedType);
+      if (choiceErr) {
+        return res.status(400).json({
+          data: null,
+          message: choiceErr,
         });
       }
       fieldOptions = validOptions;
@@ -221,6 +269,12 @@ const updateField = async (req, res) => {
           message: 'Type cannot be empty',
         });
       }
+      if (!SUPPORTED_FIELD_TYPES.includes(targetType)) {
+        return res.status(400).json({
+          data: null,
+          message: `Invalid field type '${targetType}'. Supported types: ${SUPPORTED_FIELD_TYPES.join(', ')}`,
+        });
+      }
       field.type = targetType;
     }
 
@@ -240,6 +294,15 @@ const updateField = async (req, res) => {
           return res.status(400).json({
             data: null,
             message: fileErr,
+          });
+        }
+        fieldOptions = validOptions;
+      } else if (CHOICE_FIELD_TYPES.includes(targetType)) {
+        const { error: choiceErr, validOptions } = validateChoiceOptions(options, targetType);
+        if (choiceErr) {
+          return res.status(400).json({
+            data: null,
+            message: choiceErr,
           });
         }
         fieldOptions = validOptions;

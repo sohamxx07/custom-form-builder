@@ -13,14 +13,14 @@ const Table = React.forwardRef(({ className, ...props }, ref) => (
 Table.displayName = 'Table';
 
 const TableHeader = React.forwardRef(({ className, ...props }, ref) => (
-  <thead ref={ref} className={cn('[&_tr]:border-b bg-gray-50/80', className)} {...props} />
+  <thead ref={ref} className={cn('[&_tr]:border-b bg-slate-50/80 text-slate-500', className)} {...props} />
 ));
 TableHeader.displayName = 'TableHeader';
 
 const TableBody = React.forwardRef(({ className, ...props }, ref) => (
   <tbody
     ref={ref}
-    className={cn('[&_tr:last-child]:border-0 divide-y divide-gray-100', className)}
+    className={cn('[&_tr:last-child]:border-0 divide-y divide-slate-100', className)}
     {...props}
   />
 ));
@@ -29,7 +29,7 @@ TableBody.displayName = 'TableBody';
 const TableFooter = React.forwardRef(({ className, ...props }, ref) => (
   <tfoot
     ref={ref}
-    className={cn('border-t bg-gray-50 font-medium [&>tr]:last:border-b-0', className)}
+    className={cn('border-t bg-slate-50 font-medium [&>tr]:last:border-b-0', className)}
     {...props}
   />
 ));
@@ -39,7 +39,7 @@ const TableRow = React.forwardRef(({ className, ...props }, ref) => (
   <tr
     ref={ref}
     className={cn(
-      'border-b border-gray-100 transition-colors hover:bg-gray-50/70 data-[state=selected]:bg-muted',
+      'border-b border-slate-100 transition-colors hover:bg-slate-50/70 data-[state=selected]:bg-muted',
       className
     )}
     {...props}
@@ -51,7 +51,7 @@ const TableHead = React.forwardRef(({ className, ...props }, ref) => (
   <th
     ref={ref}
     className={cn(
-      'h-11 px-4 text-left align-middle font-semibold text-xs uppercase tracking-wider text-gray-500 [&:has([role=checkbox])]:pr-0',
+      'h-11 px-4 text-left align-middle font-bold text-xs uppercase tracking-wider text-slate-400 [&:has([role=checkbox])]:pr-0',
       className
     )}
     {...props}

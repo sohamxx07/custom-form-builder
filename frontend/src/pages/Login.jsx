@@ -43,7 +43,7 @@ const Login = () => {
   return (
     <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 sm:p-6 lg:p-10 bg-slate-50">
       <div className="w-full max-w-4xl bg-white rounded-3xl border border-slate-200/90 shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-        {/* Left Side: SaaS Brand & Value Proposition Banner */}
+        {/* Left Side: Brand & Value Proposition Banner */}
         <div className="lg:col-span-5 bg-gradient-to-br from-[#1E1B4B] via-[#312E81] to-[#3730A3] p-8 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden">
           <div className="absolute top-0 right-0 -mt-12 -mr-12 w-48 h-48 bg-indigo-500/20 rounded-full blur-2xl pointer-events-none" />
 

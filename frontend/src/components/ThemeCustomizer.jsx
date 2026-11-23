@@ -12,6 +12,8 @@ import {
   Check,
   ChevronRight,
   Sliders,
+  
+
   Save,
   Loader2,
   AlertCircle,
@@ -120,9 +122,16 @@ const ThemeCustomizer = ({
   const currentShadow = theme.cardShadow || theme.shadow;
 
   return (
-    <aside className="w-full md:w-96 bg-white border-l border-slate-200/90 flex flex-col h-full shadow-2xl z-30 transition-all">
-      {/* Top Header */}
-      <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70 shrink-0">
+    <>
+      {/* Mobile Backdrop for small screens when sidebar is open */}
+      <div
+        className="fixed inset-0 top-16 bg-slate-900/40 backdrop-blur-2xs z-30 md:hidden animate-in fade-in duration-150"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+      <aside className="fixed inset-y-0 right-0 top-16 md:top-0 z-40 w-full sm:w-96 bg-white md:relative md:inset-auto md:w-96 md:h-full md:z-auto flex flex-col shadow-2xl md:shadow-none border-l border-slate-200/90 min-h-0 shrink-0 transition-all">
+        {/* Top Header */}
+        <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70 shrink-0">
         <div className="flex items-center space-x-2.5">
           <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-xs">
             <Palette className="h-4 w-4" />
@@ -160,7 +169,7 @@ const ThemeCustomizer = ({
       </div>
 
       {/* Scrollable Customization Controls */}
-      <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-7 text-xs">
+      <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-7 text-xs">
         {/* SECTION A: THEME PRESETS */}
         <section className="space-y-3">
           <div className="flex items-center justify-between">
@@ -624,6 +633,7 @@ const ThemeCustomizer = ({
         </div>
       )}
     </aside>
+    </>
   );
 };
 

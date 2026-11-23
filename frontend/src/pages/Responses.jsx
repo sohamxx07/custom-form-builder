@@ -39,6 +39,7 @@ import {
   Share2,
   Image as ImageIcon,
   ImageOff,
+  Palette,
 } from 'lucide-react';
 
 const Responses = () => {
@@ -320,21 +321,21 @@ const Responses = () => {
             <span className="text-foreground font-semibold">Responses</span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center flex-wrap gap-2">
             <Button asChild variant="outline" size="sm" className="bg-white">
               <Link to={`/forms/${formId}/builder`}>
                 <Sliders className="w-3.5 h-3.5 mr-1.5" />
                 Manage Fields
               </Link>
             </Button>
-            <Button asChild variant="outline" size="sm" className="bg-white">
+            <Button asChild variant="outline" size="sm" className="bg-white text-indigo-700 border-indigo-200 hover:bg-indigo-50 font-semibold">
               <Link to={`/forms/${formId}/preview`}>
-                <Eye className="w-3.5 h-3.5 mr-1.5 text-[#4F46E5]" />
-                Preview
+                <Palette className="w-3.5 h-3.5 mr-1.5 text-indigo-600" />
+                Preview & Theme
               </Link>
             </Button>
             {form?.status === 'published' && form?.slug && (
-              <Button asChild size="sm">
+              <Button asChild size="sm" className="bg-emerald-600 hover:bg-emerald-700">
                 <a
                   href={`/public/forms/${form.slug}`}
                   target="_blank"

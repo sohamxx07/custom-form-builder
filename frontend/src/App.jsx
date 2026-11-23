@@ -19,7 +19,7 @@ function App() {
       <AuthProvider>
         <div className="min-h-screen bg-slate-50 flex flex-col">
           <Navbar />
-          <main className="flex-1">
+          <main className="flex-1 flex flex-col min-h-0">
             <Routes>
               {/* Public Marketing Landing Page */}
               <Route path="/" element={<Landing />} />

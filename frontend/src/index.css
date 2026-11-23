@@ -40,6 +40,29 @@
   }
 }
 
+/* High-contrast dropdown select and options styling */
+select {
+  color-scheme: light;
+}
+
+select[data-dark="true"],
+input[data-dark="true"],
+textarea[data-dark="true"] {
+  color-scheme: dark;
+}
+
+select option {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+select[data-dark="true"] option,
+select.dark-mode option,
+.dark select option {
+  background-color: #1e293b;
+  color: #f8fafc;
+}
+
 @layer base {
   * {
     @apply border-border;

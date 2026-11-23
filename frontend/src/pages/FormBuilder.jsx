@@ -362,7 +362,7 @@ const FormBuilder = () => {
             <ArrowLeft className="h-4 w-4 mr-1.5" />
             Back to Dashboard
           </Link>
-          <div className="flex items-center space-x-2.5">
+          <div className="flex items-center flex-wrap gap-2">
             <Link to={`/forms/${formId}/responses`}>
               <Button variant="outline" size="sm" className="font-medium bg-white">
                 <BarChart3 className="h-4 w-4 mr-1.5 text-indigo-600" />
@@ -370,25 +370,19 @@ const FormBuilder = () => {
               </Button>
             </Link>
             <Link to={`/forms/${formId}/preview`}>
-              <Button variant="outline" size="sm" className="font-medium bg-white text-indigo-700 border-indigo-200 hover:bg-indigo-50">
+              <Button variant="outline" size="sm" className="font-semibold bg-white text-indigo-700 border-indigo-200 hover:bg-indigo-50">
                 <Palette className="h-4 w-4 mr-1.5 text-indigo-600" />
-                Customize Theme
-              </Button>
-            </Link>
-            <Link to={`/forms/${formId}/preview`}>
-              <Button variant="outline" size="sm" className="font-medium bg-white">
-                <Eye className="h-4 w-4 mr-1.5 text-blue-600" />
-                Test Preview
+                Preview & Theme
               </Button>
             </Link>
             <Button
               size="sm"
               onClick={handlePublishForm}
               disabled={publishing || fields.length === 0}
-              className={`font-semibold shadow-sm ${
+              className={`font-semibold shadow-xs ${
                 form?.status === 'published'
                   ? 'bg-emerald-600 hover:bg-emerald-700'
-                  : 'bg-blue-600 hover:bg-blue-700'
+                  : 'bg-[#4F46E5] hover:bg-[#4338CA]'
               }`}
             >
               {publishing ? (
@@ -409,8 +403,9 @@ const FormBuilder = () => {
               )}
             </Button>
             <Link to={`/forms/${formId}/edit`}>
-              <Button variant="ghost" size="sm" className="text-gray-500 hover:text-gray-900">
-                Edit Info &rarr;
+              <Button variant="ghost" size="sm" className="text-slate-600 hover:text-slate-900">
+                <Edit className="h-3.5 w-3.5 mr-1" />
+                Edit Info
               </Button>
             </Link>
           </div>

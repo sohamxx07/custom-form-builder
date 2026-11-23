@@ -62,9 +62,6 @@ const Navbar = () => {
                 <span className="text-xl font-bold tracking-tight text-slate-900">
                   FormCraft
                 </span>
-                <span className="hidden sm:inline-flex text-[10px] font-semibold tracking-wide uppercase px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[#3730A3] border border-indigo-100">
-                  SaaS
-                </span>
               </div>
             </Link>
 

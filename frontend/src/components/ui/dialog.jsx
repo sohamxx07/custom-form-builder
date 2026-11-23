@@ -40,13 +40,13 @@ const DialogContent = ({ className, children, ...props }) => {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity animate-in fade-in"
+        className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
         onClick={() => setOpen(false)}
       />
       {/* Content */}
       <div
         className={cn(
-          'relative z-50 w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl border border-gray-200 animate-in fade-in zoom-in-95 duration-200',
+          'relative z-50 w-full max-w-lg rounded-3xl bg-white p-6 sm:p-7 shadow-2xl border border-slate-200/90 animate-in fade-in zoom-in-95 duration-200',
           className
         )}
         {...props}
@@ -54,7 +54,7 @@ const DialogContent = ({ className, children, ...props }) => {
         {children}
         <button
           onClick={() => setOpen(false)}
-          className="absolute right-4 top-4 rounded-lg p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+          className="absolute right-4 top-4 rounded-xl p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
         >
           <X className="h-4 w-4" />
           <span className="sr-only">Close</span>

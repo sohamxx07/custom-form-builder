@@ -330,3 +330,62 @@ export const QUICK_COLOR_PALETTES = [
   '#06B6D4', // Cyan
   '#0F172A', // Slate
 ];
+
+/**
+ * Detects whether a hex color is dark based on perceived luminance.
+ */
+export const isColorDark = (color) => {
+  if (!color || typeof color !== 'string') return false;
+  const hex = color.trim().replace('#', '');
+  if (hex.length === 3) {
+    const r = parseInt(hex[0] + hex[0], 16);
+    const g = parseInt(hex[1] + hex[1], 16);
+    const b = parseInt(hex[2] + hex[2], 16);
+    const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+    return luma < 140;
+  }
+  if (hex.length === 6 || hex.length === 8) {
+    const r = parseInt(hex.substring(0, 2), 16);
+    const g = parseInt(hex.substring(2, 4), 16);
+    const b = parseInt(hex.substring(4, 6), 16);
+    const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+    return luma < 140;
+  }
+  return false;
+};
+
+/**
+ * Detects whether a hex color is light based on perceived luminance.
+ */
+export const isTextLight = (color) => {
+  if (!color || typeof color !== 'string') return false;
+  const hex = color.trim().replace('#', '');
+  if (hex.length === 3) {
+    const r = parseInt(hex[0] + hex[0], 16);
+    const g = parseInt(hex[1] + hex[1], 16);
+    const b = parseInt(hex[2] + hex[2], 16);
+    const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+    return luma > 160;
+  }
+  if (hex.length === 6 || hex.length === 8) {
+    const r = parseInt(hex.substring(0, 2), 16);
+    const g = parseInt(hex.substring(2, 4), 16);
+    const b = parseInt(hex.substring(4, 6), 16);
+    const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+    return luma > 160;
+  }
+  return false;
+};
+
+/**
+ * Determines whether a theme configuration represents a dark theme.
+ */
+export const isThemeDark = (theme) => {
+  if (!theme || typeof theme !== 'object') return false;
+  if (theme.preset === 'dark' || theme.preset === 'modern') return true;
+  if (isColorDark(theme.backgroundColor)) return true;
+  if (isColorDark(theme.cardColor)) return true;
+  if (isTextLight(theme.textColor)) return true;
+  return false;
+};
+

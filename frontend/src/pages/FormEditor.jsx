@@ -60,7 +60,7 @@ const FormEditor = () => {
       } else {
         const response = await api.post('/forms', { title, description });
         const createdForm = response.data.data;
-        // Promptly redirect directly into the field builder for smooth SaaS flow
+        // Promptly redirect directly into the field builder for smooth form workflow
         navigate(`/forms/${createdForm.id}/builder`);
       }
     } catch (err) {

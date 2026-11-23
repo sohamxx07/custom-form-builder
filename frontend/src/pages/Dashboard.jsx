@@ -39,6 +39,8 @@ import {
   LogOut,
   Menu,
   X,
+  Eye,
+  Palette,
 } from 'lucide-react';
 
 const Dashboard = () => {
@@ -313,7 +315,7 @@ const Dashboard = () => {
             </div>
           </div>
 
-          {/* SaaS Statistics Cards */}
+          {/* Form Statistics Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {/* Card 1: Total Forms */}
             <Card className="border-border/80 shadow-sm bg-white hover:shadow-md transition-all">
@@ -558,28 +560,46 @@ const Dashboard = () => {
                       </CardContent>
 
                       <CardFooter className="bg-slate-50/70 px-5 py-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                        <div className="flex items-center space-x-2.5">
+                        <div className="flex items-center space-x-2 sm:space-x-3">
                           <Link
-                            to={`/forms/${form.id}/responses`}
+                            to={`/forms/${form.id}/builder`}
                             className="text-[#3730A3] hover:text-[#4F46E5] font-bold inline-flex items-center"
+                            title="Open Form Studio"
                           >
-                            <BarChart3 className="h-3.5 w-3.5 mr-1 text-[#4F46E5]" />
-                            Responses
+                            <Settings2 className="h-3.5 w-3.5 mr-1 text-[#4F46E5]" />
+                            Builder
                           </Link>
                           <span className="text-slate-300">•</span>
                           <Link
-                            to={`/forms/${form.id}/builder`}
-                            className="text-slate-700 hover:text-slate-900 font-medium inline-flex items-center"
+                            to={`/forms/${form.id}/preview`}
+                            className="text-slate-600 hover:text-slate-900 font-medium inline-flex items-center"
+                            title="Preview & Customize Theme"
                           >
-                            <Settings2 className="h-3.5 w-3.5 mr-1 text-slate-500" />
-                            Fields
+                            <Palette className="h-3.5 w-3.5 mr-1 text-slate-500" />
+                            Theme
+                          </Link>
+                          <span className="text-slate-300">•</span>
+                          <Link
+                            to={`/forms/${form.id}/responses`}
+                            className="text-slate-600 hover:text-slate-900 font-medium inline-flex items-center"
+                            title="View Submitted Responses"
+                          >
+                            <BarChart3 className="h-3.5 w-3.5 mr-1 text-slate-500" />
+                            Responses
                           </Link>
                         </div>
 
                         <div className="flex items-center space-x-1">
                           <Link
+                            to={`/forms/${form.id}/preview`}
+                            className="text-slate-400 hover:text-[#4F46E5] font-medium p-1.5 rounded-lg hover:bg-indigo-50 transition"
+                            title="Live Preview"
+                          >
+                            <Eye className="h-3.5 w-3.5" />
+                          </Link>
+                          <Link
                             to={`/forms/${form.id}/edit`}
-                            className="text-slate-500 hover:text-slate-800 font-medium p-1.5 rounded-lg hover:bg-slate-200/50 transition"
+                            className="text-slate-400 hover:text-slate-800 font-medium p-1.5 rounded-lg hover:bg-slate-200/50 transition"
                             title="Edit Title & Description"
                           >
                             <Edit className="h-3.5 w-3.5" />
@@ -587,7 +607,7 @@ const Dashboard = () => {
                           <button
                             type="button"
                             onClick={() => setFormToDelete(form)}
-                            className="text-slate-400 hover:text-red-600 font-medium p-1.5 rounded-lg hover:bg-red-50 transition"
+                            className="text-slate-400 hover:text-rose-600 font-medium p-1.5 rounded-lg hover:bg-rose-50 transition"
                             title="Delete Form"
                           >
                             <Trash2 className="h-3.5 w-3.5" />

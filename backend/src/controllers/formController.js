@@ -235,15 +235,42 @@ const testSubmit = async (req, res) => {
             errors[field.id] = 'Please enter a valid email address.';
           }
         } else if (field.type === 'number') {
-          if (isNaN(Number(val))) {
-            errors[field.id] = 'Please enter a valid numeric value.';
+          const strVal = String(val).trim();
+          const num = Number(val);
+          if (strVal === '' || isNaN(num) || !isFinite(num)) {
+            errors[field.id] = `Please enter a valid numeric value for "${field.label}".`;
           }
         } else if (field.type === 'date') {
           const strVal = String(val).trim();
-          const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
-          const parsed = new Date(strVal);
-          if (!dateRegex.test(strVal) && isNaN(parsed.getTime())) {
-            errors[field.id] = `Please enter a valid date for "${field.label}".`;
+          const dateRegex = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+          if (!dateRegex.test(strVal)) {
+            errors[field.id] = `Please enter a valid date (YYYY-MM-DD) for "${field.label}".`;
+          } else {
+            const [year, month, day] = strVal.split('-').map(Number);
+            const dateObj = new Date(year, month - 1, day);
+            if (
+              dateObj.getFullYear() !== year ||
+              dateObj.getMonth() !== month - 1 ||
+              dateObj.getDate() !== day
+            ) {
+              errors[field.id] = `Please enter a valid calendar date for "${field.label}".`;
+            }
+          }
+        } else if (['select', 'radio'].includes(field.type)) {
+          const strVal = String(val).trim();
+          const validOptions = Array.isArray(field.options) ? field.options.map(String) : [];
+          if (validOptions.length > 0 && !validOptions.includes(strVal)) {
+            errors[field.id] = `Selected option "${strVal}" for "${field.label}" is not a valid choice.`;
+          }
+        } else if (field.type === 'checkbox') {
+          let selected = Array.isArray(val) ? val : [val];
+          selected = selected.map(String);
+          const validOptions = Array.isArray(field.options) ? field.options.map(String) : [];
+          if (validOptions.length > 0) {
+            const invalidChoices = selected.filter((s) => !validOptions.includes(s));
+            if (invalidChoices.length > 0) {
+              errors[field.id] = `Invalid selection [${invalidChoices.join(', ')}] for "${field.label}".`;
+            }
           }
         }
       }

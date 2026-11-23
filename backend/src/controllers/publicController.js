@@ -2,6 +2,9 @@ const fs = require('fs');
 const path = require('path');
 const { Form, FormField, FormResponse } = require('../models');
 
+// Global safe extension whitelist for public uploads
+const SAFE_UPLOAD_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'doc', 'docx', 'xls', 'xlsx'];
+
 // GET /api/public/forms/:slug - Fetch a published form for respondents
 const getPublicFormBySlug = async (req, res) => {
   try {
@@ -75,6 +78,24 @@ const uploadPublicFile = async (req, res) => {
       });
     }
 
+    // Helper to cleanup temporary file immediately upon any validation failure
+    const cleanupFile = () => {
+      if (req.file?.path && fs.existsSync(req.file.path)) {
+        try {
+          fs.unlinkSync(req.file.path);
+        } catch (e) {}
+      }
+    };
+
+    // 1. Strictly require fieldId to prevent unrestricted arbitrary file upload
+    if (!fieldId) {
+      cleanupFile();
+      return res.status(400).json({
+        data: null,
+        message: 'fieldId is required to associate and validate the uploaded file.',
+      });
+    }
+
     const form = await Form.findOne({
       where: {
         slug: slug.trim(),
@@ -83,59 +104,68 @@ const uploadPublicFile = async (req, res) => {
     });
 
     if (!form) {
-      if (req.file.path && fs.existsSync(req.file.path)) {
-        fs.unlinkSync(req.file.path);
-      }
+      cleanupFile();
       return res.status(404).json({
         data: null,
         message: 'Form not found or is currently unpublished.',
       });
     }
 
-    let field = null;
-    if (fieldId) {
-      field = await FormField.findOne({
-        where: {
-          id: fieldId,
-          formId: form.id,
-        },
+    // 2. Locate field and verify it belongs to this published form and is configured for uploads
+    const field = await FormField.findOne({
+      where: {
+        id: fieldId,
+        formId: form.id,
+      },
+    });
+
+    if (!field || field.type !== 'file') {
+      cleanupFile();
+      return res.status(400).json({
+        data: null,
+        message: 'Invalid field specified. The target question must exist on this form and accept file uploads.',
       });
     }
 
     const file = req.file;
     const originalName = file.originalname || '';
     const ext = originalName.split('.').pop().toLowerCase();
+
+    // 3. Reject any extension not in the global safe list
+    if (!SAFE_UPLOAD_EXTENSIONS.includes(ext)) {
+      cleanupFile();
+      return res.status(400).json({
+        data: null,
+        message: `File extension .${ext} is not allowed for security reasons. Allowed: ${SAFE_UPLOAD_EXTENSIONS.join(', ')}`,
+      });
+    }
+
     const isImage =
-      ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'].includes(ext) ||
+      ['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(ext) ||
       (file.mimetype && file.mimetype.toLowerCase().startsWith('image/'));
 
-    // Validate against configured field options if field is specified
-    if (field && field.options) {
-      const allowedExts = field.options.allowedExtensions || [];
-      const maxMB = field.options.maxFileSizeMB;
+    // 4. Validate against configured field options
+    const fieldOpts = field.options || {};
+    const allowedExts = fieldOpts.allowedExtensions || [];
+    const maxMB = fieldOpts.maxFileSizeMB || 10;
 
-      if (Array.isArray(allowedExts) && allowedExts.length > 0) {
-        const lowerAllowed = allowedExts.map((e) => String(e).toLowerCase().replace(/^\./, ''));
-        if (!lowerAllowed.includes(ext)) {
-          if (file.path && fs.existsSync(file.path)) {
-            fs.unlinkSync(file.path);
-          }
-          return res.status(400).json({
-            data: null,
-            message: `File extension .${ext} is not permitted for "${field.label}". Allowed: ${allowedExts.join(', ')}.`,
-          });
-        }
-      }
-
-      if (maxMB && file.size > maxMB * 1024 * 1024) {
-        if (file.path && fs.existsSync(file.path)) {
-          fs.unlinkSync(file.path);
-        }
+    if (Array.isArray(allowedExts) && allowedExts.length > 0) {
+      const lowerAllowed = allowedExts.map((e) => String(e).toLowerCase().replace(/^\./, ''));
+      if (!lowerAllowed.includes(ext)) {
+        cleanupFile();
         return res.status(400).json({
           data: null,
-          message: `File size exceeds the maximum limit of ${maxMB} MB.`,
+          message: `File extension .${ext} is not permitted for "${field.label}". Allowed: ${allowedExts.join(', ')}.`,
         });
       }
+    }
+
+    if (maxMB && file.size > maxMB * 1024 * 1024) {
+      cleanupFile();
+      return res.status(400).json({
+        data: null,
+        message: `File size exceeds the maximum limit of ${maxMB} MB.`,
+      });
     }
 
     // Return stored file path & relative URL (accessible via static uploads route)
@@ -313,8 +343,9 @@ const submitPublicForm = async (req, res) => {
         }
 
         case 'number': {
+          const strVal = String(val).trim();
           const num = Number(val);
-          if (isNaN(num) || String(val).trim() === '') {
+          if (strVal === '' || isNaN(num) || !isFinite(num)) {
             errors[field.id] = `Please enter a valid numeric value for "${field.label}".`;
           } else {
             sanitizedAnswers[field.id] = num;
@@ -324,12 +355,21 @@ const submitPublicForm = async (req, res) => {
 
         case 'date': {
           const strVal = String(val).trim();
-          const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
-          const parsed = new Date(strVal);
-          if (!dateRegex.test(strVal) && isNaN(parsed.getTime())) {
+          const dateRegex = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+          if (!dateRegex.test(strVal)) {
             errors[field.id] = `Please enter a valid date (YYYY-MM-DD) for "${field.label}".`;
           } else {
-            sanitizedAnswers[field.id] = strVal;
+            const [year, month, day] = strVal.split('-').map(Number);
+            const dateObj = new Date(year, month - 1, day);
+            if (
+              dateObj.getFullYear() !== year ||
+              dateObj.getMonth() !== month - 1 ||
+              dateObj.getDate() !== day
+            ) {
+              errors[field.id] = `Please enter a valid calendar date for "${field.label}".`;
+            } else {
+              sanitizedAnswers[field.id] = strVal;
+            }
           }
           break;
         }
@@ -413,6 +453,16 @@ const submitPublicForm = async (req, res) => {
     }
 
     if (Object.keys(errors).length > 0) {
+      // Clean up any uploaded multipart files so disk space is not leaked
+      if (Array.isArray(req.files) && req.files.length > 0) {
+        req.files.forEach((file) => {
+          if (file.path && fs.existsSync(file.path)) {
+            try {
+              fs.unlinkSync(file.path);
+            } catch (e) {}
+          }
+        });
+      }
       return res.status(400).json({
         data: { errors },
         message: 'Validation failed. Please correct the highlighted errors.',
@@ -435,6 +485,15 @@ const submitPublicForm = async (req, res) => {
       message: 'Response submitted successfully! Thank you for your feedback.',
     });
   } catch (error) {
+    if (Array.isArray(req.files) && req.files.length > 0) {
+      req.files.forEach((file) => {
+        if (file.path && fs.existsSync(file.path)) {
+          try {
+            fs.unlinkSync(file.path);
+          } catch (e) {}
+        }
+      });
+    }
     console.error('Error submitting public form:', error);
     return res.status(500).json({
       data: null,
