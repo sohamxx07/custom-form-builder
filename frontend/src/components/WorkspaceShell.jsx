@@ -27,6 +27,7 @@ import {
   BarChart3,
   Edit,
   FileText,
+  ShieldCheck,
 } from 'lucide-react';
 
 const WorkspaceShell = ({
@@ -222,6 +223,19 @@ const WorkspaceShell = ({
                 </span>
               )}
             </Link>
+
+            {user?.role === 'superadmin' && (
+              <Link
+                to="/admin"
+                onClick={() => setSidebarOpen(false)}
+                className={navItemClass(location.pathname.startsWith('/admin'))}
+              >
+                <span className="flex items-center space-x-2.5">
+                  <ShieldCheck className="h-4 w-4 shrink-0" />
+                  <span>Super Admin</span>
+                </span>
+              </Link>
+            )}
           </div>
 
           {/* Active Form Context Navigation (Builder / Preview / Responses / Edit Info) */}
@@ -429,6 +443,12 @@ const WorkspaceShell = ({
                   <Sparkles className="h-3.5 w-3.5 mr-2 text-[#5428D8]" />
                   Pricing & Subscriptions
                 </DropdownMenuItem>
+                {user?.role === 'superadmin' && (
+                  <DropdownMenuItem onClick={() => navigate('/admin')}>
+                    <ShieldCheck className="h-3.5 w-3.5 mr-2 text-[#5428D8]" />
+                    Super Admin
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={handleLogout}

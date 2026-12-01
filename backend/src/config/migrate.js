@@ -210,6 +210,10 @@ async function runMigration() {
           await sequelize.query("ALTER TABLE users ADD COLUMN avatar VARCHAR(500);");
           console.log('[Migration] Added "avatar" column to users table.');
         }
+        if (!userColNames.includes('role')) {
+          await sequelize.query("ALTER TABLE users ADD COLUMN role VARCHAR(50) NOT NULL DEFAULT 'user';");
+          console.log('[Migration] Added "role" column to users table.');
+        }
       }
 
       // Check payments table for razorpaySubscriptionId and billingMethod columns
@@ -261,6 +265,22 @@ async function runMigration() {
           updatedAt DATETIME NOT NULL
         );
       `);
+    } else if (sequelize.getDialect() === 'mysql') {
+      const [userRoleCols] = await sequelize.query(`
+        SELECT COLUMN_NAME
+        FROM INFORMATION_SCHEMA.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'role';
+      `);
+      if (!userRoleCols || userRoleCols.length === 0) {
+        const [usersTableExists] = await sequelize.query(`
+          SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES
+          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users';
+        `);
+        if (usersTableExists && usersTableExists.length > 0) {
+          await sequelize.query("ALTER TABLE users ADD COLUMN role VARCHAR(50) NOT NULL DEFAULT 'user';");
+          console.log('[Migration] Added "role" column to MySQL users table.');
+        }
+      }
     }
 
     // 2. Synchronize all registered models to ensure SaaS tables exist

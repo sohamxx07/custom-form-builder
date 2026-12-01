@@ -1,5 +1,6 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/db');
+const { VALID_GATEWAY_MODES, resolveNewBillingStamp } = require('../utils/gatewayEnvironment');
 
 const Payment = sequelize.define(
   'Payment',
@@ -93,10 +94,41 @@ const Payment = sequelize.define(
       allowNull: true,
       defaultValue: null,
     },
+    isTestRecord: {
+      type: DataTypes.BOOLEAN,
+      allowNull: true,
+      defaultValue: null,
+    },
+    gatewayMode: {
+      type: DataTypes.STRING(32),
+      allowNull: false,
+      defaultValue: 'unknown',
+      validate: {
+        isIn: {
+          args: [VALID_GATEWAY_MODES],
+          msg: 'Invalid gatewayMode. Must be live, test, synthetic, or unknown',
+        },
+      },
+    },
   },
   {
     tableName: 'payments',
     timestamps: true,
+    hooks: {
+      beforeCreate: (payment) => {
+        if (payment.gatewayMode === 'unknown' || payment.isTestRecord === undefined) {
+          const stamp = resolveNewBillingStamp({
+            razorpayPaymentId: payment.razorpayPaymentId,
+            razorpayOrderId: payment.razorpayOrderId,
+            razorpaySubscriptionId: payment.razorpaySubscriptionId,
+          });
+          if (payment.gatewayMode === 'unknown') payment.gatewayMode = stamp.gatewayMode;
+          if (payment.isTestRecord === undefined || payment.isTestRecord === null) {
+            payment.isTestRecord = stamp.isTestRecord;
+          }
+        }
+      },
+    },
   }
 );
 

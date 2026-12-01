@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
+import AdminRoute from './components/AdminRoute';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -15,6 +16,12 @@ import Responses from './pages/Responses';
 import PricingPage from './pages/PricingPage';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService';
+import AdminDashboard from './pages/admin/AdminDashboard';
+import AdminUsers from './pages/admin/AdminUsers';
+import AdminSubscriptions from './pages/admin/AdminSubscriptions';
+import AdminPayments from './pages/admin/AdminPayments';
+import AdminRevenue from './pages/admin/AdminRevenue';
+import AdminWebhooks from './pages/admin/AdminWebhooks';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { GoogleReCaptchaProvider } from 'react-google-recaptcha-v3';
 
@@ -111,6 +118,64 @@ function App() {
                   <ProtectedRoute>
                     <Responses />
                   </ProtectedRoute>
+                }
+              />
+
+              {/* Protected Super Admin Routes */}
+              <Route
+                path="/admin"
+                element={
+                  <AdminRoute>
+                    <AdminDashboard />
+                  </AdminRoute>
+                }
+              />
+              <Route
+                path="/admin/users"
+                element={
+                  <AdminRoute>
+                    <AdminUsers />
+                  </AdminRoute>
+                }
+              />
+              <Route
+                path="/admin/subscriptions"
+                element={
+                  <AdminRoute>
+                    <AdminSubscriptions />
+                  </AdminRoute>
+                }
+              />
+              <Route
+                path="/admin/payments"
+                element={
+                  <AdminRoute>
+                    <AdminPayments />
+                  </AdminRoute>
+                }
+              />
+              <Route
+                path="/admin/revenue"
+                element={
+                  <AdminRoute>
+                    <AdminRevenue />
+                  </AdminRoute>
+                }
+              />
+              <Route
+                path="/admin/webhooks"
+                element={
+                  <AdminRoute>
+                    <AdminWebhooks />
+                  </AdminRoute>
+                }
+              />
+              <Route
+                path="/admin/*"
+                element={
+                  <AdminRoute>
+                    <Navigate to="/admin" replace />
+                  </AdminRoute>
                 }
               />
 

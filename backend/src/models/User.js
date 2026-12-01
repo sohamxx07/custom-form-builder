@@ -1,6 +1,7 @@
 const { DataTypes } = require('sequelize');
 const bcrypt = require('bcryptjs');
 const sequelize = require('../config/db');
+const { VALID_GATEWAY_MODES, resolveNewUserStamp } = require('../utils/gatewayEnvironment');
 
 const User = sequelize.define('User', {
   id: {
@@ -41,6 +42,33 @@ const User = sequelize.define('User', {
     type: DataTypes.STRING,
     allowNull: true,
   },
+  role: {
+    type: DataTypes.STRING,
+    allowNull: false,
+    defaultValue: 'user',
+    validate: {
+      isIn: {
+        args: [['user', 'superadmin']],
+        msg: 'Invalid role. Must be user or superadmin',
+      },
+    },
+  },
+  isTestRecord: {
+    type: DataTypes.BOOLEAN,
+    allowNull: true,
+    defaultValue: null,
+  },
+  gatewayMode: {
+    type: DataTypes.STRING(32),
+    allowNull: false,
+    defaultValue: 'unknown',
+    validate: {
+      isIn: {
+        args: [VALID_GATEWAY_MODES],
+        msg: 'Invalid gatewayMode. Must be live, test, synthetic, or unknown',
+      },
+    },
+  },
 }, {
   tableName: 'users',
   timestamps: true,
@@ -48,6 +76,13 @@ const User = sequelize.define('User', {
     beforeCreate: async (user) => {
       if (user.password && !user.password.startsWith('$google_oauth$')) {
         user.password = await bcrypt.hash(user.password, 10);
+      }
+      if (user.gatewayMode === 'unknown' || user.isTestRecord === undefined) {
+        const stamp = resolveNewUserStamp({ email: user.email, googleId: user.googleId });
+        if (user.gatewayMode === 'unknown') user.gatewayMode = stamp.gatewayMode;
+        if (user.isTestRecord === undefined || user.isTestRecord === null) {
+          user.isTestRecord = stamp.isTestRecord;
+        }
       }
     },
     beforeUpdate: async (user) => {

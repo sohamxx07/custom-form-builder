@@ -35,10 +35,11 @@ const Navbar = () => {
   // Check if respondent is viewing a live form
   const isPublicForm = location.pathname.startsWith('/public/forms/');
 
-  // Hide global top Navbar on WorkspaceShell routes & full-screen FormPreview studio
+  // Hide global top Navbar on WorkspaceShell routes, Super Admin console & full-screen FormPreview studio
   const usesWorkspaceShell =
     location.pathname.startsWith('/dashboard') ||
     location.pathname.startsWith('/forms/') ||
+    location.pathname.startsWith('/admin') ||
     (isAuthenticated && location.pathname === '/pricing');
 
   if (usesWorkspaceShell) {

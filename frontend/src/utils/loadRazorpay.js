@@ -16,7 +16,7 @@ export const loadRazorpay = () => {
       existingScript.onerror = () => resolve(false);
       return;
     }
-
+    
     const script = document.createElement('script');
     script.id = 'razorpay-checkout-script';
     script.src = 'https://checkout.razorpay.com/v1/checkout.js';

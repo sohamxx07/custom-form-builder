@@ -84,8 +84,42 @@ const getAllForms = async (req, res) => {
       order: [['createdAt', 'DESC']],
     });
 
+    const formIds = forms.map((f) => f.id);
+    const responseStatsByForm = {};
+
+    if (formIds.length > 0) {
+      const { FormResponse } = require('../models');
+      const stats = await FormResponse.findAll({
+        where: { formId: formIds },
+        attributes: [
+          'formId',
+          [sequelize.fn('COUNT', sequelize.col('id')), 'responseCount'],
+          [sequelize.fn('MAX', sequelize.col('createdAt')), 'lastResponseAt'],
+        ],
+        group: ['formId'],
+        raw: true,
+      });
+
+      for (const row of stats) {
+        responseStatsByForm[row.formId] = {
+          responseCount: Number(row.responseCount) || 0,
+          lastResponseAt: row.lastResponseAt || null,
+        };
+      }
+    }
+
+    const enrichedForms = forms.map((form) => {
+      const plain = form.toJSON();
+      const stat = responseStatsByForm[form.id] || { responseCount: 0, lastResponseAt: null };
+      return {
+        ...plain,
+        responseCount: stat.responseCount,
+        lastResponseAt: stat.lastResponseAt,
+      };
+    });
+
     return res.status(200).json({
-      data: forms,
+      data: enrichedForms,
       message: 'Forms retrieved successfully',
     });
   } catch (error) {

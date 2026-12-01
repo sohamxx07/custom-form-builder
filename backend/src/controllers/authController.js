@@ -155,6 +155,7 @@ const login = async (req, res) => {
           id: user.id,
           name: user.name,
           email: user.email,
+          role: user.role || 'user',
         },
         token,
       },
@@ -228,6 +229,7 @@ const googleAuth = async (req, res) => {
             id: user.id,
             name: user.name,
             email: user.email,
+            role: user.role || 'user',
             googleId: user.googleId,
             authProvider: user.authProvider || 'google',
             avatar: user.avatar,
@@ -284,6 +286,7 @@ const googleAuth = async (req, res) => {
               id: existingEmailUser.id,
               name: existingEmailUser.name,
               email: existingEmailUser.email,
+              role: existingEmailUser.role || 'user',
               googleId: existingEmailUser.googleId,
               authProvider: existingEmailUser.authProvider,
               avatar: existingEmailUser.avatar,
@@ -355,6 +358,7 @@ const googleAuth = async (req, res) => {
           id: newUser.id,
           name: newUser.name,
           email: newUser.email,
+          role: newUser.role || 'user',
           googleId: newUser.googleId,
           authProvider: newUser.authProvider,
           avatar: newUser.avatar,
@@ -373,8 +377,44 @@ const googleAuth = async (req, res) => {
   }
 };
 
+/**
+ * GET /api/auth/me
+ * Returns sanitized current authenticated user profile & authoritative role from DB.
+ */
+const getCurrentUser = async (req, res) => {
+  try {
+    const user = await User.findByPk(req.user.id, {
+      attributes: ['id', 'name', 'email', 'role', 'authProvider', 'avatar', 'createdAt'],
+    });
+    if (!user) {
+      return res.status(401).json({
+        data: null,
+        message: 'User account not found',
+      });
+    }
+    return res.status(200).json({
+      data: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role || 'user',
+        authProvider: user.authProvider || 'local',
+        avatar: user.avatar || null,
+        createdAt: user.createdAt,
+      },
+      message: 'Authenticated user profile retrieved',
+    });
+  } catch (error) {
+    return res.status(500).json({
+      data: null,
+      message: 'Failed to retrieve current user profile',
+    });
+  }
+};
+
 module.exports = {
   register,
   login,
   googleAuth,
+  getCurrentUser,
 };

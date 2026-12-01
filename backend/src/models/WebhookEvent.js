@@ -1,5 +1,6 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/db');
+const { VALID_GATEWAY_MODES, resolveNewBillingStamp } = require('../utils/gatewayEnvironment');
 
 const WebhookEvent = sequelize.define(
   'WebhookEvent',
@@ -46,10 +47,40 @@ const WebhookEvent = sequelize.define(
         }
       },
     },
+    isTestRecord: {
+      type: DataTypes.BOOLEAN,
+      allowNull: true,
+      defaultValue: null,
+    },
+    gatewayMode: {
+      type: DataTypes.STRING(32),
+      allowNull: false,
+      defaultValue: 'unknown',
+      validate: {
+        isIn: {
+          args: [VALID_GATEWAY_MODES],
+          msg: 'Invalid gatewayMode. Must be live, test, synthetic, or unknown',
+        },
+      },
+    },
   },
   {
     tableName: 'webhook_events',
     timestamps: true,
+    hooks: {
+      beforeCreate: (ev) => {
+        if (ev.gatewayMode === 'unknown' || ev.isTestRecord === undefined) {
+          const stamp = resolveNewBillingStamp({
+            eventId: ev.eventId,
+            payload: ev.payload,
+          });
+          if (ev.gatewayMode === 'unknown') ev.gatewayMode = stamp.gatewayMode;
+          if (ev.isTestRecord === undefined || ev.isTestRecord === null) {
+            ev.isTestRecord = stamp.isTestRecord;
+          }
+        }
+      },
+    },
   }
 );
 

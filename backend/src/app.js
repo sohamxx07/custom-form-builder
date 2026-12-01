@@ -12,6 +12,7 @@ const responseRoutes = require('./routes/responseRoutes');
 const publicRoutes = require('./routes/publicRoutes');
 const webhookRoutes = require('./routes/webhookRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 const errorMiddleware = require('./middleware/errorMiddleware');
 
 const app = express();
@@ -99,6 +100,7 @@ app.use('/api/forms', formRoutes);
 app.use('/api/forms', formFieldRoutes);
 app.use('/api/forms', responseRoutes);
 app.use('/api/public', publicRoutes);
+app.use('/api/admin', adminRoutes);
 
 // 404 fallback handler for unmatched routes
 app.use((req, res) => {

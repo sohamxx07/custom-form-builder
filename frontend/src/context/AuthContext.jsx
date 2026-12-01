@@ -15,10 +15,13 @@ export const AuthProvider = ({ children }) => {
   });
   const [loading, setLoading] = useState(false);
 
+  const [authSyncing, setAuthSyncing] = useState(() => Boolean(localStorage.getItem('token')));
+
   useEffect(() => {
     const handleAuthExpired = () => {
       setToken(null);
       setUser(null);
+      setAuthSyncing(false);
     };
 
     window.addEventListener('cloudforms:auth-expired', handleAuthExpired);
@@ -26,6 +29,34 @@ export const AuthProvider = ({ children }) => {
       window.removeEventListener('cloudforms:auth-expired', handleAuthExpired);
     };
   }, []);
+
+  useEffect(() => {
+    if (!token) {
+      setAuthSyncing(false);
+      return;
+    }
+    let mounted = true;
+    setAuthSyncing(true);
+    api
+      .get('/auth/me')
+      .then((res) => {
+        if (!mounted || !res.data?.data) return;
+        const freshUser = res.data.data;
+        setUser(freshUser);
+        try {
+          localStorage.setItem('user', JSON.stringify(freshUser));
+        } catch {}
+      })
+      .catch(() => {
+        // Non-blocking fallback; 401 is handled safely by axios interceptor
+      })
+      .finally(() => {
+        if (mounted) setAuthSyncing(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [token]);
 
   const login = async (email, password, recaptchaToken = null) => {
     setLoading(true);
@@ -104,6 +135,8 @@ export const AuthProvider = ({ children }) => {
         token,
         user,
         isAuthenticated: !!token,
+        isSuperAdmin: user?.role === 'superadmin',
+        authSyncing,
         loading,
         login,
         register,
