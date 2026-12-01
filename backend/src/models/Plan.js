@@ -76,6 +76,12 @@ const Plan = sequelize.define(
       allowNull: false,
       defaultValue: true,
     },
+    razorpayPlanId: {
+      type: DataTypes.STRING,
+      allowNull: true,
+      defaultValue: null,
+      comment: 'Associated Razorpay Plan ID (e.g. plan_xxxx) for recurring subscriptions',
+    },
   },
   {
     tableName: 'plans',

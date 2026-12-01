@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../api/axios';
+import WorkspaceShell from '../components/WorkspaceShell';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -204,8 +205,8 @@ const Responses = () => {
     if (field.type === 'pan') {
       const masked = maskPan(answer);
       return (
-        <span className="inline-flex items-center text-xs font-mono font-medium text-slate-800 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">
-          <CreditCard className="w-3 h-3 mr-1 text-[#4F46E5] shrink-0" />
+        <span className="inline-flex items-center text-xs font-mono font-medium text-[#19164B] bg-[#FAF9FF] border border-[#E3DCFF] px-2.5 py-0.5 rounded-lg">
+          <CreditCard className="w-3 h-3 mr-1 text-[#5428D8] shrink-0" />
           <span>{masked}</span>
         </span>
       );
@@ -214,8 +215,8 @@ const Responses = () => {
     if (field.type === 'aadhaar') {
       const masked = maskAadhaar(answer);
       return (
-        <span className="inline-flex items-center text-xs font-mono font-medium text-slate-800 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">
-          <Fingerprint className="w-3 h-3 mr-1 text-[#4F46E5] shrink-0" />
+        <span className="inline-flex items-center text-xs font-mono font-medium text-[#19164B] bg-[#FAF9FF] border border-[#E3DCFF] px-2.5 py-0.5 rounded-lg">
+          <Fingerprint className="w-3 h-3 mr-1 text-[#5428D8] shrink-0" />
           <span>{masked}</span>
         </span>
       );
@@ -247,8 +248,8 @@ const Responses = () => {
         ? dateObj.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
         : String(answer);
       return (
-        <span className="inline-flex items-center text-xs text-[#3730A3] bg-[#EEF2FF] border border-indigo-200 px-2 py-0.5 rounded font-mono">
-          <Calendar className="w-3 h-3 mr-1 text-[#4F46E5] shrink-0" />
+        <span className="inline-flex items-center text-xs text-[#5428D8] bg-[#F1EEFF] border border-[#DDD6FE] px-2.5 py-0.5 rounded-lg font-mono">
+          <Calendar className="w-3 h-3 mr-1 text-[#5428D8] shrink-0" />
           <span>{formatted}</span>
         </span>
       );
@@ -312,159 +313,213 @@ const Responses = () => {
   // 1. Loading State
   if (loading) {
     return (
-      <div className="min-h-[70vh] flex flex-col justify-center items-center px-4">
-        <Loader2 className="w-8 h-8 animate-spin text-primary mb-3" />
-        <p className="text-sm font-medium text-muted-foreground">Loading responses...</p>
-      </div>
+      <WorkspaceShell activeFormId={formId}>
+        <div className="min-h-[65vh] flex flex-col justify-center items-center px-4">
+          <div className="h-12 w-12 rounded-2xl bg-white border border-[#E3DCFF] shadow-card flex items-center justify-center mb-3">
+            <Loader2 className="w-6 h-6 animate-spin text-[#5428D8]" />
+          </div>
+          <p className="text-sm font-semibold text-[#19164B]">Loading responses...</p>
+        </div>
+      </WorkspaceShell>
     );
   }
 
   // 2. Error State
   if (error) {
     return (
-      <div className="max-w-xl mx-auto my-12 px-4">
-        <Card className="border-destructive/30 text-center p-6">
-          <CardHeader>
-            <div className="w-12 h-12 bg-destructive/10 text-destructive rounded-full flex items-center justify-center mx-auto mb-2">
-              <AlertCircle className="w-6 h-6" />
-            </div>
-            <CardTitle className="text-lg">Error Loading Responses</CardTitle>
-            <CardDescription className="text-destructive font-medium">
-              {error}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex justify-center gap-3">
-            <Button onClick={fetchResponses} size="sm">
-              Retry
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <Link to="/dashboard">Back to Dashboard</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+      <WorkspaceShell activeFormId={formId}>
+        <div className="max-w-xl mx-auto my-12 px-4">
+          <Card className="border-rose-200 text-center p-6">
+            <CardHeader>
+              <div className="w-12 h-12 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-2">
+                <AlertCircle className="w-6 h-6" />
+              </div>
+              <CardTitle className="text-lg">Error Loading Responses</CardTitle>
+              <CardDescription className="text-rose-600 font-medium">
+                {error}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex justify-center gap-3">
+              <Button onClick={fetchResponses} size="sm">
+                Retry
+              </Button>
+              <Button asChild variant="outline" size="sm">
+                <Link to="/dashboard">Back to Dashboard</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </WorkspaceShell>
     );
   }
 
   const latestSubmission = responses.length > 0 ? responses[0].createdAt : null;
 
   return (
-    <div className="min-h-screen bg-[#EEF2FF]/40 pb-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        {/* Top Breadcrumb & Action Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-            <Link
-              to="/dashboard"
-              className="hover:text-foreground flex items-center gap-1 transition"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              Dashboard
-            </Link>
-            <span>/</span>
-            <span className="text-foreground font-medium truncate max-w-xs">{form?.title}</span>
-            <span>/</span>
-            <span className="text-foreground font-semibold">Responses</span>
-          </div>
+    <WorkspaceShell
+      activeFormId={formId}
+      activeFormTitle={form?.title}
+      searchQuery={searchTerm}
+      onSearchChange={setSearchTerm}
+      searchPlaceholder="Search submitted answers or response ID..."
+    >
+      <div className="max-w-[1440px] mx-auto space-y-6">
+        {/* Top Breadcrumb */}
+        <div className="flex items-center space-x-2 text-xs sm:text-sm text-[#5E5B85]">
+          <Link
+            to="/dashboard"
+            className="hover:text-[#5428D8] flex items-center gap-1 font-semibold transition"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Dashboard
+          </Link>
+          <span>/</span>
+          <Link
+            to={`/forms/${formId}/builder`}
+            className="hover:text-[#5428D8] font-medium truncate max-w-xs transition"
+          >
+            {form?.title}
+          </Link>
+          <span>/</span>
+          <span className="text-[#19164B] font-bold">Responses</span>
+        </div>
 
-          <div className="flex items-center flex-wrap gap-2">
-            <Button asChild variant="outline" size="sm" className="bg-white">
+        {/* Hero Header Banner */}
+        <div
+          className="relative rounded-2xl px-6 py-5 sm:px-8 sm:py-6 text-white overflow-hidden shadow-brand"
+          style={{
+            background: 'linear-gradient(135deg, #5428D8 0%, #4450E2 58%, #3978E8 100%)',
+          }}
+        >
+          <div className="absolute -right-10 -top-12 w-56 h-56 rounded-full bg-white/10 blur-2xl pointer-events-none" />
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="flex items-start sm:items-center gap-4">
+              <div className="h-12 w-12 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shrink-0">
+                <Inbox className="h-6 w-6 text-white" />
+              </div>
+              <div>
+                <div className="flex items-center flex-wrap gap-2">
+                  <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+                    {form?.title} — Responses
+                  </h1>
+                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/20 text-white border border-white/20">
+                    {totalCount} Total
+                  </span>
+                </div>
+                <p className="text-xs sm:text-sm text-indigo-100/90 mt-0.5">
+                  Inspect, search, and verify all respondent submissions in real time.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center flex-wrap gap-2 shrink-0">
               <Link to={`/forms/${formId}/builder`}>
-                <Sliders className="w-3.5 h-3.5 mr-1.5" />
-                Manage Fields
+                <button
+                  type="button"
+                  className="h-9 px-4 rounded-full bg-white text-[#19164B] hover:bg-[#F1EEFF] font-semibold text-xs shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Sliders className="w-3.5 h-3.5 text-[#5428D8]" />
+                  Manage Fields
+                </button>
               </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm" className="bg-white text-indigo-700 border-indigo-200 hover:bg-indigo-50 font-semibold">
               <Link to={`/forms/${formId}/preview`}>
-                <Palette className="w-3.5 h-3.5 mr-1.5 text-indigo-600" />
-                Preview & Theme
+                <button
+                  type="button"
+                  className="h-9 px-4 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/30 backdrop-blur-md font-semibold text-xs transition-all flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Palette className="w-3.5 h-3.5" />
+                  Preview &amp; Theme
+                </button>
               </Link>
-            </Button>
-            {form?.status === 'published' && form?.slug && (
-              <Button asChild size="sm" className="bg-emerald-600 hover:bg-emerald-700">
+              {form?.status === 'published' && form?.slug && (
                 <a
                   href={`/public/forms/${form.slug}`}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
-                  Live Form
+                  <button
+                    type="button"
+                    className="h-9 px-4 rounded-full bg-[#16A36A] hover:bg-[#128A59] text-white font-semibold text-xs shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    Live Form
+                  </button>
                 </a>
-              </Button>
-            )}
+              )}
+            </div>
           </div>
         </div>
 
         {/* Overview Stat Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Card className="shadow-sm bg-white border-slate-200">
+          <Card className="shadow-card bg-white border-[#E3DCFF]">
             <CardContent className="p-5 flex items-center justify-between">
               <div>
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                <p className="text-xs font-bold text-[#5E5B85] uppercase tracking-wider">
                   Total Submissions
                 </p>
-                <h3 className="text-2xl font-black tracking-tight text-slate-900 mt-1">
+                <h3 className="text-2xl font-black tracking-tight text-[#19164B] mt-1">
                   {totalCount}
                 </h3>
               </div>
-              <div className="w-10 h-10 rounded-xl bg-[#EEF2FF] text-[#4F46E5] flex items-center justify-center border border-indigo-100">
+              <div className="w-11 h-11 rounded-2xl bg-[#F1EEFF] text-[#5428D8] flex items-center justify-center border border-[#DDD6FE]">
                 <Inbox className="w-5 h-5" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="shadow-sm bg-white border-slate-200">
+          <Card className="shadow-card bg-white border-[#E3DCFF]">
             <CardContent className="p-5 flex items-center justify-between">
               <div>
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                <p className="text-xs font-bold text-[#5E5B85] uppercase tracking-wider">
                   Configured Fields
                 </p>
-                <h3 className="text-2xl font-black tracking-tight text-slate-900 mt-1">
+                <h3 className="text-2xl font-black tracking-tight text-[#19164B] mt-1">
                   {fields.length}
                 </h3>
               </div>
-              <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center border border-purple-100">
+              <div className="w-11 h-11 rounded-2xl bg-[#EFF6FF] text-[#3978E8] flex items-center justify-center border border-[#3978E8]/20">
                 <Layers className="w-5 h-5" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="shadow-sm bg-white border-slate-200">
+          <Card className="shadow-card bg-white border-[#E3DCFF]">
             <CardContent className="p-5 flex items-center justify-between">
               <div>
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                <p className="text-xs font-bold text-[#5E5B85] uppercase tracking-wider">
                   Publication Status
                 </p>
                 <div className="mt-1.5">
                   {form?.status === 'published' ? (
-                    <Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-[#16A34A] text-xs font-semibold">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A] mr-1.5 animate-pulse" />
+                    <Badge variant="success" className="text-xs font-semibold">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#16A36A] mr-1.5 animate-pulse" />
                       Published
                     </Badge>
                   ) : (
-                    <Badge variant="outline" className="border-amber-200 bg-amber-50 text-amber-700 text-xs font-semibold">
+                    <Badge variant="warning" className="text-xs font-semibold">
                       Draft
                     </Badge>
                   )}
                 </div>
               </div>
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-[#16A34A] flex items-center justify-center border border-emerald-100">
+              <div className="w-11 h-11 rounded-2xl bg-[#ECFDF5] text-[#16A36A] flex items-center justify-center border border-[#16A36A]/20">
                 <FileCheck2 className="w-5 h-5" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="shadow-sm bg-white border-slate-200">
+          <Card className="shadow-card bg-white border-[#E3DCFF]">
             <CardContent className="p-5 flex items-center justify-between">
               <div>
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                <p className="text-xs font-bold text-[#5E5B85] uppercase tracking-wider">
                   Latest Response
                 </p>
-                <p className="text-sm font-semibold text-slate-800 mt-1 truncate">
+                <p className="text-sm font-bold text-[#19164B] mt-1 truncate">
                   {latestSubmission ? new Date(latestSubmission).toLocaleDateString() : 'None yet'}
                 </p>
               </div>
-              <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
+              <div className="w-11 h-11 rounded-2xl bg-[#FAF9FF] text-[#5428D8] flex items-center justify-center border border-[#E3DCFF]">
                 <CalendarDays className="w-5 h-5" />
               </div>
             </CardContent>
@@ -475,12 +530,12 @@ const Responses = () => {
         {totalCount === 0 ? (
           <Card className="border-dashed shadow-sm text-center py-12 px-6 bg-white">
             <CardContent className="max-w-md mx-auto space-y-4">
-              <div className="w-14 h-14 bg-[#EEF2FF] text-[#4F46E5] rounded-full flex items-center justify-center mx-auto">
+              <div className="w-14 h-14 bg-[#F1EEFF] text-[#5428D8] border border-[#DDD6FE] rounded-2xl flex items-center justify-center mx-auto">
                 <Inbox className="w-7 h-7" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-slate-900">No Responses Yet</h3>
-                <p className="text-sm text-slate-500 mt-1 leading-relaxed">
+                <h3 className="text-lg font-bold text-[#19164B]">No Responses Yet</h3>
+                <p className="text-sm text-[#5E5B85] mt-1 leading-relaxed">
                   This form has not received any submissions yet. Once respondents submit answers through your public link, their data will appear here in real time.
                 </p>
               </div>
@@ -521,22 +576,22 @@ const Responses = () => {
             </CardContent>
           </Card>
         ) : (
-          <Card className="shadow-sm overflow-hidden bg-white border-slate-200">
+          <Card className="shadow-card overflow-hidden bg-white border-[#E3DCFF]">
             {/* Card Header with Search & Filter */}
-            <CardHeader className="p-4 sm:p-5 border-b border-border bg-slate-50/50">
+            <CardHeader className="p-4 sm:p-5 border-b border-[#F1EEFF] bg-[#FAF9FF]/70">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <CardTitle className="text-base font-bold text-slate-900">
+                  <CardTitle className="text-base font-bold text-[#19164B]">
                     Submitted Answers ({filteredResponses.length} of {totalCount})
                   </CardTitle>
-                  <CardDescription className="text-xs">
+                  <CardDescription className="text-xs text-[#5E5B85]">
                     Showing submissions ordered newest first
                   </CardDescription>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <div className="relative w-full sm:w-64">
-                    <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#7C78A6]" />
                     <Input
                       type="search"
                       placeholder="Search submissions..."
@@ -626,9 +681,9 @@ const Responses = () => {
                                 e.stopPropagation();
                                 setSelectedResponse(resp);
                               }}
-                              className="text-[#4F46E5] hover:text-[#3730A3] hover:bg-[#EEF2FF] h-8 px-2.5 text-xs font-medium"
+                              className="text-[#5428D8] hover:text-[#461EC0] hover:bg-[#F1EEFF] h-9 px-3 text-xs font-semibold"
                             >
-                              <Eye className="w-3.5 h-3.5 mr-1" />
+                              <Eye className="w-3.5 h-3.5 mr-1.5" />
                               View
                             </Button>
                           </TableCell>
@@ -645,17 +700,17 @@ const Responses = () => {
         {/* Individual Response Inspection Dialog */}
         <Dialog open={!!selectedResponse} onOpenChange={(open) => !open && setSelectedResponse(null)}>
           {selectedResponse && (
-            <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto bg-white rounded-2xl">
-              <DialogHeader className="border-b border-border pb-4">
+            <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto cf-scrollbar bg-white rounded-2xl">
+              <DialogHeader className="border-b border-[#F1EEFF] pb-4">
                 <div className="flex items-center gap-2">
-                  <DialogTitle className="text-lg font-bold text-slate-900">
+                  <DialogTitle className="text-lg font-bold text-[#19164B]">
                     Response #{selectedResponse.id}
                   </DialogTitle>
-                  <Badge variant="outline" className="border-indigo-200 bg-[#EEF2FF] text-[#3730A3] text-xs font-semibold">
+                  <Badge variant="outline" className="border-[#DDD6FE] bg-[#F1EEFF] text-[#5428D8] text-xs font-semibold">
                     Completed Submission
                   </Badge>
                 </div>
-                <DialogDescription className="text-xs text-slate-500 flex items-center gap-1.5 mt-1">
+                <DialogDescription className="text-xs text-[#5E5B85] flex items-center gap-1.5 mt-1">
                   <Calendar className="w-3.5 h-3.5" />
                   Submitted on {new Date(selectedResponse.createdAt).toLocaleString()}
                 </DialogDescription>
@@ -678,20 +733,20 @@ const Responses = () => {
                   return (
                     <div
                       key={field.id}
-                      className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2.5"
+                      className="p-4 rounded-xl border border-[#E3DCFF] bg-[#FAF9FF]/70 space-y-2.5"
                     >
-                      <div className="flex items-center justify-between text-xs text-slate-400">
+                      <div className="flex items-center justify-between text-xs text-[#7C78A6]">
                         <span className="font-mono font-medium">Field {idx + 1}</span>
                         <Badge variant="secondary" className="text-[10px] uppercase font-mono px-2 py-0">
                           {field.type}
                         </Badge>
                       </div>
 
-                      <h4 className="text-sm font-bold text-slate-900">
+                      <h4 className="text-sm font-bold text-[#19164B]">
                         {field.label}
                       </h4>
 
-                      <div className="bg-white rounded-xl p-3.5 border border-slate-200">
+                      <div className="bg-white rounded-xl p-3.5 border border-[#E3DCFF]">
                         {isAnswerEmpty ? (
                           <span className="text-muted-foreground/60 italic text-xs">— (No answer provided)</span>
                         ) : field.type === 'file' ? (
@@ -739,12 +794,12 @@ const Responses = () => {
                                   {/* Meta & External Link Bar */}
                                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-1">
                                     <div className="flex items-center space-x-1.5 truncate">
-                                      <ImageIcon className="w-3.5 h-3.5 text-[#4F46E5] shrink-0" />
-                                      <span className="font-mono text-slate-800 font-medium truncate">
+                                      <ImageIcon className="w-3.5 h-3.5 text-[#5428D8] shrink-0" />
+                                      <span className="font-mono text-[#19164B] font-medium truncate">
                                         {fileMeta.fileName}
                                       </span>
                                       {fileMeta.size && (
-                                        <span className="text-slate-400 text-[11px]">
+                                        <span className="text-[#7C78A6] text-[11px]">
                                           ({(fileMeta.size / 1024).toFixed(1)} KB)
                                         </span>
                                       )}
@@ -754,7 +809,7 @@ const Responses = () => {
                                         href={fileMeta.url}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="inline-flex items-center font-bold text-xs text-[#4F46E5] hover:text-[#3730A3] hover:underline shrink-0"
+                                        className="inline-flex items-center font-bold text-xs text-[#5428D8] hover:text-[#461EC0] hover:underline shrink-0"
                                       >
                                         <ExternalLink className="w-3.5 h-3.5 mr-1" />
                                         View Full Image ↗
@@ -767,13 +822,13 @@ const Responses = () => {
 
                             // Non-image file attachment
                             return (
-                              <div className="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                              <div className="flex items-center justify-between p-3.5 bg-[#FAF9FF] border border-[#E3DCFF] rounded-xl text-xs">
                                 <div className="flex items-center space-x-2.5 truncate">
-                                  <FileText className="w-5 h-5 text-slate-500 shrink-0" />
+                                  <FileText className="w-5 h-5 text-[#5428D8] shrink-0" />
                                   <div className="truncate">
-                                    <p className="font-semibold text-slate-800 truncate">{fileMeta.fileName}</p>
+                                    <p className="font-semibold text-[#19164B] truncate">{fileMeta.fileName}</p>
                                     {fileMeta.size && (
-                                      <p className="text-[11px] text-slate-400 mt-0.5">
+                                      <p className="text-[11px] text-[#7C78A6] mt-0.5">
                                         {(fileMeta.size / 1024).toFixed(1)} KB
                                       </p>
                                     )}
@@ -784,7 +839,7 @@ const Responses = () => {
                                     href={fileMeta.url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center font-bold text-xs text-[#4F46E5] hover:text-[#3730A3] hover:underline shrink-0 ml-3"
+                                    className="inline-flex items-center font-bold text-xs text-[#5428D8] hover:text-[#461EC0] hover:underline shrink-0 ml-3"
                                   >
                                     <ExternalLink className="w-3.5 h-3.5 mr-1" />
                                     Open Document
@@ -806,34 +861,34 @@ const Responses = () => {
                               : String(answer);
 
                             return (
-                              <div className="flex items-center space-x-2 text-xs font-semibold text-indigo-950 bg-[#EEF2FF] border border-indigo-200/80 p-2.5 rounded-lg">
-                                <Calendar className="w-4 h-4 text-[#4F46E5] shrink-0" />
+                              <div className="flex items-center space-x-2 text-xs font-semibold text-[#19164B] bg-[#F1EEFF] border border-[#DDD6FE] p-2.5 rounded-lg">
+                                <Calendar className="w-4 h-4 text-[#5428D8] shrink-0" />
                                 <span>{formattedDate}</span>
-                                <span className="text-slate-400 font-mono text-[11px] ml-2">
+                                <span className="text-[#7C78A6] font-mono text-[11px] ml-2">
                                   ({String(answer)})
                                 </span>
                               </div>
                             );
                           })()
                         ) : field.type === 'pan' ? (
-                          <div className="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-xl">
-                            <div className="flex items-center space-x-2.5 font-mono text-sm font-bold text-slate-900">
-                              <CreditCard className="w-4 h-4 text-[#4F46E5]" />
+                          <div className="flex items-center justify-between p-3 bg-[#FAF9FF] border border-[#E3DCFF] rounded-xl">
+                            <div className="flex items-center space-x-2.5 font-mono text-sm font-bold text-[#19164B]">
+                              <CreditCard className="w-4 h-4 text-[#5428D8]" />
                               <span>{maskPan(answer)}</span>
                             </div>
-                            <Badge variant="outline" className="text-[10px] bg-white text-slate-600 border-slate-200 flex items-center gap-1 font-semibold">
-                              <Lock className="w-3 h-3 text-slate-400" />
+                            <Badge variant="outline" className="text-[10px] bg-white text-[#5E5B85] border-[#E3DCFF] flex items-center gap-1 font-semibold">
+                              <Lock className="w-3 h-3 text-[#5428D8]" />
                               <span>Masked for Security</span>
                             </Badge>
                           </div>
                         ) : field.type === 'aadhaar' ? (
-                          <div className="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-xl">
-                            <div className="flex items-center space-x-2.5 font-mono text-sm font-bold text-slate-900">
-                              <Fingerprint className="w-4 h-4 text-[#4F46E5]" />
+                          <div className="flex items-center justify-between p-3 bg-[#FAF9FF] border border-[#E3DCFF] rounded-xl">
+                            <div className="flex items-center space-x-2.5 font-mono text-sm font-bold text-[#19164B]">
+                              <Fingerprint className="w-4 h-4 text-[#5428D8]" />
                               <span>{maskAadhaar(answer)}</span>
                             </div>
-                            <Badge variant="outline" className="text-[10px] bg-white text-slate-600 border-slate-200 flex items-center gap-1 font-semibold">
-                              <Lock className="w-3 h-3 text-slate-400" />
+                            <Badge variant="outline" className="text-[10px] bg-white text-[#5E5B85] border-[#E3DCFF] flex items-center gap-1 font-semibold">
+                              <Lock className="w-3 h-3 text-[#5428D8]" />
                               <span>Masked for Security</span>
                             </Badge>
                           </div>
@@ -846,11 +901,11 @@ const Responses = () => {
                             ))}
                           </div>
                         ) : field.type === 'select' || field.type === 'radio' ? (
-                          <Badge variant="outline" className="border-indigo-200 bg-[#EEF2FF] text-[#3730A3] text-xs font-semibold px-2.5 py-0.5">
+                          <Badge variant="outline" className="border-[#DDD6FE] bg-[#F1EEFF] text-[#5428D8] text-xs font-semibold px-2.5 py-0.5">
                             {String(answer)}
                           </Badge>
                         ) : (
-                          <span className="text-slate-800 text-sm whitespace-pre-line leading-relaxed block">
+                          <span className="text-[#19164B] text-sm whitespace-pre-line leading-relaxed block">
                             {String(answer)}
                           </span>
                         )}
@@ -860,9 +915,9 @@ const Responses = () => {
                 })}
               </div>
 
-              <div className="border-t border-border pt-4 flex items-center justify-between">
-                <span className="text-xs text-slate-500 truncate max-w-xs">
-                  Form: <strong className="text-slate-900">{form?.title}</strong>
+              <div className="border-t border-[#F1EEFF] pt-4 flex items-center justify-between">
+                <span className="text-xs text-[#5E5B85] truncate max-w-xs">
+                  Form: <strong className="text-[#19164B]">{form?.title}</strong>
                 </span>
                 <Button
                   variant="outline"
@@ -876,7 +931,7 @@ const Responses = () => {
           )}
         </Dialog>
       </div>
-    </div>
+    </WorkspaceShell>
   );
 };
 

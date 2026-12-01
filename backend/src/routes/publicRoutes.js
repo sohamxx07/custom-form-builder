@@ -3,6 +3,7 @@ const router = express.Router();
 const publicController = require('../controllers/publicController');
 const { upload } = require('../middleware/uploadMiddleware');
 const { publicSubmitLimiter } = require('../middleware/rateLimiter');
+const { requireRecaptcha } = require('../middleware/recaptchaMiddleware');
 
 // GET /api/public/forms/:slug - Public view of a published form (no auth required)
 router.get('/forms/:slug', publicController.getPublicFormBySlug);
@@ -14,11 +15,12 @@ router.post(
   publicController.uploadPublicFile
 );
 
-// POST /api/public/forms/:slug/submit - Submit answers to a published form (protected by IP rate limiter: max 10 / 15m)
+// POST /api/public/forms/:slug/submit - Submit answers to a published form (protected by IP rate limiter & reCAPTCHA v3)
 router.post(
   '/forms/:slug/submit',
   publicSubmitLimiter,
   upload.any(),
+  requireRecaptcha('public_form_submit'),
   publicController.submitPublicForm
 );
 

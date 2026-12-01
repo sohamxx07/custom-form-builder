@@ -26,6 +26,11 @@ const Payment = sequelize.define(
         key: 'id',
       },
     },
+    razorpaySubscriptionId: {
+      type: DataTypes.STRING,
+      allowNull: true,
+      defaultValue: null,
+    },
     razorpayOrderId: {
       type: DataTypes.STRING,
       allowNull: true,
@@ -66,6 +71,17 @@ const Payment = sequelize.define(
       type: DataTypes.STRING,
       allowNull: true,
       defaultValue: null,
+    },
+    billingMethod: {
+      type: DataTypes.STRING,
+      allowNull: true,
+      defaultValue: null,
+      validate: {
+        isIn: {
+          args: [['manual', 'autopay']],
+          msg: 'Invalid billing method. Must be manual or autopay',
+        },
+      },
     },
     failureReason: {
       type: DataTypes.STRING,

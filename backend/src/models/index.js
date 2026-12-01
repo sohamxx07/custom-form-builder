@@ -7,6 +7,7 @@ const Plan = require('./Plan');
 const UserUsage = require('./UserUsage');
 const Subscription = require('./Subscription');
 const Payment = require('./Payment');
+const WebhookEvent = require('./WebhookEvent');
 
 const db = {
   sequelize,
@@ -18,6 +19,7 @@ const db = {
   UserUsage,
   Subscription,
   Payment,
+  WebhookEvent,
 };
 
 // Run model associations if defined

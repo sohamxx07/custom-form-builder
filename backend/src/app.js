@@ -4,10 +4,14 @@ const path = require('path');
 const { uploadsDir } = require('./middleware/uploadMiddleware');
 
 const authRoutes = require('./routes/authRoutes');
+const planRoutes = require('./routes/planRoutes');
+const subscriptionRoutes = require('./routes/subscriptionRoutes');
 const formRoutes = require('./routes/formRoutes');
 const formFieldRoutes = require('./routes/formFieldRoutes');
 const responseRoutes = require('./routes/responseRoutes');
 const publicRoutes = require('./routes/publicRoutes');
+const webhookRoutes = require('./routes/webhookRoutes');
+const paymentRoutes = require('./routes/paymentRoutes');
 const errorMiddleware = require('./middleware/errorMiddleware');
 
 const app = express();
@@ -27,7 +31,13 @@ if (process.env.TRUST_PROXY) {
 
 // Middlewares
 app.use(cors());
-app.use(express.json());
+app.use(
+  express.json({
+    verify: (req, res, buf) => {
+      req.rawBody = buf;
+    },
+  })
+);
 app.use(express.urlencoded({ extended: true }));
 
 // Serve static uploaded files (images, documents)
@@ -59,6 +69,10 @@ app.get('/health', (req, res) => {
 
 // API Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/plans', planRoutes);
+app.use('/api/subscriptions', subscriptionRoutes);
+app.use('/api/payments', paymentRoutes);
+app.use('/api/webhooks', webhookRoutes);
 app.use('/api/forms', formRoutes);
 app.use('/api/forms', formFieldRoutes);
 app.use('/api/forms', responseRoutes);

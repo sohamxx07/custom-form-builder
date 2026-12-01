@@ -43,12 +43,16 @@ export default {
           foreground: "hsl(var(--card-foreground))",
         },
         brand: {
-          primary: "#3730A3",       // Primary Indigo
-          secondary: "#4F46E5",     // Secondary Indigo
-          light: "#EEF2FF",         // Light background tint
-          surface: "#FFFFFF",       // Surface white
-          text: "#0F172A",          // Main slate text
-          success: "#16A34A",       // Success green
+          primary: "#5428D8",       // Primary Violet
+          primaryHover: "#461EC0",  // Hover Violet
+          sidebar: "#21145C",       // Dark Sidebar / Navy Purple
+          lavender: "#F1EEFF",      // Lavender Background
+          blue: "#3978E8",          // Accent Blue
+          success: "#16A36A",       // Success Green
+          navy: "#19164B",          // Text Navy
+          border: "#E3DCFF",        // Subtle Lavender Border
+          surface: "#FFFFFF",       // Clean Card White
+          tint: "#FAF9FF",          // Lightly Tinted Card Surface
         },
       },
       borderRadius: {
@@ -57,8 +61,11 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       boxShadow: {
-        'brand': '0 10px 25px -5px rgba(79, 70, 229, 0.15), 0 8px 10px -6px rgba(79, 70, 229, 0.1)',
-        'brand-lg': '0 20px 30px -10px rgba(55, 48, 163, 0.25)',
+        'xs': '0 1px 2px 0 rgba(25, 22, 75, 0.05)',
+        '2xs': '0 1px 1px 0 rgba(25, 22, 75, 0.04)',
+        'brand': '0 10px 25px -5px rgba(84, 40, 216, 0.16), 0 8px 10px -6px rgba(84, 40, 216, 0.10)',
+        'brand-lg': '0 20px 35px -10px rgba(33, 20, 92, 0.25)',
+        'card': '0 4px 20px -4px rgba(33, 20, 92, 0.06), 0 1px 3px 0 rgba(84, 40, 216, 0.04)',
       },
     },
   },

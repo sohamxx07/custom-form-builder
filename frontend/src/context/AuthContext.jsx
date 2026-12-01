@@ -11,10 +11,10 @@ export const AuthProvider = ({ children }) => {
   });
   const [loading, setLoading] = useState(false);
 
-  const login = async (email, password) => {
+  const login = async (email, password, recaptchaToken = null) => {
     setLoading(true);
     try {
-      const response = await api.post('/auth/login', { email, password });
+      const response = await api.post('/auth/login', { email, password, recaptchaToken });
       const { user: userData, token: userToken } = response.data.data;
 
       setToken(userToken);
@@ -31,14 +31,45 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const register = async (name, email, password) => {
+  const register = async (name, email, password, recaptchaToken = null) => {
     setLoading(true);
     try {
-      const response = await api.post('/auth/register', { name, email, password });
+      const response = await api.post('/auth/register', { name, email, password, recaptchaToken });
       return { success: true, message: response.data.message };
     } catch (error) {
       const message = error.response?.data?.message || 'Registration failed. Please try again.';
       return { success: false, message };
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loginWithGoogle = async (credential, optionalPassword = null, recaptchaToken = null) => {
+    setLoading(true);
+    try {
+      const response = await api.post('/auth/google', {
+        token: credential,
+        credential,
+        password: optionalPassword,
+        recaptchaToken,
+      });
+      const { user: userData, token: userToken } = response.data.data;
+
+      setToken(userToken);
+      setUser(userData);
+      localStorage.setItem('token', userToken);
+      localStorage.setItem('user', JSON.stringify(userData));
+
+      return { success: true, user: userData };
+    } catch (error) {
+      const errorData = error.response?.data;
+      const message = errorData?.message || 'Google sign-in failed. Please try again.';
+      return {
+        success: false,
+        error: errorData?.error || 'GOOGLE_AUTH_FAILED',
+        message,
+        requiresPassword: Boolean(errorData?.requiresPassword),
+      };
     } finally {
       setLoading(false);
     }
@@ -60,6 +91,7 @@ export const AuthProvider = ({ children }) => {
         loading,
         login,
         register,
+        loginWithGoogle,
         logout,
       }}
     >

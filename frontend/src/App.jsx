@@ -12,17 +12,38 @@ import FormBuilder from './pages/FormBuilder';
 import FormPreview from './pages/FormPreview';
 import PublicForm from './pages/PublicForm';
 import Responses from './pages/Responses';
+import PricingPage from './pages/PricingPage';
+import { GoogleOAuthProvider } from '@react-oauth/google';
+import { GoogleReCaptchaProvider } from 'react-google-recaptcha-v3';
+
+const GOOGLE_CLIENT_ID =
+  import.meta.env.VITE_GOOGLE_CLIENT_ID ||
+  '772530598573-ijkns1v0lheg4a9s4rhidovsthtrqtrr.apps.googleusercontent.com';
+
+const RECAPTCHA_SITE_KEY =
+  import.meta.env.VITE_RECAPTCHA_SITE_KEY ||
+  '6LeAijkuAAAAAP-QctdrPJdsmgTXfFwGPbPIVlh_';
 
 function App() {
   return (
-    <Router>
-      <AuthProvider>
-        <div className="min-h-screen bg-slate-50 flex flex-col">
-          <Navbar />
-          <main className="flex-1 flex flex-col min-h-0">
-            <Routes>
-              {/* Public Marketing Landing Page */}
+    <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+      <GoogleReCaptchaProvider
+        reCaptchaKey={RECAPTCHA_SITE_KEY}
+        scriptProps={{
+          async: true,
+          defer: true,
+          appendTo: 'head',
+        }}
+      >
+        <Router>
+          <AuthProvider>
+            <div className="min-h-screen bg-[#F1EEFF] flex flex-col">
+              <Navbar />
+              <main className="flex-1 flex flex-col min-h-0">
+                <Routes>
+              {/* Public Marketing Landing & Pricing Pages */}
               <Route path="/" element={<Landing />} />
+              <Route path="/pricing" element={<PricingPage />} />
 
               {/* Public Authentication Routes */}
               <Route path="/login" element={<Login />} />
@@ -37,6 +58,14 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <Dashboard />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/dashboard/pricing"
+                element={
+                  <ProtectedRoute>
+                    <PricingPage />
                   </ProtectedRoute>
                 }
               />
@@ -88,6 +117,8 @@ function App() {
         </div>
       </AuthProvider>
     </Router>
+  </GoogleReCaptchaProvider>
+</GoogleOAuthProvider>
   );
 }
 

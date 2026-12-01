@@ -25,7 +25,7 @@ const TabsList = React.forwardRef(({ className, ...props }, ref) => (
   <div
     ref={ref}
     className={cn(
-      'inline-flex h-10 items-center justify-center rounded-xl bg-slate-100/90 p-1 text-slate-500 border border-slate-200/50',
+      'inline-flex h-10 items-center justify-center rounded-xl bg-[#F1EEFF] p-1 text-[#5E5B85] border border-[#E3DCFF]',
       className
     )}
     {...props}
@@ -43,10 +43,10 @@ const TabsTrigger = React.forwardRef(({ className, value: triggerValue, children
       type="button"
       onClick={() => onValueChange(triggerValue)}
       className={cn(
-        'inline-flex items-center justify-center whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer',
+        'inline-flex items-center justify-center whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5428D8] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer',
         isActive
-          ? 'bg-white text-slate-900 shadow-2xs font-bold'
-          : 'text-slate-600 hover:text-slate-900 hover:bg-white/60',
+          ? 'bg-white text-[#5428D8] shadow-2xs font-bold'
+          : 'text-[#5E5B85] hover:text-[#19164B] hover:bg-white/60',
         className
       )}
       {...props}

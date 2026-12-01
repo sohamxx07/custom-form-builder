@@ -77,6 +77,27 @@ const Subscription = sequelize.define(
       allowNull: true,
       defaultValue: null,
     },
+    billingMethod: {
+      type: DataTypes.STRING,
+      allowNull: true,
+      defaultValue: null,
+      validate: {
+        isIn: {
+          args: [['manual', 'autopay']],
+          msg: 'Invalid billing method. Must be manual or autopay',
+        },
+      },
+    },
+    gracePeriodEndsAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+      defaultValue: null,
+    },
+    firstPaymentFailedAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+      defaultValue: null,
+    },
     metadata: {
       type: DataTypes.JSON,
       allowNull: true,

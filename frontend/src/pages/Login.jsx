@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { GoogleLogin } from '@react-oauth/google';
+import { useGoogleReCaptcha } from 'react-google-recaptcha-v3';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -20,8 +22,38 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
-  const { login, loading } = useAuth();
+  const { login, loginWithGoogle, loading } = useAuth();
+  const { executeRecaptcha } = useGoogleReCaptcha();
   const navigate = useNavigate();
+
+  const handleGoogleSuccess = async (credentialResponse) => {
+    setError('');
+    const idToken = credentialResponse.credential;
+    if (!idToken) {
+      setError('No credential received from Google.');
+      return;
+    }
+
+    let recaptchaToken = null;
+    if (executeRecaptcha) {
+      try {
+        recaptchaToken = await executeRecaptcha('google_login');
+      } catch (captchaErr) {
+        console.error('reCAPTCHA error during Google sign-in:', captchaErr);
+      }
+    }
+
+    const result = await loginWithGoogle(idToken, null, recaptchaToken);
+    if (result.success) {
+      navigate('/dashboard');
+    } else {
+      setError(result.message);
+    }
+  };
+
+  const handleGoogleError = () => {
+    setError('Google Sign-In was unsuccessful or cancelled.');
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -32,7 +64,16 @@ const Login = () => {
       return;
     }
 
-    const result = await login(email, password);
+    let recaptchaToken = null;
+    if (executeRecaptcha) {
+      try {
+        recaptchaToken = await executeRecaptcha('login');
+      } catch (captchaErr) {
+        console.error('reCAPTCHA error during login:', captchaErr);
+      }
+    }
+
+    const result = await login(email, password, recaptchaToken);
     if (result.success) {
       navigate('/dashboard');
     } else {
@@ -41,11 +82,16 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 sm:p-6 lg:p-10 bg-slate-50">
-      <div className="w-full max-w-4xl bg-white rounded-3xl border border-slate-200/90 shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 sm:p-6 lg:p-10 bg-[#F1EEFF]">
+      <div className="w-full max-w-4xl bg-white rounded-3xl border border-[#E3DCFF] shadow-brand-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12">
         {/* Left Side: Brand & Value Proposition Banner */}
-        <div className="lg:col-span-5 bg-gradient-to-br from-[#1E1B4B] via-[#312E81] to-[#3730A3] p-8 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden">
-          <div className="absolute top-0 right-0 -mt-12 -mr-12 w-48 h-48 bg-indigo-500/20 rounded-full blur-2xl pointer-events-none" />
+        <div
+          className="lg:col-span-5 p-8 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden"
+          style={{
+            background: 'linear-gradient(155deg, #21145C 0%, #5428D8 65%, #3978E8 100%)',
+          }}
+        >
+          <div className="absolute top-0 right-0 -mt-12 -mr-12 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none" />
 
           <div className="relative space-y-6">
             <Link to="/" className="inline-flex items-center space-x-2.5">
@@ -98,10 +144,10 @@ const Login = () => {
         <div className="lg:col-span-7 p-8 sm:p-12 flex flex-col justify-center">
           <div className="max-w-md w-full mx-auto space-y-6">
             <div className="space-y-1.5">
-              <h3 className="text-2xl font-bold tracking-tight text-slate-900">
+              <h3 className="text-2xl font-bold tracking-tight text-[#19164B]">
                 Sign In to CloudForms
               </h3>
-              <p className="text-xs sm:text-sm text-slate-500">
+              <p className="text-xs sm:text-sm text-[#5E5B85]">
                 Enter your registered credentials to access your dashboard
               </p>
             </div>
@@ -113,13 +159,37 @@ const Login = () => {
               </div>
             )}
 
+            {/* Google Sign In */}
+            <div className="space-y-3">
+              <div className="flex justify-center w-full [&>div]:w-full">
+                <GoogleLogin
+                  onSuccess={handleGoogleSuccess}
+                  onError={handleGoogleError}
+                  theme="outline"
+                  size="large"
+                  text="continue_with"
+                  shape="rectangular"
+                  width="100%"
+                />
+              </div>
+
+              <div className="relative flex items-center justify-center my-3">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-[#E3DCFF]" />
+                </div>
+                <div className="relative bg-white px-3 text-xs uppercase text-[#7C78A6] font-semibold tracking-wider">
+                  Or sign in with email
+                </div>
+              </div>
+            </div>
+
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="email" className="text-xs font-semibold text-slate-700">
+                <Label htmlFor="email" className="text-xs font-semibold text-[#19164B]">
                   Email Address
                 </Label>
                 <div className="relative">
-                  <Mail className="absolute left-3.5 top-3 h-4 w-4 text-slate-400 pointer-events-none" />
+                  <Mail className="absolute left-3.5 top-3 h-4 w-4 text-[#7C78A6] pointer-events-none" />
                   <Input
                     id="email"
                     type="email"
@@ -134,12 +204,12 @@ const Login = () => {
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="password" className="text-xs font-semibold text-slate-700">
+                  <Label htmlFor="password" className="text-xs font-semibold text-[#19164B]">
                     Password
                   </Label>
                 </div>
                 <div className="relative">
-                  <Lock className="absolute left-3.5 top-3 h-4 w-4 text-slate-400 pointer-events-none" />
+                  <Lock className="absolute left-3.5 top-3 h-4 w-4 text-[#7C78A6] pointer-events-none" />
                   <Input
                     id="password"
                     type={showPassword ? 'text' : 'password'}
@@ -152,7 +222,7 @@ const Login = () => {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600 focus:outline-none"
+                    className="absolute right-3.5 top-3 text-[#7C78A6] hover:text-[#5428D8] focus:outline-none cursor-pointer"
                     aria-label="Toggle password visibility"
                   >
                     {showPassword ? (
@@ -166,8 +236,9 @@ const Login = () => {
 
               <Button
                 type="submit"
+                variant="brand"
                 disabled={loading}
-                className="w-full h-11 rounded-xl font-semibold mt-2 shadow-md shadow-indigo-500/20 text-sm"
+                className="w-full h-11 rounded-xl font-semibold mt-2 text-sm"
               >
                 {loading ? (
                   <>
@@ -183,11 +254,11 @@ const Login = () => {
               </Button>
             </form>
 
-            <div className="pt-4 border-t border-slate-100 text-center text-xs text-slate-500">
+            <div className="pt-4 border-t border-[#F1EEFF] text-center text-xs text-[#5E5B85]">
               Don't have an account yet?{' '}
               <Link
                 to="/register"
-                className="text-[#4F46E5] hover:text-[#3730A3] font-bold hover:underline ml-1"
+                className="text-[#5428D8] hover:text-[#461EC0] font-bold hover:underline ml-1"
               >
                 Create an account &rarr;
               </Link>

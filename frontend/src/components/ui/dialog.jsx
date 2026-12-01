@@ -40,13 +40,13 @@ const DialogContent = ({ className, children, ...props }) => {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-[#21145C]/50 backdrop-blur-sm transition-opacity animate-in fade-in duration-200"
         onClick={() => setOpen(false)}
       />
       {/* Content */}
       <div
         className={cn(
-          'relative z-50 w-full max-w-lg rounded-3xl bg-white p-6 sm:p-7 shadow-2xl border border-slate-200/90 animate-in fade-in zoom-in-95 duration-200',
+          'relative z-50 w-full max-w-lg rounded-3xl bg-white p-6 sm:p-7 shadow-2xl border border-[#E3DCFF] text-[#19164B] animate-in fade-in zoom-in-95 duration-200',
           className
         )}
         {...props}
@@ -54,7 +54,7 @@ const DialogContent = ({ className, children, ...props }) => {
         {children}
         <button
           onClick={() => setOpen(false)}
-          className="absolute right-4 top-4 rounded-xl p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+          className="absolute right-4 top-4 rounded-xl p-1.5 text-[#5E5B85] hover:text-[#19164B] hover:bg-[#F1EEFF] transition-colors"
         >
           <X className="h-4 w-4" />
           <span className="sr-only">Close</span>
@@ -69,15 +69,15 @@ const DialogHeader = ({ className, ...props }) => (
 );
 
 const DialogFooter = ({ className, ...props }) => (
-  <div className={cn('flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 mt-6 pt-4 border-t border-gray-100', className)} {...props} />
+  <div className={cn('flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2 mt-6 pt-4 border-t border-[#F1EEFF]', className)} {...props} />
 );
 
 const DialogTitle = ({ className, ...props }) => (
-  <h3 className={cn('text-lg font-bold text-gray-900 leading-none tracking-tight', className)} {...props} />
+  <h3 className={cn('text-lg font-bold text-[#19164B] leading-none tracking-tight', className)} {...props} />
 );
 
 const DialogDescription = ({ className, ...props }) => (
-  <p className={cn('text-sm text-gray-500 mt-1', className)} {...props} />
+  <p className={cn('text-sm text-[#5E5B85] mt-1', className)} {...props} />
 );
 
 const DialogClose = ({ children, ...props }) => {

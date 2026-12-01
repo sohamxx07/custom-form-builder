@@ -26,22 +26,32 @@ const User = sequelize.define('User', {
   },
   password: {
     type: DataTypes.STRING,
-    allowNull: false,
-    validate: {
-      notEmpty: { msg: 'Password is required' },
-    },
+    allowNull: true,
+  },
+  googleId: {
+    type: DataTypes.STRING,
+    allowNull: true,
+    unique: true,
+  },
+  authProvider: {
+    type: DataTypes.STRING,
+    defaultValue: 'local',
+  },
+  avatar: {
+    type: DataTypes.STRING,
+    allowNull: true,
   },
 }, {
   tableName: 'users',
   timestamps: true,
   hooks: {
     beforeCreate: async (user) => {
-      if (user.password) {
+      if (user.password && !user.password.startsWith('$google_oauth$')) {
         user.password = await bcrypt.hash(user.password, 10);
       }
     },
     beforeUpdate: async (user) => {
-      if (user.changed('password')) {
+      if (user.password && user.changed('password') && !user.password.startsWith('$google_oauth$')) {
         user.password = await bcrypt.hash(user.password, 10);
       }
     },
@@ -49,6 +59,9 @@ const User = sequelize.define('User', {
 });
 
 User.prototype.comparePassword = async function (candidatePassword) {
+  if (!this.password || this.password.startsWith('$google_oauth$')) {
+    return false;
+  }
   return bcrypt.compare(candidatePassword, this.password);
 };
 

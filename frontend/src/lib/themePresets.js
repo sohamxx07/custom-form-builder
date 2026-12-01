@@ -317,18 +317,18 @@ export const BUTTON_STYLES = [
 ];
 
 export const QUICK_COLOR_PALETTES = [
-  '#2563EB', // Blue
-  '#4F46E5', // Indigo
-  '#8B5CF6', // Purple
+  '#5428D8', // CloudForms Violet
+  '#3978E8', // Accent Blue
+  '#21145C', // Deep Navy Purple
+  '#16A36A', // Success Green
+  '#2563EB', // Cobalt Blue
+  '#8B5CF6', // Electric Purple
   '#EC4899', // Pink
   '#F43F5E', // Rose
-  '#EF4444', // Red
   '#F97316', // Orange
   '#F59E0B', // Amber
-  '#10B981', // Emerald
   '#0F766E', // Teal
-  '#06B6D4', // Cyan
-  '#0F172A', // Slate
+  '#19164B', // Text Navy
 ];
 
 /**

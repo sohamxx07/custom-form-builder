@@ -28,9 +28,11 @@ import {
 } from 'lucide-react';
 import { DEFAULT_THEME, sanitizeTheme, isThemeDark, isTextLight, isColorDark } from '../lib/themePresets';
 import { getFieldIconComponent } from '../lib/fieldIcons';
+import { useGoogleReCaptcha } from 'react-google-recaptcha-v3';
 
 const PublicForm = () => {
   const { slug } = useParams();
+  const { executeRecaptcha } = useGoogleReCaptcha();
 
   const [form, setForm] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -240,9 +242,19 @@ const PublicForm = () => {
       return;
     }
 
+    let recaptchaToken = null;
+    if (executeRecaptcha) {
+      try {
+        recaptchaToken = await executeRecaptcha('public_form_submit');
+      } catch (captchaErr) {
+        console.error('reCAPTCHA error during public form submission:', captchaErr);
+      }
+    }
+
     try {
       const response = await api.post(`/public/forms/${slug}/submit`, {
         answers,
+        recaptchaToken,
       });
 
       setSubmitted(true);
@@ -385,10 +397,12 @@ const PublicForm = () => {
   // 1. Loading State
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col justify-center items-center px-4">
+      <div className="min-h-screen bg-[#F1EEFF] flex flex-col justify-center items-center px-4">
         <div className="flex flex-col items-center space-y-4">
-          <Loader2 className="w-10 h-10 animate-spin text-indigo-600" />
-          <p className="text-sm font-medium text-slate-500">Loading form...</p>
+          <div className="h-12 w-12 rounded-2xl bg-white border border-[#E3DCFF] shadow-card flex items-center justify-center">
+            <Loader2 className="w-6 h-6 animate-spin text-[#5428D8]" />
+          </div>
+          <p className="text-sm font-semibold text-[#19164B]">Loading form...</p>
         </div>
       </div>
     );
@@ -397,10 +411,10 @@ const PublicForm = () => {
   // 2. 404 Not Found State
   if (notFound) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col justify-center items-center px-4 py-12">
-        <Card className="max-w-md w-full shadow-lg border-border text-center">
+      <div className="min-h-screen bg-[#F1EEFF] flex flex-col justify-center items-center px-4 py-12">
+        <Card className="max-w-md w-full shadow-brand border-[#E3DCFF] text-center">
           <CardHeader className="pb-4">
-            <div className="w-14 h-14 bg-amber-50 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-3">
+            <div className="w-14 h-14 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-amber-200">
               <AlertCircle className="w-8 h-8" />
             </div>
             <CardTitle className="text-2xl font-bold">Form Not Found</CardTitle>
@@ -421,8 +435,8 @@ const PublicForm = () => {
   // 3. Generic Loading Error State
   if (error) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col justify-center items-center px-4 py-12">
-        <Card className="max-w-md w-full shadow-lg border-destructive/30 text-center">
+      <div className="min-h-screen bg-[#F1EEFF] flex flex-col justify-center items-center px-4 py-12">
+        <Card className="max-w-md w-full shadow-brand border-rose-200 text-center">
           <CardHeader className="pb-4">
             <div className="w-14 h-14 bg-red-50 text-destructive rounded-full flex items-center justify-center mx-auto mb-3">
               <AlertCircle className="w-8 h-8" />
@@ -591,18 +605,17 @@ const PublicForm = () => {
               )}
             </div>
 
-            <div
-              className="flex items-center justify-between text-xs pt-3 border-t"
+            <div className="flex items-center justify-between text-xs pt-3 border-t"
               style={{
                 borderColor: `${theme.textColor}15`,
                 color: theme.textColor,
-                opacity: 0.7,
+                opacity: 0.75,
               }}
             >
               <span className="font-medium">
                 {fields.length} {fields.length === 1 ? 'Question' : 'Questions'}
               </span>
-              <span className="text-red-500 font-semibold flex items-center gap-1">
+              <span className="text-rose-500 font-semibold flex items-center gap-1">
                 <span>*</span> Required questions marked
               </span>
             </div>
@@ -1112,7 +1125,7 @@ const PublicForm = () => {
                                   variant="ghost"
                                   size="sm"
                                   onClick={() => handleInputChange(field.id, '')}
-                                  className="text-red-500 hover:bg-red-50 h-7 px-2 text-xs"
+                                  className="text-rose-600 hover:bg-rose-50 h-8 px-2.5 text-xs"
                                 >
                                   <X className="w-3.5 h-3.5 mr-1" />
                                   Remove

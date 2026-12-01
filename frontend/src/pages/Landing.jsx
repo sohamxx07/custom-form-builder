@@ -1,10 +1,17 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import {
-  Layers,
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  CardFooter,
+} from '@/components/ui/card';
+import {
   ArrowRight,
   CheckCircle2,
   Sparkles,
@@ -12,95 +19,204 @@ import {
   Share2,
   BarChart3,
   ShieldCheck,
-  FileText,
   ChevronDown,
   Mail,
   Check,
+  Palette,
+  MessageSquare,
+  UserPlus,
+  ClipboardList,
+  Briefcase,
+  FileUp,
+  Lock,
+  UserCheck,
+  Server,
+  Bot,
+  KeyRound,
+  FileCheck2,
+  GripVertical,
+  Eye,
+  Plus,
+  Type,
+  Hash,
+  AlignLeft,
+  CalendarDays,
+  ListFilter,
+  Radio,
+  CheckSquare,
+  CreditCard,
+  Fingerprint,
+  ExternalLink,
+  Info,
+  Rocket,
 } from 'lucide-react';
 import Footer from '../components/Footer';
 
 const Landing = () => {
+  const { isAuthenticated } = useAuth();
   const [activeFaq, setActiveFaq] = useState(null);
 
   const toggleFaq = (idx) => {
     setActiveFaq(activeFaq === idx ? null : idx);
   };
 
-  const fieldTypes = [
-    { name: 'Short Text', desc: 'Single-line answers for names, titles, and short notes', tag: 'Text' },
-    { name: 'Email Address', desc: 'Contact email input with automatic formatting check', tag: 'Email' },
-    { name: 'Phone & Number', desc: 'Numeric answers, telephone numbers, and quantities', tag: 'Number' },
-    { name: 'Date Picker', desc: 'Calendar date selection for appointments and events', tag: 'Calendar' },
-    { name: 'Long Paragraph', desc: 'Multi-line text area for feedback and detailed answers', tag: 'Paragraph' },
-    { name: 'Choice Menu', desc: 'Clean dropdown list to select one option', tag: 'Menu' },
-    { name: 'Single Choice', desc: 'Select one option from clear circular buttons', tag: 'Choice' },
-    { name: 'Checkboxes', desc: 'Multi-select options list for multiple answers', tag: 'Checkboxes' },
-    { name: 'File & Photo Upload', desc: 'Upload documents, receipts, or photos with live preview', tag: 'Upload' },
+  const benefits = [
+    {
+      title: 'Easy Form Builder',
+      desc: 'Add, configure, and drag-and-drop reorder fields inside a clean two-panel studio.',
+      icon: Sliders,
+      accent: 'from-[#5428D8] to-[#21145C]',
+    },
+    {
+      title: 'Custom Themes',
+      desc: 'Choose curated presets or tailor colors, fonts, card corners, and banners with live preview.',
+      icon: Palette,
+      accent: 'from-[#5428D8] to-[#3978E8]',
+    },
+    {
+      title: 'Instant Shareable Links',
+      desc: 'Publish any form with a unique public link respondents can complete without signing in.',
+      icon: Share2,
+      accent: 'from-[#16A36A] to-emerald-700',
+    },
+    {
+      title: 'Response Management',
+      desc: 'Search submitted answers, preview uploaded files, and inspect individual entries cleanly.',
+      icon: BarChart3,
+      accent: 'from-[#3978E8] to-[#5428D8]',
+    },
+  ];
+
+  const steps = [
+    {
+      num: '1',
+      title: 'Create',
+      desc: 'Give your form a title and description.',
+      color: 'bg-[#5428D8]',
+    },
+    {
+      num: '2',
+      title: 'Customize',
+      desc: 'Add fields and configure your form.',
+      color: 'bg-[#3978E8]',
+    },
+    {
+      num: '3',
+      title: 'Publish',
+      desc: 'Share your unique form link.',
+      color: 'bg-[#16A36A]',
+    },
+    {
+      num: '4',
+      title: 'Manage',
+      desc: 'Review and organize submitted responses.',
+      color: 'bg-gradient-to-br from-[#5428D8] to-[#3978E8]',
+    },
+  ];
+
+  const supportedFieldTypes = [
+    { name: 'Single-line Text', desc: 'Names, titles & short inputs', icon: Type },
+    { name: 'Email Address', desc: 'Validated contact emails', icon: Mail },
+    { name: 'Number', desc: 'Quantities, scores & IDs', icon: Hash },
+    { name: 'Paragraph', desc: 'Multi-line detailed answers', icon: AlignLeft },
+    { name: 'Date Picker', desc: 'Calendar date selection', icon: CalendarDays },
+    { name: 'Dropdown Select', desc: 'Clean single-choice menus', icon: ListFilter },
+    { name: 'Multiple Choice', desc: 'Radio option lists', icon: Radio },
+    { name: 'Checkboxes', desc: 'Multi-select answer lists', icon: CheckSquare },
+    { name: 'File & Image Upload', desc: 'Docs & photos with size limits', icon: FileUp },
+    { name: 'PAN Card', desc: 'Format check & field encryption', icon: CreditCard, badge: 'Encrypted' },
+    { name: 'Aadhaar UID', desc: '12-digit check & encryption', icon: Fingerprint, badge: 'Encrypted' },
+  ];
+
+  const useCases = [
+    { name: 'Feedback Forms', desc: 'Collect customer & product insights', icon: MessageSquare },
+    { name: 'Registration Forms', desc: 'Events, workshops & sign-ups', icon: UserPlus },
+    { name: 'Surveys', desc: 'Structured research & polls', icon: ClipboardList },
+    { name: 'Client Onboarding', desc: 'Intake briefs & project details', icon: Briefcase },
+    { name: 'Document Collection', desc: 'Resumes, IDs & verified files', icon: FileUp },
+  ];
+
+  const securityItems = [
+    { title: 'Protected account access', icon: Lock },
+    { title: 'Creator-level data isolation', icon: UserCheck },
+    { title: 'Backend validation and rate limiting', icon: Server },
+    { title: 'Google reCAPTCHA v3 bot protection', icon: Bot },
+    { title: 'Encrypted sensitive field data', icon: KeyRound },
+    { title: 'Secure file upload validation', icon: FileCheck2 },
   ];
 
   const faqs = [
     {
-      q: 'Do people filling out my form need to create an account or sign in?',
-      a: 'No! When you publish a form, you receive a direct, shareable web link. Anyone with the link can open, fill out, and submit answers from any mobile phone, tablet, or computer without signing up.',
+      q: 'Do respondents need an account to fill out a form?',
+      a: 'No. Once you publish a form, anyone with your public link can submit responses on desktop, tablet, or mobile without signing in.',
     },
     {
-      q: 'What types of questions and answers can I include in my form?',
-      a: 'You can collect short text answers, email addresses, phone numbers, calendar dates, detailed feedback paragraphs, single-choice selection lists, multiple-choice checkboxes, and file or photo uploads with instant previews.',
+      q: 'What is included in the Free plan?',
+      a: 'The Free plan includes 5 lifetime form creations, the core form builder, shareable public links, and response management. Deleting a form does not restore the lifetime quota.',
     },
     {
-      q: 'Can I test my form before sharing it with my audience?',
-      a: 'Yes! CloudForms includes an interactive Preview Mode where you can test-drive your form just like your respondents will experience it. You can even adjust questions and theme styling directly inside the preview.',
+      q: 'How do I upgrade to CloudForms Pro?',
+      a: 'CloudForms Pro is available at ₹299/month or ₹2,999/year for unlimited form creation, unlimited responses, premium themes, and priority support. Manual one-time Razorpay payments are active now; recurring AutoPay mandates remain pending merchant activation.',
     },
     {
-      q: 'How do I view the answers submitted by respondents?',
-      a: 'All responses appear instantly in your private Responses Dashboard. You can search answers, organize submissions from newest to oldest, and click on any submission to view the complete details.',
+      q: 'Can I customize how my published form looks?',
+      a: 'Yes. Open Preview & Theme Settings on any form to apply curated presets or customize primary colors, canvas backgrounds, typography, card corners, and header images.',
     },
     {
-      q: 'Can I customize the colors and appearance of my form?',
-      a: 'Yes! You can choose from pre-made themes or customize background colors, primary accent colors, fonts, and banner headers to match your personal or company style.',
-    },
-    {
-      q: 'Is there any fee or limit on how many forms I can create?',
-      a: 'CloudForms is completely free for creators. You can create as many draft and published forms as you need without any subscription limits.',
+      q: 'How is sensitive form data handled?',
+      a: 'Account sessions use JWT authentication, public submissions are protected with Google reCAPTCHA v3 and rate limiting, and sensitive PAN and Aadhaar fields are encrypted at the field level before storage.',
     },
   ];
 
+  const startPath = isAuthenticated ? '/dashboard' : '/register';
+
   return (
-    <div className="flex flex-col min-h-screen bg-slate-50 selection:bg-[#4F46E5]/15 selection:text-[#3730A3]">
+    <div className="flex flex-col min-h-screen bg-[#F1EEFF] selection:bg-[#5428D8]/15 selection:text-[#5428D8]">
       {/* 1. HERO SECTION */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#1E1B4B] via-[#312E81] to-[#3730A3] text-white pt-16 pb-24 lg:pt-20 lg:pb-32">
-        {/* Glow Effects */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-96 bg-gradient-to-r from-indigo-500/20 via-purple-500/20 to-blue-500/20 blur-3xl pointer-events-none" />
+      <section
+        className="relative overflow-hidden text-white pt-14 pb-20 lg:pt-20 lg:pb-28"
+        style={{
+          background:
+            'linear-gradient(135deg, #21145C 0%, #361C94 45%, #5428D8 82%, #3978E8 100%)',
+        }}
+      >
+        {/* Subtle Dot Matrix & Ambient Depth */}
+        <div
+          className="absolute inset-0 opacity-20 pointer-events-none"
+          style={{
+            backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.35) 1px, transparent 1px)',
+            backgroundSize: '26px 26px',
+          }}
+        />
+        <div className="absolute -top-24 right-0 w-[34rem] h-[34rem] rounded-full bg-[#3978E8]/25 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-32 -left-20 w-[28rem] h-[28rem] rounded-full bg-[#5428D8]/35 blur-3xl pointer-events-none" />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-            {/* Left Content */}
-            <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-semibold text-indigo-200">
-                <Sparkles className="w-3.5 h-3.5 text-indigo-300" />
-                <span>Next-Gen Custom Form Studio & Form Builder</span>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+            {/* Left Copy & CTAs */}
+            <div className="lg:col-span-6 space-y-6 text-center lg:text-left">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/12 backdrop-blur-md border border-white/25 text-xs font-semibold text-white shadow-sm">
+                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                <span>Simple Forms. Smarter Workflow.</span>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.15]">
-                Build smarter custom forms with{' '}
-                <span className="bg-gradient-to-r from-indigo-200 via-white to-purple-200 bg-clip-text text-transparent">
-                  interactive clarity
-                </span>
+              <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-black tracking-tight leading-[1.09] text-white">
+                Create forms. Collect responses. Stay organized.
               </h1>
 
-              <p className="text-lg sm:text-xl text-indigo-100/90 max-w-2xl mx-auto lg:mx-0 font-normal leading-relaxed">
-                Empower your team to design versatile forms in minutes. Configure 9+ interactive field types, publish with a unique link, and collect respondent answers in a real-time analytics dashboard.
+              <p className="text-base sm:text-lg text-indigo-100/90 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                Build custom forms, share them instantly, and manage every response in one place with CloudForms.
               </p>
 
-              {/* CTAs */}
+              {/* CTA Buttons */}
               <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
-                <Link to="/register" className="w-full sm:w-auto">
+                <Link to={startPath} className="w-full sm:w-auto">
                   <Button
                     size="lg"
-                    className="w-full sm:w-auto bg-white text-[#3730A3] hover:bg-indigo-50 active:bg-indigo-100 font-bold shadow-lg shadow-black/20 text-base h-12 px-7"
+                    className="w-full sm:w-auto bg-white text-[#19164B] hover:bg-[#F1EEFF] font-bold shadow-xl shadow-black/25 text-base h-12 px-8 rounded-xl"
                   >
-                    Get Started Free
-                    <ArrowRight className="w-4 h-4 ml-2 text-[#4F46E5]" />
+                    <span>Start for Free</span>
+                    <ArrowRight className="w-4 h-4 text-[#5428D8]" />
                   </Button>
                 </Link>
 
@@ -108,7 +224,7 @@ const Landing = () => {
                   <Button
                     size="lg"
                     variant="outline"
-                    className="w-full sm:w-auto bg-white/10 hover:bg-white/20 active:bg-white/25 text-white border-white/25 backdrop-blur-md font-semibold text-base h-12 px-6"
+                    className="w-full sm:w-auto bg-white/10 hover:bg-white/20 text-white border-white/30 backdrop-blur-md font-semibold text-base h-12 px-7 rounded-xl"
                   >
                     Explore Features
                   </Button>
@@ -116,92 +232,203 @@ const Landing = () => {
               </div>
 
               {/* Trust Indicators */}
-              <div className="pt-6 border-t border-white/10 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs text-indigo-200">
-                <div className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  <span>No credit card required</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  <span>Instant shareable web links</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  <span>9+ Question types</span>
-                </div>
+              <div className="pt-4 flex flex-wrap items-center justify-center lg:justify-start gap-2.5 text-xs text-indigo-100">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-white/15">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#16A36A]" />
+                  5 free lifetime forms
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-white/15">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#16A36A]" />
+                  No respondent sign-in
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-white/15">
+                  <ShieldCheck className="w-3.5 h-3.5 text-indigo-200" />
+                  reCAPTCHA v3 &amp; encrypted fields
+                </span>
               </div>
             </div>
 
-            {/* Right Hero Visual Showcase Card (Interactive Mockup) */}
-            <div className="lg:col-span-5 relative">
-              <div className="relative mx-auto max-w-md lg:max-w-none rounded-2xl bg-slate-900/90 border border-white/15 p-5 shadow-2xl backdrop-blur-xl space-y-4">
-                {/* Mockup Topbar */}
-                <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-                  <div className="flex items-center space-x-2">
-                    <div className="h-3 w-3 rounded-full bg-red-500/80" />
-                    <div className="h-3 w-3 rounded-full bg-amber-500/80" />
-                    <div className="h-3 w-3 rounded-full bg-emerald-500/80" />
-                    <span className="text-[11px] font-mono text-slate-400 ml-2">cloudforms.io/dashboard</span>
+            {/* Right Side: Accurate CloudForms Form Builder Product Showcase */}
+            <div className="lg:col-span-6 relative">
+              <div className="rounded-3xl bg-white/10 p-2 sm:p-3 backdrop-blur-md border border-white/25 shadow-2xl">
+                <div className="rounded-2xl bg-[#F1EEFF] overflow-hidden border border-[#E3DCFF] shadow-inner">
+                  {/* Browser / App Window Bar */}
+                  <div className="bg-white border-b border-[#E3DCFF] px-4 py-2.5 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#16A36A]" />
+                      <span className="ml-2 text-[11px] font-mono text-[#5E5B85] bg-[#FAF9FF] border border-[#E3DCFF] px-2.5 py-0.5 rounded-md hidden sm:inline">
+                        cloudforms / forms / builder
+                      </span>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#16A36A] border border-[#16A36A]/20">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#16A36A]" />
+                      Published
+                    </span>
                   </div>
-                  <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-[10px] py-0">
-                    Live Analytics
-                  </Badge>
-                </div>
 
-                {/* Hero Mock Metrics */}
-                <div className="grid grid-cols-3 gap-2 text-center">
-                  <div className="bg-slate-800/60 rounded-xl p-3 border border-slate-700/50">
-                    <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Submissions</span>
-                    <span className="text-xl font-black text-white">1,248</span>
-                    <span className="text-[10px] text-emerald-400 font-semibold block mt-0.5">↑ 24% this week</span>
-                  </div>
-                  <div className="bg-slate-800/60 rounded-xl p-3 border border-slate-700/50">
-                    <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Completion</span>
-                    <span className="text-xl font-black text-white">96.4%</span>
-                    <span className="text-[10px] text-indigo-400 font-semibold block mt-0.5">Fast & easy</span>
-                  </div>
-                  <div className="bg-slate-800/60 rounded-xl p-3 border border-slate-700/50">
-                    <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Avg Time</span>
-                    <span className="text-xl font-black text-white">1m 12s</span>
-                    <span className="text-[10px] text-purple-400 font-semibold block mt-0.5">Streamlined</span>
-                  </div>
-                </div>
+                  {/* Studio Workspace Body */}
+                  <div className="flex min-h-[340px]">
+                    {/* Mini Dark Sidebar */}
+                    <div className="hidden sm:flex w-40 bg-[#21145C] text-white p-3.5 flex-col justify-between shrink-0">
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-2">
+                          <div className="h-7 w-7 rounded-lg bg-white p-0.5 flex items-center justify-center">
+                            <img src="/logo.png" alt="CloudForms" className="h-full w-full object-contain" />
+                          </div>
+                          <div>
+                            <span className="text-xs font-extrabold tracking-tight block leading-none">
+                              CloudForms
+                            </span>
+                            <span className="text-[9px] text-indigo-200/75">Studio</span>
+                          </div>
+                        </div>
 
-                {/* Mock Visual Graph */}
-                <div className="bg-slate-800/40 rounded-xl p-3.5 border border-slate-700/50 space-y-2">
-                  <div className="flex items-center justify-between text-xs text-slate-300">
-                    <span className="font-semibold">Recent Response Stream</span>
-                    <span className="text-[10px] text-slate-400">Live 10s ago</span>
-                  </div>
-                  <div className="flex items-end gap-1.5 h-16 pt-2">
-                    {[45, 65, 30, 80, 55, 90, 70, 85, 95, 60, 88, 100].map((h, i) => (
+                        <div className="space-y-1 text-[11px]">
+                          <div className="px-2.5 py-1.5 rounded-lg text-indigo-200/80">Dashboard</div>
+                          <div className="px-2.5 py-1.5 rounded-lg bg-[#5428D8] text-white font-semibold shadow-sm">
+                            Form Builder
+                          </div>
+                          <div className="px-2.5 py-1.5 rounded-lg text-indigo-200/80">Preview &amp; Theme</div>
+                          <div className="px-2.5 py-1.5 rounded-lg text-indigo-200/80">Responses</div>
+                        </div>
+                      </div>
+
+                      <div className="rounded-xl bg-white/10 border border-white/15 p-2.5 space-y-1">
+                        <p className="text-[10px] font-bold text-white">Free &amp; Pro Plans</p>
+                        <p className="text-[9px] text-indigo-200/80 leading-tight">
+                          Shareable links ready
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Mini Studio Canvas */}
+                    <div className="flex-1 p-3.5 space-y-3 bg-[#F1EEFF] min-w-0">
+                      {/* Mini Hero Banner */}
                       <div
-                        key={i}
-                        style={{ height: `${h}%` }}
-                        className={`flex-1 rounded-t transition-all ${
-                          i === 11
-                            ? 'bg-gradient-to-t from-[#4F46E5] to-[#818CF8]'
-                            : 'bg-indigo-600/40 hover:bg-indigo-500/60'
-                        }`}
-                      />
-                    ))}
-                  </div>
-                </div>
+                        className="rounded-xl px-4 py-3 text-white flex items-center justify-between gap-2 shadow-sm"
+                        style={{
+                          background: 'linear-gradient(135deg, #5428D8 0%, #3978E8 100%)',
+                        }}
+                      >
+                        <div className="min-w-0">
+                          <p className="text-xs font-extrabold truncate">Client Onboarding Form</p>
+                          <p className="text-[10px] text-indigo-100/85 truncate">
+                            Configure fields and publish
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className="px-2.5 py-1 rounded-lg bg-white text-[#19164B] text-[10px] font-bold inline-flex items-center gap-1">
+                            <Eye className="w-2.5 h-2.5 text-[#5428D8]" />
+                            Preview
+                          </span>
+                          <span className="px-2.5 py-1 rounded-lg bg-[#16A36A] text-white text-[10px] font-bold inline-flex items-center gap-1">
+                            <Rocket className="w-2.5 h-2.5" />
+                            Publish
+                          </span>
+                        </div>
+                      </div>
 
-                {/* Mock Active Form Card */}
-                <div className="bg-gradient-to-r from-indigo-950/80 to-slate-900 rounded-xl p-3 border border-indigo-500/30 flex items-center justify-between text-xs">
-                  <div className="flex items-center space-x-2.5">
-                    <div className="h-8 w-8 rounded-lg bg-[#4F46E5] text-white flex items-center justify-center font-bold">
-                      <FileText className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <p className="font-semibold text-white">Client Onboarding Form</p>
-                      <p className="text-[10px] text-slate-400">link: cloudforms.com/forms/feedback</p>
+                      {/* Mini 2-Panel Builder */}
+                      <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        {/* Left Add Field Panel */}
+                        <div className="sm:col-span-5 bg-white rounded-xl border border-[#E3DCFF] p-3 space-y-2.5 shadow-sm">
+                          <div className="flex items-center gap-1.5">
+                            <span className="h-5 w-5 rounded-md bg-[#F1EEFF] text-[#5428D8] flex items-center justify-center">
+                              <Plus className="w-3 h-3" />
+                            </span>
+                            <span className="text-[11px] font-bold text-[#19164B]">Add New Field</span>
+                          </div>
+                          <div className="space-y-1">
+                            <span className="text-[9px] font-bold text-[#5E5B85]">Field Label *</span>
+                            <div className="h-7 rounded-lg border border-[#DDD6FE] bg-[#FAF9FF] px-2 flex items-center justify-between text-[10px] text-[#19164B] font-medium">
+                              <span>Full Name</span>
+                              <span className="text-[8px] text-[#8E8AB0]">9/100</span>
+                            </div>
+                          </div>
+                          <div className="grid grid-cols-2 gap-1.5">
+                            <div className="p-1.5 rounded-lg border border-[#5428D8] bg-[#F1EEFF] text-[9px] font-bold text-[#19164B] flex items-center gap-1">
+                              <Type className="w-2.5 h-2.5 text-[#5428D8]" />
+                              Text
+                            </div>
+                            <div className="p-1.5 rounded-lg border border-[#E3DCFF] bg-white text-[9px] font-semibold text-[#5E5B85] flex items-center gap-1">
+                              <Mail className="w-2.5 h-2.5 text-[#5428D8]" />
+                              Email
+                            </div>
+                            <div className="p-1.5 rounded-lg border border-[#E3DCFF] bg-white text-[9px] font-semibold text-[#5E5B85] flex items-center gap-1">
+                              <ListFilter className="w-2.5 h-2.5 text-[#5428D8]" />
+                              Select
+                            </div>
+                            <div className="p-1.5 rounded-lg border border-[#E3DCFF] bg-white text-[9px] font-semibold text-[#5E5B85] flex items-center gap-1">
+                              <FileUp className="w-2.5 h-2.5 text-[#5428D8]" />
+                              Upload
+                            </div>
+                          </div>
+                          <div className="h-7 rounded-lg bg-[#5428D8] text-white text-[10px] font-bold flex items-center justify-center shadow-sm">
+                            + Add Field to Form
+                          </div>
+                        </div>
+
+                        {/* Right Configured Fields Panel */}
+                        <div className="sm:col-span-7 bg-white rounded-xl border border-[#E3DCFF] p-3 space-y-2 shadow-sm">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-bold text-[#19164B]">
+                              Configured Fields (3)
+                            </span>
+                            <span className="text-[9px] font-semibold text-[#5428D8] bg-[#F1EEFF] px-2 py-0.5 rounded-full">
+                              Drag to reorder
+                            </span>
+                          </div>
+
+                          <div className="rounded-lg border-l-2 border-l-[#5428D8] border border-[#E3DCFF] bg-white p-2 flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="h-6 w-6 rounded-md bg-[#F1EEFF] text-[#5428D8] flex items-center justify-center shrink-0">
+                                <Type className="w-3 h-3" />
+                              </span>
+                              <div className="min-w-0">
+                                <p className="text-[10px] font-bold text-[#19164B] truncate">
+                                  #1 Full Name <span className="text-[#5428D8]">• Required</span>
+                                </p>
+                                <p className="text-[9px] text-[#5E5B85]">Single-line Text</p>
+                              </div>
+                            </div>
+                            <GripVertical className="w-3.5 h-3.5 text-[#8E8AB0] shrink-0" />
+                          </div>
+
+                          <div className="rounded-lg border border-[#E3DCFF] bg-[#FAF9FF] p-2 flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="h-6 w-6 rounded-md bg-[#F1EEFF] text-[#5428D8] flex items-center justify-center shrink-0">
+                                <Mail className="w-3 h-3" />
+                              </span>
+                              <div className="min-w-0">
+                                <p className="text-[10px] font-bold text-[#19164B] truncate">
+                                  #2 Work Email <span className="text-[#5428D8]">• Required</span>
+                                </p>
+                                <p className="text-[9px] text-[#5E5B85]">Email Address</p>
+                              </div>
+                            </div>
+                            <GripVertical className="w-3.5 h-3.5 text-[#8E8AB0] shrink-0" />
+                          </div>
+
+                          <div className="rounded-lg border border-[#E3DCFF] bg-[#FAF9FF] p-2 flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="h-6 w-6 rounded-md bg-[#F1EEFF] text-[#5428D8] flex items-center justify-center shrink-0">
+                                <FileUp className="w-3 h-3" />
+                              </span>
+                              <div className="min-w-0">
+                                <p className="text-[10px] font-bold text-[#19164B] truncate">
+                                  #3 Project Brief
+                                </p>
+                                <p className="text-[9px] text-[#5E5B85]">File Upload (PDF, PNG)</p>
+                              </div>
+                            </div>
+                            <GripVertical className="w-3.5 h-3.5 text-[#8E8AB0] shrink-0" />
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
-                  <span className="text-[11px] font-semibold text-emerald-400 bg-emerald-950/50 border border-emerald-500/20 px-2 py-0.5 rounded-full">
-                    Published
-                  </span>
                 </div>
               </div>
             </div>
@@ -209,468 +436,442 @@ const Landing = () => {
         </div>
       </section>
 
-      {/* 2. STATS / SOCIAL PROOF STRIP */}
-      <section className="bg-white border-y border-slate-200/80 py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            <div className="space-y-1">
-              <p className="text-3xl font-black text-slate-900">9+</p>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Field Types Supported</p>
-            </div>
-            <div className="space-y-1">
-              <p className="text-3xl font-black text-[#4F46E5]">100%</p>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Mobile Responsive</p>
-            </div>
-            <div className="space-y-1">
-              <p className="text-3xl font-black text-slate-900">0 ms</p>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Setup Delay</p>
-            </div>
-            <div className="space-y-1">
-              <p className="text-3xl font-black text-emerald-600">Enterprise</p>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Input Validation</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. CORE FEATURES SECTION */}
-      <section id="features" className="py-20 lg:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
-          <Badge className="bg-[#EEF2FF] text-[#3730A3] border border-indigo-100 text-xs px-3 py-1 font-semibold">
-            Platform Capabilities
-          </Badge>
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-            Everything you need to collect information seamlessly
+      {/* 2. KEY FEATURES (4 CARDS) */}
+      <section id="features" className="py-16 lg:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div className="text-center max-w-2xl mx-auto space-y-3 mb-12">
+          <Badge className="text-xs px-3.5 py-1 font-semibold">Key Features</Badge>
+          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#19164B]">
+            Built for clarity from first field to final response
           </h2>
-          <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
-            From intuitive field customization to one-click publishing and deep response analysis, CloudForms provides the complete workflow in one cohesive interface.
+          <p className="text-sm sm:text-base text-[#5E5B85] leading-relaxed">
+            Everything required to create custom forms, apply consistent themes, and review submissions cleanly.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {/* Feature 1 */}
-          <Card className="border-border hover:shadow-lg transition-all duration-200 group bg-white">
-            <CardHeader className="space-y-3 pb-4">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#4F46E5] to-[#3730A3] text-white flex items-center justify-center shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
-                <Sliders className="w-6 h-6" />
-              </div>
-              <CardTitle className="text-lg font-bold text-slate-900">
-                Form Studio & Builder
-              </CardTitle>
-              <CardDescription className="text-sm text-slate-600 leading-relaxed">
-                Design custom forms with a streamlined two-column studio. Add, edit, reorder, and configure field labels, placeholders, and required rules.
-              </CardDescription>
-            </CardHeader>
-          </Card>
-
-          {/* Feature 2 */}
-          <Card className="border-border hover:shadow-lg transition-all duration-200 group bg-white">
-            <CardHeader className="space-y-3 pb-4">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-md shadow-purple-500/20 group-hover:scale-105 transition-transform">
-                <Layers className="w-6 h-6" />
-              </div>
-              <CardTitle className="text-lg font-bold text-slate-900">
-                9+ Field Types
-              </CardTitle>
-              <CardDescription className="text-sm text-slate-600 leading-relaxed">
-                Support for short text, contact info, numbers, dates, long written answers, single choices, multiple-select options, and photo or document attachments with live preview.
-              </CardDescription>
-            </CardHeader>
-          </Card>
-
-          {/* Feature 3 */}
-          <Card className="border-border hover:shadow-lg transition-all duration-200 group bg-white">
-            <CardHeader className="space-y-3 pb-4">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform">
-                <Share2 className="w-6 h-6" />
-              </div>
-              <CardTitle className="text-lg font-bold text-slate-900">
-                One-Click Publishing
-              </CardTitle>
-              <CardDescription className="text-sm text-slate-600 leading-relaxed">
-                Publish your forms with clean, memorable web addresses. Copy and share your direct form link with anyone via email, chat, or social media in one click.
-              </CardDescription>
-            </CardHeader>
-          </Card>
-
-          {/* Feature 4 */}
-          <Card className="border-border hover:shadow-lg transition-all duration-200 group bg-white">
-            <CardHeader className="space-y-3 pb-4">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform">
-                <BarChart3 className="w-6 h-6" />
-              </div>
-              <CardTitle className="text-lg font-bold text-slate-900">
-                Responses Dashboard
-              </CardTitle>
-              <CardDescription className="text-sm text-slate-600 leading-relaxed">
-                Review submitted answers in a real-time data table. Search submissions, inspect individual responses, and track engagement trends.
-              </CardDescription>
-            </CardHeader>
-          </Card>
-        </div>
-
-        {/* 9 Field Types Showcase Pills */}
-        <div className="mt-14 p-6 sm:p-8 bg-white rounded-2xl border border-border shadow-sm">
-          <div className="text-center max-w-xl mx-auto mb-6">
-            <h3 className="text-lg font-bold text-slate-900">
-              Interactive Field Types for Every Use Case
-            </h3>
-            <p className="text-xs text-slate-500 mt-1">
-              Every field type includes custom placeholder support, real-time respondent validation, and image preview
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-            {fieldTypes.map((item, i) => (
-              <div
-                key={i}
-                className="p-3.5 rounded-xl border border-slate-100 bg-[#EEF2FF]/40 hover:bg-[#EEF2FF] transition-colors"
-              >
-                <div className="flex items-center justify-between mb-1">
-                  <span className="font-semibold text-slate-900 text-xs">{item.name}</span>
-                  <Badge variant="secondary" className="text-[10px] py-0 px-1.5 font-mono">
-                    {item.tag}
-                  </Badge>
-                </div>
-                <p className="text-[11px] text-slate-500 leading-tight">{item.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 4. HOW IT WORKS SECTION */}
-      <section id="how-it-works" className="py-20 bg-slate-900 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto space-y-4 mb-16">
-            <span className="text-xs font-bold uppercase tracking-wider text-indigo-400 bg-indigo-950/60 border border-indigo-800/60 px-3 py-1 rounded-full">
-              Simple 4-Step Process
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-              From idea to live submissions in minutes
-            </h2>
-            <p className="text-sm sm:text-base text-slate-400 leading-relaxed">
-              CloudForms removes the friction between conceptualizing a questionnaire and receiving clean data.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-            {/* Step 1 */}
-            <div className="relative space-y-3 bg-slate-800/60 p-6 rounded-2xl border border-slate-700/60">
-              <div className="w-10 h-10 rounded-xl bg-[#4F46E5] text-white flex items-center justify-center font-bold text-lg">
-                1
-              </div>
-              <h3 className="text-lg font-bold text-white">Create Form</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Provide a descriptive title and instructions for your respondents. All forms start safely in draft mode.
-              </p>
-            </div>
-
-            {/* Step 2 */}
-            <div className="relative space-y-3 bg-slate-800/60 p-6 rounded-2xl border border-slate-700/60">
-              <div className="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center font-bold text-lg">
-                2
-              </div>
-              <h3 className="text-lg font-bold text-white">Add Custom Fields</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Choose text answers, selection menus, checkboxes, or file attachments. Mark required questions and configure choices with ease.
-              </p>
-            </div>
-
-            {/* Step 3 */}
-            <div className="relative space-y-3 bg-slate-800/60 p-6 rounded-2xl border border-slate-700/60">
-              <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg">
-                3
-              </div>
-              <h3 className="text-lg font-bold text-white">Test & Publish</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Test inputs in our dedicated Interactive Preview Mode. Then click Publish to receive your instant shareable form link.
-              </p>
-            </div>
-
-            {/* Step 4 */}
-            <div className="relative space-y-3 bg-slate-800/60 p-6 rounded-2xl border border-slate-700/60">
-              <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg">
-                4
-              </div>
-              <h3 className="text-lg font-bold text-white">Analyze Responses</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Watch answers stream into your real-time responses dashboard with full search and inspection tools.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. BENEFITS SECTION */}
-      <section id="benefits" className="py-20 lg:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <div className="space-y-6">
-            <Badge className="bg-[#EEF2FF] text-[#3730A3] border border-indigo-100 text-xs px-3 py-1 font-semibold">
-              Why Creators Choose CloudForms
-            </Badge>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">
-              Designed for speed, built for complete reliability
-            </h2>
-            <p className="text-base text-slate-600 leading-relaxed">
-              Whether you need a quick feedback survey, client onboarding questionnaire, or file submission portal, CloudForms guarantees a seamless respondent journey.
-            </p>
-
-            <div className="space-y-4 pt-2">
-              <div className="flex items-start space-x-3.5">
-                <div className="h-6 w-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
-                  <Check className="h-3.5 w-3.5" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold text-slate-900">Zero Technical Barrier</h4>
-                  <p className="text-xs text-slate-500 mt-0.5">No coding or complicated database setup required. Build and launch right in the browser.</p>
-                </div>
-              </div>
-
-              <div className="flex items-start space-x-3.5">
-                <div className="h-6 w-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
-                  <Check className="h-3.5 w-3.5" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold text-slate-900">Automated Validation</h4>
-                  <p className="text-xs text-slate-500 mt-0.5">Required questions, valid emails, numbers, and file sizes are automatically verified before submission so you always get clean data.</p>
-                </div>
-              </div>
-
-              <div className="flex items-start space-x-3.5">
-                <div className="h-6 w-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
-                  <Check className="h-3.5 w-3.5" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold text-slate-900">Responsive Everywhere</h4>
-                  <p className="text-xs text-slate-500 mt-0.5">Forms render with mobile-first perfection on iOS, Android, tablets, laptops, and ultra-wide screens.</p>
-                </div>
-              </div>
-
-              <div className="flex items-start space-x-3.5">
-                <div className="h-6 w-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
-                  <Check className="h-3.5 w-3.5" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold text-slate-900">Strict Creator Isolation</h4>
-                  <p className="text-xs text-slate-500 mt-0.5">Strict privacy controls ensure that only you can access and manage your forms and submitted responses.</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-2">
-              <Link to="/register">
-                <Button size="lg" className="font-bold">
-                  Create Your Free Account
-                  <ArrowRight className="h-4 w-4 ml-2" />
-                </Button>
-              </Link>
-            </div>
-          </div>
-
-          {/* Visual Showcase Card */}
-          <div className="bg-gradient-to-br from-[#EEF2FF] to-white p-8 sm:p-10 rounded-3xl border border-indigo-100 shadow-xl space-y-6">
-            <div className="flex items-center space-x-3 text-indigo-700">
-              <div className="h-10 w-10 rounded-xl bg-[#4F46E5] text-white flex items-center justify-center">
-                <ShieldCheck className="h-5 w-5" />
-              </div>
-              <div>
-                <h3 className="font-bold text-slate-900 text-base">Production-Grade Security</h3>
-                <p className="text-xs text-slate-500">Built for high availability and maximum data privacy</p>
-              </div>
-            </div>
-
-            <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
-              <div className="flex items-center justify-between text-xs text-slate-500 pb-2 border-b border-slate-100">
-                <span>Field Security Checks</span>
-                <span className="text-emerald-600 font-semibold">Active & Enforced</span>
-              </div>
-              <div className="space-y-2 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-700">Spam & Abuse Protection</span>
-                  <span className="text-slate-600 font-medium">Automatic Rate Limiting</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-700">Attachment Safety</span>
-                  <span className="text-slate-600 font-medium">Verified File Uploads</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-700">Data Storage & Backup</span>
-                  <span className="text-slate-600 font-medium">Encrypted & Secure</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-4 bg-indigo-50/70 rounded-xl border border-indigo-100/80 text-xs text-indigo-900 leading-relaxed">
-              <strong>Creator Tip:</strong> Use the live preview mode before publishing your form to ensure your respondent flow is clear and intuitive!
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. ABOUT SECTION */}
-      <section id="about" className="py-20 bg-white border-y border-slate-200/80">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
-          <div className="space-y-4">
-            <Badge className="bg-[#EEF2FF] text-[#3730A3] border border-indigo-100 text-xs px-3 py-1 font-semibold">
-              About CloudForms
-            </Badge>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-              Building the future of smart, customizable forms
-            </h2>
-            <p className="text-base sm:text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed">
-              CloudForms was engineered to bridge the gap between clunky, slow forms and expensive proprietary survey tools. We believe creators should have complete freedom to define fields, customize input parameters, and review answers with maximum simplicity.
-            </p>
-          </div>
-
-          <div className="pt-2 flex flex-wrap justify-center gap-4">
-            <div className="px-5 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700">
-              100% Free for Creators
-            </div>
-            <div className="px-5 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700">
-              Instant Shareable Web Links
-            </div>
-            <div className="px-5 py-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700">
-              Real-Time Response Analytics
-            </div>
-          </div>
-
-          {/* Company Attribution Card */}
-          <div className="pt-4 max-w-2xl mx-auto">
-            <div className="bg-gradient-to-br from-slate-50 to-indigo-50/30 border border-slate-200/90 rounded-2xl p-6 sm:p-7 shadow-sm text-left">
-              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5">
-                <div className="p-2.5 rounded-2xl bg-white border border-slate-200/80 shadow-sm shrink-0 flex items-center justify-center">
-                  <img
-                    src="/logo.png"
-                    alt="CloudRegex Infotech Pvt Ltd"
-                    className="w-16 h-16 object-contain rounded-lg"
-                  />
-                </div>
-                <div className="space-y-2 text-center sm:text-left flex-1">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600">
-                      Company Attribution
-                    </span>
-                    <span className="text-xs text-slate-500 font-medium">
-                      Baramati, Maharashtra, India
-                    </span>
-                  </div>
-                  <h3 className="text-lg font-bold text-slate-900">
-                    CloudRegex Infotech Pvt Ltd
-                  </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                    CloudForms is developed and maintained by <strong>CloudRegex Infotech Pvt Ltd</strong>, providing next-generation digital platforms and engineering excellence.
-                  </p>
-                  <div className="pt-2">
-                    <a
-                      href="https://cloudregex.com/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center text-xs font-bold text-indigo-600 hover:text-indigo-800 transition group"
-                    >
-                      Visit cloudregex.com
-                      <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-0.5" />
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 7. FAQ ACCORDION SECTION */}
-      <section id="faq" className="py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center space-y-3 mb-12">
-          <Badge className="bg-[#EEF2FF] text-[#3730A3] border border-indigo-100 text-xs px-3 py-1 font-semibold">
-            Common Inquiries
-          </Badge>
-          <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-            Frequently Asked Questions
-          </h2>
-          <p className="text-sm text-slate-600">
-            Have questions about how CloudForms works? We have answers.
-          </p>
-        </div>
-
-        <div className="space-y-3">
-          {faqs.map((faq, idx) => {
-            const isOpen = activeFaq === idx;
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {benefits.map((item) => {
+            const Icon = item.icon;
             return (
               <Card
-                key={idx}
-                className="border-border overflow-hidden transition-all duration-150 cursor-pointer"
-                onClick={() => toggleFaq(idx)}
+                key={item.title}
+                className="border-[#E3DCFF] hover:shadow-brand hover:-translate-y-1 hover:border-[#5428D8]/45 transition-all duration-200 group bg-white"
               >
-                <div className="p-5 flex items-center justify-between">
-                  <h4 className="text-sm font-bold text-slate-900 pr-4">
-                    {faq.q}
-                  </h4>
-                  <ChevronDown
-                    className={`w-4 h-4 text-slate-500 shrink-0 transition-transform duration-200 ${
-                      isOpen ? 'rotate-180 text-[#4F46E5]' : ''
-                    }`}
-                  />
-                </div>
-                {isOpen && (
-                  <div className="px-5 pb-5 pt-0 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 mt-1 pt-3 animate-in fade-in-50 duration-150">
-                    {faq.a}
+                <CardHeader className="space-y-3.5 p-6">
+                  <div
+                    className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${item.accent} text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform`}
+                  >
+                    <Icon className="w-5 h-5" />
                   </div>
-                )}
+                  <CardTitle className="text-lg font-bold text-[#19164B]">
+                    {item.title}
+                  </CardTitle>
+                  <CardDescription className="text-sm text-[#5E5B85] leading-relaxed">
+                    {item.desc}
+                  </CardDescription>
+                </CardHeader>
               </Card>
             );
           })}
         </div>
       </section>
 
-      {/* 8. CONTACT SECTION */}
-      <section id="contact" className="py-16 bg-[#EEF2FF]/60 border-t border-indigo-100">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-          <Badge className="bg-white text-[#3730A3] border border-indigo-200 text-xs px-3 py-1 font-semibold">
-            Get In Touch
-          </Badge>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
-            Ready to integrate or have feedback?
-          </h2>
-          <p className="text-sm text-slate-600 max-w-xl mx-auto">
-            Have questions, feedback, or need assistance? Our support team is here to help you get the most out of CloudForms.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-            <a
-              href="mailto:support@cloudforms.io"
-              className="inline-flex items-center text-xs font-semibold bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 px-4 py-2.5 rounded-lg shadow-sm transition"
-            >
-              <Mail className="w-4 h-4 mr-2 text-[#4F46E5]" />
-              support@cloudforms.io
-            </a>
+      {/* 3. HOW IT WORKS (4 CLEAR STEPS) */}
+      <section id="how-it-works" className="py-16 lg:py-24 bg-[#21145C] text-white relative overflow-hidden">
+        <div className="absolute right-0 top-0 w-96 h-96 bg-[#5428D8]/25 rounded-full blur-3xl pointer-events-none" />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto space-y-3 mb-14">
+            <span className="inline-block text-xs font-bold uppercase tracking-wider text-indigo-200 bg-white/10 border border-white/15 px-3.5 py-1 rounded-full">
+              How It Works
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+              Launch your form in four straightforward steps
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {steps.map((step) => (
+              <div
+                key={step.num}
+                className="relative space-y-3.5 bg-white/5 hover:bg-white/10 transition-all p-6 rounded-2xl border border-white/15"
+              >
+                <div
+                  className={`w-11 h-11 rounded-xl ${step.color} text-white flex items-center justify-center font-extrabold text-base shadow-lg`}
+                >
+                  {step.num}
+                </div>
+                <h3 className="text-lg font-bold text-white">{step.title}</h3>
+                <p className="text-sm text-indigo-100/85 leading-relaxed">{step.desc}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 9. FINAL CTA BANNER */}
-      <section className="bg-gradient-to-r from-[#1E1B4B] via-[#3730A3] to-[#4F46E5] text-white py-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+      {/* 4. SUPPORTED FIELD TYPES SHOWCASE */}
+      <section id="field-types" className="py-16 lg:py-24 bg-white border-b border-[#E3DCFF]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto space-y-3 mb-12">
+            <Badge className="text-xs px-3.5 py-1 font-semibold">Supported Field Types</Badge>
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#19164B]">
+              Flexible inputs for every type of data
+            </h2>
+            <p className="text-sm sm:text-base text-[#5E5B85]">
+              Configure placeholders, required rules, file size limits, and encrypted identity inputs directly in the builder.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {supportedFieldTypes.map((ft) => {
+              const Icon = ft.icon;
+              return (
+                <div
+                  key={ft.name}
+                  className="p-4 rounded-2xl border border-[#E3DCFF] bg-[#FAF9FF] hover:bg-[#F1EEFF]/70 hover:border-[#5428D8]/40 transition-all flex items-start gap-3.5"
+                >
+                  <div className="h-10 w-10 rounded-xl bg-white border border-[#DDD6FE] text-[#5428D8] flex items-center justify-center shrink-0 shadow-sm">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <h3 className="text-sm font-bold text-[#19164B]">{ft.name}</h3>
+                      {ft.badge && (
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#16A36A] border border-[#16A36A]/20">
+                          {ft.badge}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-[#5E5B85] mt-0.5 leading-snug">{ft.desc}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. USE CASES */}
+      <section id="use-cases" className="py-16 lg:py-20 bg-[#F1EEFF]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-xl mx-auto space-y-2.5 mb-10">
+            <Badge className="text-xs px-3.5 py-1 font-semibold">Use Cases</Badge>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#19164B]">
+              Ready for common workflows
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            {useCases.map((uc) => {
+              const Icon = uc.icon;
+              return (
+                <div
+                  key={uc.name}
+                  className="rounded-2xl border border-[#E3DCFF] bg-white hover:border-[#5428D8]/45 hover:shadow-brand hover:-translate-y-0.5 p-5 text-center space-y-2.5 transition-all"
+                >
+                  <div className="h-11 w-11 rounded-xl bg-[#F1EEFF] border border-[#DDD6FE] text-[#5428D8] flex items-center justify-center mx-auto">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <p className="text-sm font-bold text-[#19164B]">{uc.name}</p>
+                  <p className="text-xs text-[#5E5B85] leading-snug">{uc.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. PRICING (FREE AND PRO PLANS ONLY) */}
+      <section id="pricing" className="py-16 lg:py-24 bg-white border-y border-[#E3DCFF]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto space-y-3 mb-12">
+            <Badge className="text-xs px-3.5 py-1 font-semibold">Pricing</Badge>
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#19164B]">
+              Simple plans for individuals and growing teams
+            </h2>
+            <p className="text-sm sm:text-base text-[#5E5B85]">
+              Start on the Free plan and upgrade to Pro whenever you need unlimited forms.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto items-stretch">
+            {/* FREE PLAN */}
+            <Card className="flex flex-col justify-between bg-[#FAF9FF] border-[#E3DCFF] rounded-3xl shadow-card hover:shadow-brand transition-all">
+              <CardHeader className="p-8 pb-4">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-xl font-bold text-[#19164B]">Free</CardTitle>
+                  <Badge variant="secondary" className="text-xs">
+                    Starter
+                  </Badge>
+                </div>
+                <CardDescription className="text-xs text-[#5E5B85] mt-1">
+                  Ideal for testing CloudForms and publishing your first forms.
+                </CardDescription>
+                <div className="pt-5">
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-4xl font-black text-[#19164B]">₹0</span>
+                    <span className="text-xs font-semibold text-[#5E5B85]">/ 5 lifetime forms</span>
+                  </div>
+                </div>
+              </CardHeader>
+
+              <CardContent className="p-8 pt-2 space-y-4">
+                <div className="h-px bg-[#E3DCFF]" />
+                <ul className="space-y-3 text-sm text-[#19164B]">
+                  <li className="flex items-start gap-2.5">
+                    <Check className="h-4 w-4 text-[#16A36A] shrink-0 mt-0.5" />
+                    <span>
+                      <strong>5 lifetime form creations</strong>
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <Check className="h-4 w-4 text-[#16A36A] shrink-0 mt-0.5" />
+                    <span>Core form builder</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <Check className="h-4 w-4 text-[#16A36A] shrink-0 mt-0.5" />
+                    <span>Shareable public links</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <Check className="h-4 w-4 text-[#16A36A] shrink-0 mt-0.5" />
+                    <span>Response management</span>
+                  </li>
+                </ul>
+
+                <div className="p-3.5 rounded-xl bg-white border border-[#E3DCFF] text-xs text-[#5E5B85] flex items-start gap-2">
+                  <Info className="h-4 w-4 text-[#5428D8] shrink-0 mt-0.5" />
+                  <span>
+                    Free accounts allow 5 lifetime form creations total. Deleting a form does not restore this quota.
+                  </span>
+                </div>
+              </CardContent>
+
+              <CardFooter className="p-8 pt-0">
+                <Link to={startPath} className="w-full">
+                  <Button variant="outline" size="lg" className="w-full h-11 text-sm font-bold">
+                    Start for Free
+                  </Button>
+                </Link>
+              </CardFooter>
+            </Card>
+
+            {/* PRO PLAN */}
+            <Card className="flex flex-col justify-between bg-white border-2 border-[#5428D8] rounded-3xl shadow-brand overflow-hidden">
+              <div
+                className="text-white text-[11px] font-extrabold uppercase tracking-wider text-center py-2 px-4"
+                style={{
+                  background: 'linear-gradient(90deg, #5428D8 0%, #3978E8 100%)',
+                }}
+              >
+                CloudForms Pro
+              </div>
+
+              <CardHeader className="p-8 pb-4">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-xl font-bold text-[#19164B]">Pro</CardTitle>
+                  <Badge variant="success" className="text-xs">
+                    Unlimited Forms
+                  </Badge>
+                </div>
+                <CardDescription className="text-xs text-[#5E5B85] mt-1">
+                  Built for creators and teams with ongoing form needs.
+                </CardDescription>
+                <div className="pt-5">
+                  <div className="flex items-baseline gap-1.5 flex-wrap">
+                    <span className="text-4xl font-black text-[#19164B]">₹299</span>
+                    <span className="text-xs font-semibold text-[#5E5B85]">/ month</span>
+                    <span className="text-xs font-bold text-[#5428D8] ml-1">
+                      or ₹2,999 / year
+                    </span>
+                  </div>
+                </div>
+              </CardHeader>
+
+              <CardContent className="p-8 pt-2 space-y-4">
+                <div className="h-px bg-[#F1EEFF]" />
+                <ul className="space-y-3 text-sm text-[#19164B]">
+                  <li className="flex items-start gap-2.5">
+                    <Check className="h-4 w-4 text-[#5428D8] shrink-0 mt-0.5" />
+                    <span>
+                      <strong>Unlimited form creation</strong>
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <Check className="h-4 w-4 text-[#5428D8] shrink-0 mt-0.5" />
+                    <span>Unlimited responses</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <Check className="h-4 w-4 text-[#5428D8] shrink-0 mt-0.5" />
+                    <span>Premium themes and custom branding</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <Check className="h-4 w-4 text-[#5428D8] shrink-0 mt-0.5" />
+                    <span>Priority support</span>
+                  </li>
+                </ul>
+
+                <div className="p-3.5 rounded-xl bg-[#F1EEFF] border border-[#DDD6FE] text-xs text-[#19164B] flex items-start gap-2">
+                  <Info className="h-4 w-4 text-[#5428D8] shrink-0 mt-0.5" />
+                  <span>
+                    Manual one-time Razorpay checkout is active now for immediate Pro activation. Recurring AutoPay subscriptions remain pending merchant activation.
+                  </span>
+                </div>
+              </CardContent>
+
+              <CardFooter className="p-8 pt-0">
+                <Link to="/pricing" className="w-full">
+                  <Button size="lg" className="w-full h-11 text-sm font-bold shadow-md shadow-[#5428D8]/25">
+                    <span>Explore Pro Pricing</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Button>
+                </Link>
+              </CardFooter>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. TRUST & SECURITY */}
+      <section id="security" className="py-16 bg-[#F1EEFF]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto space-y-2.5 mb-10">
+            <Badge variant="success" className="text-xs px-3.5 py-1 font-semibold">
+              <ShieldCheck className="w-3.5 h-3.5 mr-1.5 inline" />
+              Trust &amp; Security
+            </Badge>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#19164B]">
+              Verified safeguards across every layer
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {securityItems.map((sec) => {
+              const Icon = sec.icon;
+              return (
+                <div
+                  key={sec.title}
+                  className="flex items-center gap-3.5 p-4 rounded-2xl border border-[#E3DCFF] bg-white shadow-sm"
+                >
+                  <div className="h-10 w-10 rounded-xl bg-[#F1EEFF] text-[#5428D8] border border-[#DDD6FE] flex items-center justify-center shrink-0">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <span className="text-sm font-semibold text-[#19164B]">{sec.title}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 8. FAQ SECTION */}
+      <section id="faq" className="py-16 lg:py-20 bg-white border-t border-[#E3DCFF]">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center space-y-2.5 mb-10">
+            <Badge className="text-xs px-3.5 py-1 font-semibold">FAQ</Badge>
+            <h2 className="text-3xl font-extrabold text-[#19164B] tracking-tight">
+              Frequently Asked Questions
+            </h2>
+          </div>
+
+          <div className="space-y-3">
+            {faqs.map((faq, idx) => {
+              const isOpen = activeFaq === idx;
+              return (
+                <Card
+                  key={idx}
+                  className="border-[#E3DCFF] bg-[#FAF9FF] overflow-hidden transition-all duration-150 cursor-pointer hover:border-[#5428D8]/45"
+                  onClick={() => toggleFaq(idx)}
+                >
+                  <div className="p-5 flex items-center justify-between gap-4">
+                    <h4 className="text-sm sm:text-base font-bold text-[#19164B]">{faq.q}</h4>
+                    <ChevronDown
+                      className={`w-4 h-4 text-[#5E5B85] shrink-0 transition-transform duration-200 ${
+                        isOpen ? 'rotate-180 text-[#5428D8]' : ''
+                      }`}
+                    />
+                  </div>
+                  {isOpen && (
+                    <div className="px-5 pb-5 text-xs sm:text-sm text-[#5E5B85] leading-relaxed border-t border-[#E3DCFF] bg-white pt-3.5">
+                      {faq.a}
+                    </div>
+                  )}
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 9. ABOUT & CONTACT */}
+      <section id="about" className="py-12 bg-[#FAF9FF] border-t border-[#E3DCFF]">
+        <div id="contact" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="rounded-3xl border border-[#E3DCFF] bg-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-card">
+            <div className="flex items-start sm:items-center gap-4">
+              <div className="h-14 w-14 rounded-2xl bg-[#F1EEFF] border border-[#DDD6FE] p-2 flex items-center justify-center shrink-0">
+                <img
+                  src="/logo.png"
+                  alt="CloudRegex Infotech Pvt Ltd"
+                  className="h-full w-full object-contain"
+                />
+              </div>
+              <div className="space-y-1">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#5428D8]">
+                  About CloudForms
+                </p>
+                <h3 className="text-lg font-extrabold text-[#19164B]">
+                  A product by CloudRegex Infotech Pvt Ltd
+                </h3>
+                <p className="text-xs sm:text-sm text-[#5E5B85]">
+                  Baramati, Maharashtra, India
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <a href="mailto:support@cloudforms.io">
+                <Button variant="outline" size="default" className="h-10 px-4 text-xs sm:text-sm">
+                  <Mail className="w-4 h-4 text-[#5428D8]" />
+                  <span>support@cloudforms.io</span>
+                </Button>
+              </a>
+              <a href="https://cloudregex.com/" target="_blank" rel="noopener noreferrer">
+                <Button size="default" className="h-10 px-4 text-xs sm:text-sm">
+                  <span>cloudregex.com</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </Button>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 10. FINAL CTA */}
+      <section
+        className="text-white py-16"
+        style={{
+          background: 'linear-gradient(135deg, #21145C 0%, #5428D8 60%, #3978E8 100%)',
+        }}
+      >
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-            Start building your custom forms today
+            Create your first form today
           </h2>
           <p className="text-sm sm:text-base text-indigo-100 max-w-xl mx-auto leading-relaxed">
-            Free forever for form creators. Collect responses, organize questions, and view submissions with effortless ease.
+            Set up your workspace in seconds, configure custom fields, and start collecting responses cleanly.
           </p>
           <div className="pt-2">
-            <Link to="/register">
+            <Link to={startPath}>
               <Button
                 size="lg"
-                className="bg-white text-[#3730A3] hover:bg-indigo-50 font-bold h-12 px-8 shadow-lg shadow-black/25 text-base"
+                className="bg-white text-[#19164B] hover:bg-[#F1EEFF] font-bold h-12 px-8 shadow-xl shadow-black/25 text-base"
               >
-                Create Your Form Now - It's Free
-                <ArrowRight className="w-4 h-4 ml-2 text-[#4F46E5]" />
+                <span>Start for Free</span>
+                <ArrowRight className="w-4 h-4 text-[#5428D8]" />
               </Button>
             </Link>
           </div>
         </div>
       </section>
 
-      {/* 10. FOOTER */}
+      {/* 11. FOOTER */}
       <Footer />
     </div>
   );

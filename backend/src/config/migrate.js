@@ -31,6 +31,60 @@ async function initSaaSFoundation() {
     console.log('[Migration] Free Plan already initialized. Skipped duplicate creation.');
   }
 
+  // 1b. Safe Initialization of Pro Plans (Idempotent)
+  const [proMonthlyPlan, proMonthlyCreated] = await Plan.findOrCreate({
+    where: { code: 'pro_monthly' },
+    defaults: {
+      code: 'pro_monthly',
+      name: 'Pro Monthly',
+      description: 'Full access to CloudForms with unlimited forms, billed monthly.',
+      price: 29900,
+      currency: 'INR',
+      billingInterval: 'month',
+      formLimit: -1,
+      features: [
+        'Unlimited Form Creations',
+        'Unlimited Form Responses',
+        'Advanced Field Types (PAN & Aadhaar)',
+        'Priority Email Support',
+        'Custom Branding & Themes',
+      ],
+      isActive: true,
+      razorpayPlanId: null,
+    },
+  });
+
+  if (proMonthlyCreated) {
+    console.log('[Migration] Successfully initialized Pro Monthly Plan in database.');
+  }
+
+  const [proYearlyPlan, proYearlyCreated] = await Plan.findOrCreate({
+    where: { code: 'pro_yearly' },
+    defaults: {
+      code: 'pro_yearly',
+      name: 'Pro Yearly',
+      description: 'Full access to CloudForms with unlimited forms, billed annually (save 16%).',
+      price: 299900,
+      currency: 'INR',
+      billingInterval: 'year',
+      formLimit: -1,
+      features: [
+        'Unlimited Form Creations',
+        'Unlimited Form Responses',
+        'Advanced Field Types (PAN & Aadhaar)',
+        'Priority 24/7 Support',
+        'Custom Branding & Themes',
+        '2 Months Free Included',
+      ],
+      isActive: true,
+      razorpayPlanId: null,
+    },
+  });
+
+  if (proYearlyCreated) {
+    console.log('[Migration] Successfully initialized Pro Yearly Plan in database.');
+  }
+
   // 2. Safe Grandfathering of Existing Users (Legacy Baseline)
   const existingUsers = await User.findAll({
     attributes: ['id', 'email', 'name', 'createdAt'],
@@ -119,6 +173,82 @@ async function runMigration() {
         if (!names.includes('theme')) {
           await sequelize.query("ALTER TABLE forms ADD COLUMN theme TEXT;");
           console.log('[Migration] Added "theme" column to forms table.');
+        }
+      }
+
+      // Check plans table for razorpayPlanId column
+      const [planTables] = await sequelize.query(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='plans';"
+      );
+      if (planTables && planTables.length > 0) {
+        const [planCols] = await sequelize.query("PRAGMA table_info('plans');");
+        const planColNames = (planCols || []).map((c) => c.name);
+
+        if (!planColNames.includes('razorpayPlanId')) {
+          await sequelize.query("ALTER TABLE plans ADD COLUMN razorpayPlanId VARCHAR(255);");
+          console.log('[Migration] Added "razorpayPlanId" column to plans table.');
+        }
+      }
+
+      // Check users table for googleId, authProvider, and avatar columns
+      const [userTables] = await sequelize.query(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='users';"
+      );
+      if (userTables && userTables.length > 0) {
+        const [userCols] = await sequelize.query("PRAGMA table_info('users');");
+        const userColNames = (userCols || []).map((c) => c.name);
+
+        if (!userColNames.includes('googleId')) {
+          await sequelize.query("ALTER TABLE users ADD COLUMN googleId VARCHAR(255);");
+          console.log('[Migration] Added "googleId" column to users table.');
+        }
+        if (!userColNames.includes('authProvider')) {
+          await sequelize.query("ALTER TABLE users ADD COLUMN authProvider VARCHAR(50) DEFAULT 'local';");
+          console.log('[Migration] Added "authProvider" column to users table.');
+        }
+        if (!userColNames.includes('avatar')) {
+          await sequelize.query("ALTER TABLE users ADD COLUMN avatar VARCHAR(500);");
+          console.log('[Migration] Added "avatar" column to users table.');
+        }
+      }
+
+      // Check payments table for razorpaySubscriptionId and billingMethod columns
+      const [paymentTables] = await sequelize.query(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='payments';"
+      );
+      if (paymentTables && paymentTables.length > 0) {
+        const [paymentCols] = await sequelize.query("PRAGMA table_info('payments');");
+        const paymentColNames = (paymentCols || []).map((c) => c.name);
+
+        if (!paymentColNames.includes('razorpaySubscriptionId')) {
+          await sequelize.query("ALTER TABLE payments ADD COLUMN razorpaySubscriptionId VARCHAR(255);");
+          console.log('[Migration] Added "razorpaySubscriptionId" column to payments table.');
+        }
+        if (!paymentColNames.includes('billingMethod')) {
+          await sequelize.query("ALTER TABLE payments ADD COLUMN billingMethod VARCHAR(255);");
+          console.log('[Migration] Added "billingMethod" column to payments table.');
+        }
+      }
+
+      // Check subscriptions table for billingMethod, gracePeriodEndsAt, firstPaymentFailedAt columns
+      const [subTables] = await sequelize.query(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='subscriptions';"
+      );
+      if (subTables && subTables.length > 0) {
+        const [subCols] = await sequelize.query("PRAGMA table_info('subscriptions');");
+        const subColNames = (subCols || []).map((c) => c.name);
+
+        if (!subColNames.includes('billingMethod')) {
+          await sequelize.query("ALTER TABLE subscriptions ADD COLUMN billingMethod VARCHAR(255);");
+          console.log('[Migration] Added "billingMethod" column to subscriptions table.');
+        }
+        if (!subColNames.includes('gracePeriodEndsAt')) {
+          await sequelize.query("ALTER TABLE subscriptions ADD COLUMN gracePeriodEndsAt DATETIME;");
+          console.log('[Migration] Added "gracePeriodEndsAt" column to subscriptions table.');
+        }
+        if (!subColNames.includes('firstPaymentFailedAt')) {
+          await sequelize.query("ALTER TABLE subscriptions ADD COLUMN firstPaymentFailedAt DATETIME;");
+          console.log('[Migration] Added "firstPaymentFailedAt" column to subscriptions table.');
         }
       }
 
