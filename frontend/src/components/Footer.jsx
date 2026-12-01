@@ -133,9 +133,22 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-xs text-indigo-200/75 gap-4">
-          <p>&copy; {new Date().getFullYear()} CloudForms. All rights reserved.</p>
-          <p className="text-center sm:text-right">
+        <div className="mt-12 pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between text-xs text-indigo-200/75 gap-4">
+          <p className="text-center md:text-left">
+            &copy; {new Date().getFullYear()} CloudForms. All rights reserved.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <Link to="/privacy" className="text-indigo-200/90 hover:text-white transition font-medium">
+              Privacy Policy
+            </Link>
+            <span className="text-white/25" aria-hidden="true">
+              &bull;
+            </span>
+            <Link to="/terms" className="text-indigo-200/90 hover:text-white transition font-medium">
+              Terms of Service
+            </Link>
+          </div>
+          <p className="text-center md:text-right">
             A product by{' '}
             <a
               href="https://cloudregex.com/"

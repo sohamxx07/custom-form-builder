@@ -507,17 +507,32 @@ async function processRazorpayWebhookEvent({ eventId, eventType, payload, transa
           });
 
           if (affectedSubscription) {
-            affectedSubscription.status = 'active';
-            affectedSubscription.billingMethod = 'autopay';
-            affectedSubscription.firstPaymentFailedAt = null;
-            affectedSubscription.gracePeriodEndsAt = null;
-            affectedSubscription.currentPeriodStart = subData.current_start
+            const incomingStart = subData.current_start
               ? new Date(subData.current_start * 1000)
               : new Date();
-            affectedSubscription.currentPeriodEnd = subData.current_end
+            const incomingEnd = subData.current_end
               ? new Date(subData.current_end * 1000)
               : null;
-            await affectedSubscription.save({ transaction: tx });
+
+            const isTerminal =
+              (affectedSubscription.status === 'cancelled' && !affectedSubscription.cancelAtPeriodEnd) ||
+              affectedSubscription.status === 'expired';
+
+            if (!isTerminal) {
+              affectedSubscription.status = 'active';
+              affectedSubscription.billingMethod = 'autopay';
+              affectedSubscription.firstPaymentFailedAt = null;
+              affectedSubscription.gracePeriodEndsAt = null;
+              affectedSubscription.currentPeriodStart = incomingStart;
+              if (
+                incomingEnd &&
+                (!affectedSubscription.currentPeriodEnd ||
+                  incomingEnd.getTime() >= new Date(affectedSubscription.currentPeriodEnd).getTime())
+              ) {
+                affectedSubscription.currentPeriodEnd = incomingEnd;
+              }
+              await affectedSubscription.save({ transaction: tx });
+            }
 
             if (paymentData && paymentData.id) {
               const [pm, created] = await Payment.findOrCreate({
@@ -689,6 +704,8 @@ async function processRazorpayWebhookEvent({ eventId, eventType, payload, transa
           }
 
           if (userId) {
+            const resolvedBillingMethod =
+              affectedSubscription?.billingMethod || (subRzpId ? 'autopay' : 'manual');
             const [pm, created] = await Payment.findOrCreate({
               where: { razorpayPaymentId: paymentData.id },
               defaults: {
@@ -700,6 +717,7 @@ async function processRazorpayWebhookEvent({ eventId, eventType, payload, transa
                 currency: paymentData.currency || 'INR',
                 status: 'captured',
                 method: paymentData.method || null,
+                billingMethod: resolvedBillingMethod,
                 failureReason: null,
                 capturedAt: paymentData.created_at
                   ? new Date(paymentData.created_at * 1000)
@@ -711,6 +729,7 @@ async function processRazorpayWebhookEvent({ eventId, eventType, payload, transa
             if (!created && pm.status !== 'captured' && pm.status !== 'refunded') {
               pm.status = 'captured';
               pm.failureReason = null;
+              pm.billingMethod = resolvedBillingMethod;
               pm.capturedAt = paymentData.created_at
                 ? new Date(paymentData.created_at * 1000)
                 : new Date();
@@ -745,12 +764,13 @@ async function processRazorpayWebhookEvent({ eventId, eventType, payload, transa
                   ? new Date(paymentData.created_at * 1000)
                   : new Date();
 
+                // Compare with 1s tolerance because Razorpay created_at is in whole seconds while capturedAt stores ms
                 const newerCapturedPayment = await Payment.findOne({
                   where: {
                     subscriptionId: affectedSubscription.id,
                     status: 'captured',
                     capturedAt: {
-                      [sequelize.Sequelize.Op.gt]: eventDate,
+                      [sequelize.Sequelize.Op.gt]: new Date(eventDate.getTime() + 1000),
                     },
                   },
                   transaction: tx,
@@ -778,6 +798,8 @@ async function processRazorpayWebhookEvent({ eventId, eventType, payload, transa
               paymentData.error_description ||
               paymentData.error_reason ||
               'Payment processing failed';
+            const resolvedBillingMethod =
+              affectedSubscription?.billingMethod || (subRzpId ? 'autopay' : 'manual');
 
             const [pm, created] = await Payment.findOrCreate({
               where: { razorpayPaymentId: paymentData.id },
@@ -790,6 +812,7 @@ async function processRazorpayWebhookEvent({ eventId, eventType, payload, transa
                 currency: paymentData.currency || 'INR',
                 status: 'failed',
                 method: paymentData.method || null,
+                billingMethod: resolvedBillingMethod,
                 failureReason,
               },
               transaction: tx,
@@ -799,6 +822,7 @@ async function processRazorpayWebhookEvent({ eventId, eventType, payload, transa
             if (!created && pm.status !== 'captured' && pm.status !== 'refunded') {
               pm.status = 'failed';
               pm.failureReason = failureReason;
+              pm.billingMethod = resolvedBillingMethod;
               if (paymentData.method) pm.method = paymentData.method;
               await pm.save({ transaction: tx });
             }

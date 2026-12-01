@@ -13,6 +13,8 @@ import FormPreview from './pages/FormPreview';
 import PublicForm from './pages/PublicForm';
 import Responses from './pages/Responses';
 import PricingPage from './pages/PricingPage';
+import PrivacyPolicy from './pages/PrivacyPolicy';
+import TermsOfService from './pages/TermsOfService';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { GoogleReCaptchaProvider } from 'react-google-recaptcha-v3';
 
@@ -41,9 +43,11 @@ function App() {
               <Navbar />
               <main className="flex-1 flex flex-col min-h-0">
                 <Routes>
-              {/* Public Marketing Landing & Pricing Pages */}
+              {/* Public Marketing Landing, Pricing & Legal Pages */}
               <Route path="/" element={<Landing />} />
               <Route path="/pricing" element={<PricingPage />} />
+              <Route path="/privacy" element={<PrivacyPolicy />} />
+              <Route path="/terms" element={<TermsOfService />} />
 
               {/* Public Authentication Routes */}
               <Route path="/login" element={<Login />} />

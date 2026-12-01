@@ -33,6 +33,26 @@ async function startServer() {
         process.exit(1);
       }
     });
+
+    // Graceful shutdown handler for container/process managers
+    const shutdown = async (signal) => {
+      console.log(`[Server] Received ${signal}. Closing HTTP server and database connections...`);
+      server.close(async () => {
+        try {
+          await sequelize.close();
+          console.log('[Database] Connection pool closed cleanly.');
+        } catch (closeErr) {
+          console.error('[Database] Error closing connection:', closeErr.message);
+        }
+        process.exit(0);
+      });
+      setTimeout(() => process.exit(1), 10000).unref();
+    };
+
+    if (!process.env.VERCEL) {
+      process.on('SIGTERM', () => shutdown('SIGTERM'));
+      process.on('SIGINT', () => shutdown('SIGINT'));
+    }
   } catch (error) {
     console.error('[Database] Unable to connect or synchronize database:');
     console.error(error.message);

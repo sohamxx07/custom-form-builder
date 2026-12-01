@@ -164,7 +164,7 @@ const Dashboard = () => {
     setRetrySuccess('');
     try {
       const retryRes = await subscriptionService.retryPayment({
-        subscriptionId: subscription?.subscription?.id,
+        subscriptionId: paymentStatus?.subscriptionId || subscription?.subscription?.id,
       });
       const { checkout } = retryRes;
 

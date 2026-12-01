@@ -419,7 +419,56 @@ const verifySubscriptionPayment = async (req, res) => {
       });
     }
 
-    // 5. Idempotent activation: if already active, return current active details cleanly
+    // 5. Replay & lifecycle checks on payment ID and subscription state
+    const cleanPaymentId = razorpay_payment_id.trim();
+    const existingPayment = await Payment.findOne({
+      where: { razorpayPaymentId: cleanPaymentId },
+    });
+
+    if (existingPayment && existingPayment.status === 'captured') {
+      if (existingPayment.userId !== userId) {
+        return res.status(403).json({
+          data: null,
+          message: 'Unauthorized. This payment belongs to another user.',
+          error: 'FORBIDDEN',
+        });
+      }
+
+      if (subscription.status === 'active') {
+        return res.status(200).json({
+          data: {
+            subscriptionId: subscription.id,
+            status: subscription.status,
+            billingMethod: subscription.billingMethod || 'autopay',
+            isPro: true,
+            currentPeriodStart: subscription.currentPeriodStart,
+            currentPeriodEnd: subscription.currentPeriodEnd,
+            plan: {
+              id: subscription.plan.id,
+              code: subscription.plan.code,
+              name: subscription.plan.name,
+            },
+          },
+          message: 'Subscription is already active.',
+        });
+      }
+
+      return res.status(409).json({
+        data: null,
+        message: 'This payment was already captured previously. Please authorize a new payment to activate or recover your subscription.',
+        error: 'PAYMENT_ALREADY_PROCESSED',
+      });
+    }
+
+    if (subscription.status === 'cancelled' || subscription.status === 'expired') {
+      return res.status(400).json({
+        data: null,
+        message: `Cannot verify payment for a ${subscription.status} subscription.`,
+        error: subscription.status === 'expired' ? 'SUBSCRIPTION_EXPIRED' : 'SUBSCRIPTION_CANCELLED',
+      });
+    }
+
+    // Idempotent return if subscription is already active
     if (subscription.status === 'active') {
       return res.status(200).json({
         data: {
@@ -439,10 +488,39 @@ const verifySubscriptionPayment = async (req, res) => {
       });
     }
 
+    // 5b. Gateway payment verification when live/mock client supports payments.fetch
+    const client = req.razorpayClient || req.app.get('razorpayClient') || null;
+    if (client && typeof client.payments?.fetch === 'function') {
+      try {
+        const gatewayPayment = await client.payments.fetch(cleanPaymentId);
+        if (gatewayPayment) {
+          if (
+            gatewayPayment.status &&
+            !['captured', 'authorized'].includes(gatewayPayment.status)
+          ) {
+            return res.status(400).json({
+              data: null,
+              message: `Payment is in "${gatewayPayment.status}" state and cannot activate subscription.`,
+              error: 'PAYMENT_NOT_CAPTURED',
+            });
+          }
+          if (subscription.plan?.price && gatewayPayment.amount && gatewayPayment.amount < subscription.plan.price) {
+            return res.status(400).json({
+              data: null,
+              message: `Payment amount (${gatewayPayment.amount}) is less than plan price (${subscription.plan.price}).`,
+              error: 'AMOUNT_MISMATCH',
+            });
+          }
+        }
+      } catch (fetchErr) {
+        console.warn('[AutoPay Verify] Gateway payment fetch check bypassed:', fetchErr.message);
+      }
+    }
+
     // 6. Centralized activation & payment recording
     const { subscription: activatedSub, payment } = await activateSubscriptionFromPayment({
       subscription,
-      razorpayPaymentId: razorpay_payment_id.trim(),
+      razorpayPaymentId: cleanPaymentId,
       razorpaySignature: razorpay_signature.trim(),
       billingMethod: 'autopay',
     });

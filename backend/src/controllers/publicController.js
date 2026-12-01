@@ -3,8 +3,19 @@ const path = require('path');
 const { Form, FormField, FormResponse } = require('../models');
 const { encryptValue, getMaskedValue, maskPan, maskAadhaar } = require('../utils/crypto');
 
-// Global safe extension whitelist for public uploads
+// Global safe extension whitelist & expected MIME prefixes for public uploads
 const SAFE_UPLOAD_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'doc', 'docx', 'xls', 'xlsx'];
+const SAFE_EXTENSION_MIMES = {
+  pdf: ['application/pdf', 'application/octet-stream'],
+  jpg: ['image/jpeg', 'image/pjpeg'],
+  jpeg: ['image/jpeg', 'image/pjpeg'],
+  png: ['image/png'],
+  webp: ['image/webp'],
+  doc: ['application/msword', 'application/octet-stream'],
+  docx: ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/zip', 'application/octet-stream'],
+  xls: ['application/vnd.ms-excel', 'application/octet-stream'],
+  xlsx: ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip', 'application/octet-stream'],
+};
 
 // GET /api/public/forms/:slug - Fetch a published form for respondents
 const getPublicFormBySlug = async (req, res) => {
@@ -138,6 +149,17 @@ const uploadPublicFile = async (req, res) => {
       return res.status(400).json({
         data: null,
         message: `File extension .${ext} is not allowed for security reasons. Allowed: ${SAFE_UPLOAD_EXTENSIONS.join(', ')}`,
+      });
+    }
+
+    // 3b. Reject obviously dangerous / mismatched MIME types (e.g., HTML/JS disguised as PDF/JPG)
+    const normalizedMime = (file.mimetype || '').toLowerCase().split(';')[0].trim();
+    const expectedMimes = SAFE_EXTENSION_MIMES[ext] || [];
+    if (normalizedMime && expectedMimes.length > 0 && !expectedMimes.includes(normalizedMime)) {
+      cleanupFile();
+      return res.status(400).json({
+        data: null,
+        message: `Uploaded file MIME type (${normalizedMime}) does not match extension .${ext}.`,
       });
     }
 

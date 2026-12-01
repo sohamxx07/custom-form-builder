@@ -2,8 +2,10 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 
-// Ensure uploads directory exists (use writable /tmp in serverless environments like Vercel)
-const uploadsDir = process.env.VERCEL
+// Ensure uploads directory exists (supports UPLOADS_DIR for Render Persistent Disk, /tmp on Vercel, or local ./uploads)
+const uploadsDir = process.env.UPLOADS_DIR
+  ? path.resolve(process.env.UPLOADS_DIR)
+  : process.env.VERCEL
   ? path.join('/tmp', 'uploads')
   : path.resolve(__dirname, '..', '..', 'uploads');
 

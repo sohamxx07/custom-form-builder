@@ -30,7 +30,29 @@ if (process.env.TRUST_PROXY) {
 }
 
 // Middlewares
-app.use(cors());
+const allowedOrigins = (process.env.CORS_ORIGIN || '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow same-origin requests, server-to-server webhooks, and local/dev requests when CORS_ORIGIN is unset
+      if (!origin || allowedOrigins.length === 0) {
+        return callback(null, true);
+      }
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      const corsErr = new Error('Origin not allowed by CORS');
+      corsErr.statusCode = 403;
+      return callback(corsErr);
+    },
+    credentials: true,
+    allowedHeaders: ['Content-Type', 'Authorization', 'x-recaptcha-token', 'x-razorpay-signature', 'x-razorpay-event-id'],
+  })
+);
 app.use(
   express.json({
     verify: (req, res, buf) => {

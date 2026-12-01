@@ -69,8 +69,27 @@ const publicSubmitLimiter = rateLimit({
   },
 });
 
+const publicUploadLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: process.env.NODE_ENV === 'test' ? 1000 : 20, // Limit each IP to 20 uploads per windowMs
+  skip: (req) => process.env.NODE_ENV === 'test' || Boolean(req.app?.get('skipRateLimit')),
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  statusCode: 429,
+  handler: (req, res, next, options) => {
+    return res.status(options.statusCode).json({
+      data: null,
+      message: 'Too many file uploads from this IP. Please try again after 15 minutes.',
+    });
+  },
+  validate: {
+    trustProxy: false,
+  },
+});
+
 module.exports = {
   loginLimiter,
   registerLimiter,
   publicSubmitLimiter,
+  publicUploadLimiter,
 };

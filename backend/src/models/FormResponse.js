@@ -20,12 +20,18 @@ const FormResponse = sequelize.define(
     answers: {
       type: DataTypes.JSON,
       allowNull: false,
-      defaultValue: {},
     },
   },
   {
     tableName: 'form_responses',
     timestamps: true,
+    hooks: {
+      beforeValidate: (response) => {
+        if (response.answers === undefined || response.answers === null) {
+          response.answers = {};
+        }
+      },
+    },
   }
 );
 

@@ -22,6 +22,12 @@ build/
 *.db
 backend/database.sqlite
 
+# Backups & Disaster Recovery Archives
+backups/
+*/backups/
+*.sql.gz
+*.backup
+
 # Uploads & Temporary files
 uploads/
 */uploads/
