@@ -45,7 +45,19 @@ import {
   Fingerprint,
   Lock,
   ShieldCheck,
+  FileSpreadsheet,
+  Download,
+  ChevronDown,
+  CheckCircle2,
+  X,
 } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from '@/components/ui/dropdown-menu';
+import { exportFormResponsesExcel } from '../services/responseService';
 
 const Responses = () => {
   const { formId } = useParams();
@@ -65,6 +77,11 @@ const Responses = () => {
   const [copiedLink, setCopiedLink] = useState(false);
   const [imageErrors, setImageErrors] = useState({});
 
+  // Excel Export states
+  const [exportingScope, setExportingScope] = useState(null); // null | 'all' | 'filtered'
+  const [exportSuccess, setExportSuccess] = useState('');
+  const [exportError, setExportError] = useState('');
+
   const fetchResponses = async () => {
     setLoading(true);
     setError('');
@@ -82,6 +99,44 @@ const Responses = () => {
       );
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleExportExcel = async (targetScope = 'all') => {
+    if (exportingScope) return;
+    if (totalCount === 0) {
+      setExportError('There are no submitted responses to export yet.');
+      return;
+    }
+    if (targetScope === 'filtered' && filteredResponses.length === 0) {
+      setExportError('No responses match your current filter. Clear the filter or export all responses.');
+      return;
+    }
+
+    setExportingScope(targetScope);
+    setExportError('');
+    setExportSuccess('');
+
+    try {
+      const { filename } = await exportFormResponsesExcel({
+        formId,
+        scope: targetScope,
+        search: searchTerm,
+        formTitle: form?.title,
+      });
+      setExportSuccess(`Exported "${filename}" successfully.`);
+      setTimeout(() => setExportSuccess(''), 5000);
+    } catch (err) {
+      const status = err?.status || err?.response?.status;
+      if (status === 401) {
+        setExportError('Your session has expired. Please sign in again to export responses.');
+      } else if (status === 403 || status === 404) {
+        setExportError('You do not have permission to export responses for this form.');
+      } else {
+        setExportError(err?.message || 'Failed to export Excel workbook. Please try again.');
+      }
+    } finally {
+      setExportingScope(null);
     }
   };
 
@@ -576,21 +631,21 @@ const Responses = () => {
             </CardContent>
           </Card>
         ) : (
-          <Card className="shadow-card overflow-hidden bg-white border-[#E3DCFF]">
-            {/* Card Header with Search & Filter */}
-            <CardHeader className="p-4 sm:p-5 border-b border-[#F1EEFF] bg-[#FAF9FF]/70">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <Card className="shadow-card bg-white border-[#E3DCFF]">
+            {/* Card Header with Search, Filter & Excel Export */}
+            <CardHeader className="p-4 sm:p-5 border-b border-[#F1EEFF] bg-[#FAF9FF]/70 rounded-t-2xl">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div>
                   <CardTitle className="text-base font-bold text-[#19164B]">
                     Submitted Answers ({filteredResponses.length} of {totalCount})
                   </CardTitle>
                   <CardDescription className="text-xs text-[#5E5B85]">
-                    Showing submissions ordered newest first
+                    Showing submissions ordered newest first · Sensitive IDs masked for security
                   </CardDescription>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <div className="relative w-full sm:w-64">
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="relative flex-1 sm:flex-initial sm:w-64 min-w-[200px]">
                     <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#7C78A6]" />
                     <Input
                       type="search"
@@ -600,6 +655,55 @@ const Responses = () => {
                       className="pl-9 h-9 text-xs rounded-xl bg-white"
                     />
                   </div>
+
+                  <DropdownMenu>
+                    <DropdownMenuTrigger>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={Boolean(exportingScope) || totalCount === 0}
+                        className="h-9 px-3.5 text-xs font-semibold rounded-xl bg-white border-[#DDD6FE] text-[#19164B] hover:bg-[#F1EEFF] hover:text-[#5428D8] shrink-0"
+                        aria-label="Export responses to Excel"
+                      >
+                        {exportingScope ? (
+                          <>
+                            <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin text-[#5428D8]" />
+                            <span>Exporting...</span>
+                          </>
+                        ) : (
+                          <>
+                            <FileSpreadsheet className="w-3.5 h-3.5 mr-1.5 text-[#16A36A]" />
+                            <span>Export Excel (.xlsx)</span>
+                            <ChevronDown className="w-3.5 h-3.5 ml-1.5 text-[#7C78A6]" />
+                          </>
+                        )}
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="right" className="w-60">
+                      {searchTerm.trim() && (
+                        <DropdownMenuItem
+                          onClick={() => handleExportExcel('filtered')}
+                          disabled={Boolean(exportingScope) || filteredResponses.length === 0}
+                          className={
+                            filteredResponses.length === 0
+                              ? 'opacity-50 pointer-events-none'
+                              : ''
+                          }
+                        >
+                          <Download className="w-3.5 h-3.5 mr-2 text-[#5428D8] shrink-0" />
+                          <span>Export Filtered ({filteredResponses.length})</span>
+                        </DropdownMenuItem>
+                      )}
+                      <DropdownMenuItem
+                        onClick={() => handleExportExcel('all')}
+                        disabled={Boolean(exportingScope) || totalCount === 0}
+                      >
+                        <FileSpreadsheet className="w-3.5 h-3.5 mr-2 text-[#16A36A] shrink-0" />
+                        <span>Export All Responses ({totalCount})</span>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
 
                   {form?.status === 'published' && form?.slug && (
                     <Button
@@ -618,6 +722,49 @@ const Responses = () => {
                   )}
                 </div>
               </div>
+
+              {(exportSuccess || exportError) && (
+                <div className="mt-3">
+                  {exportSuccess && (
+                    <div
+                      role="status"
+                      className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-800"
+                    >
+                      <span className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-[#16A36A] shrink-0" />
+                        <span>{exportSuccess}</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setExportSuccess('')}
+                        className="p-0.5 hover:bg-emerald-100 rounded cursor-pointer"
+                        aria-label="Dismiss export notice"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
+                  {exportError && (
+                    <div
+                      role="alert"
+                      className="flex items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-800"
+                    >
+                      <span className="flex items-center gap-2">
+                        <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                        <span>{exportError}</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setExportError('')}
+                        className="p-0.5 hover:bg-rose-100 rounded cursor-pointer"
+                        aria-label="Dismiss export error"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
             </CardHeader>
 
             {/* Responses Table */}

@@ -18,6 +18,7 @@ import {
   ArrowRight,
   Sparkles,
   ChevronDown,
+  ShieldCheck,
 } from 'lucide-react';
 
 const Navbar = () => {
@@ -38,6 +39,7 @@ const Navbar = () => {
   // Hide global top Navbar on WorkspaceShell routes, Super Admin console & full-screen FormPreview studio
   const usesWorkspaceShell =
     location.pathname.startsWith('/dashboard') ||
+    location.pathname === '/forms' ||
     location.pathname.startsWith('/forms/') ||
     location.pathname.startsWith('/admin') ||
     (isAuthenticated && location.pathname === '/pricing');
@@ -229,6 +231,12 @@ const Navbar = () => {
                         <Sparkles className="h-3.5 w-3.5 mr-2 text-[#5428D8]" />
                         Pricing
                       </DropdownMenuItem>
+                      {user?.role === 'superadmin' && (
+                        <DropdownMenuItem onClick={() => navigate('/admin')}>
+                          <ShieldCheck className="h-3.5 w-3.5 mr-2 text-[#5428D8]" />
+                          Super Admin
+                        </DropdownMenuItem>
+                      )}
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
                         onClick={handleLogout}
@@ -360,6 +368,16 @@ const Navbar = () => {
                 <Sparkles className="h-4 w-4 text-[#5428D8]" />
                 Pricing
               </Link>
+              {user?.role === 'superadmin' && (
+                <Link
+                  to="/admin"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium text-[#19164B] hover:bg-[#FAF9FF]"
+                >
+                  <ShieldCheck className="h-4 w-4 text-[#5428D8]" />
+                  Super Admin
+                </Link>
+              )}
               <div className="pt-3 border-t border-[#F1EEFF] space-y-2">
                 <Link to="/forms/new" onClick={() => setMobileMenuOpen(false)}>
                   <Button className="w-full">

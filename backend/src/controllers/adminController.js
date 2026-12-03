@@ -1,7 +1,23 @@
 const { Op } = require('sequelize');
-const { User, UserUsage, Form, Plan, Subscription, Payment, WebhookEvent } = require('../models');
+const {
+  User,
+  UserUsage,
+  Form,
+  FormField,
+  FormResponse,
+  Plan,
+  Subscription,
+  Payment,
+  WebhookEvent,
+  sequelize,
+} = require('../models');
 const { generateReceiptNumber } = require('../utils/invoiceGenerator');
 const {
+  parseAnalyticsScope,
+  buildScopeWhereClause,
+  doesRecordMatchScope,
+  getModelClassificationCounts,
+  buildAnalyticsMeta,
   formatPaise,
   resolveSubscriptionBillingMethod,
   resolvePaymentBillingMethod,
@@ -9,7 +25,15 @@ const {
   resolveEffectiveSubscriptionStatus,
   resolveUserPlanSnapshot,
   sanitizeWebhookSummary,
+  sanitizeAnswersForAdmin,
 } = require('../utils/adminStatsService');
+
+function hasWhereConditions(whereObj) {
+  return Boolean(
+    whereObj &&
+      (Object.keys(whereObj).length > 0 || Reflect.ownKeys(whereObj).length > 0)
+  );
+}
 
 function parsePagination(query, defaultLimit = 15) {
   const page = Math.max(1, parseInt(query.page, 10) || 1);
@@ -36,33 +60,112 @@ function paginateArray(items, page, limit) {
 function buildDateRange(startDate, endDate) {
   let start = null;
   let end = null;
-  if (startDate) {
+  let valid = true;
+
+  if (startDate !== undefined && String(startDate).trim() !== '') {
     const d = new Date(startDate);
-    if (!Number.isNaN(d.getTime())) start = d;
+    if (Number.isNaN(d.getTime())) valid = false;
+    else start = d;
   }
-  if (endDate) {
+  if (endDate !== undefined && String(endDate).trim() !== '') {
     const raw = String(endDate).trim();
     const d = /^\d{4}-\d{2}-\d{2}$/.test(raw)
       ? new Date(`${raw}T23:59:59.999Z`)
       : new Date(raw);
-    if (!Number.isNaN(d.getTime())) end = d;
+    if (Number.isNaN(d.getTime())) valid = false;
+    else end = d;
   }
-  return { start, end };
+  if (start && end && start.getTime() > end.getTime()) {
+    valid = false;
+  }
+  return { start, end, valid };
+}
+
+function parseOptionalPositiveInt(rawVal) {
+  if (rawVal === undefined || rawVal === null || String(rawVal).trim() === '' || String(rawVal).trim().toLowerCase() === 'all') {
+    return { provided: false, value: null, valid: true };
+  }
+  const str = String(rawVal).trim();
+  if (!/^\d+$/.test(str)) {
+    return { provided: true, value: null, valid: false };
+  }
+  const num = parseInt(str, 10);
+  if (!Number.isInteger(num) || num <= 0) {
+    return { provided: true, value: null, valid: false };
+  }
+  return { provided: true, value: num, valid: true };
+}
+
+async function getResponseCountsByFormIds(formIds = []) {
+  const countsMap = new Map();
+  if (!Array.isArray(formIds) || formIds.length === 0) return countsMap;
+  const rows = await FormResponse.findAll({
+    where: { formId: { [Op.in]: formIds } },
+    attributes: [
+      'formId',
+      [sequelize.fn('COUNT', sequelize.col('id')), 'responseCount'],
+    ],
+    group: ['formId'],
+    raw: true,
+  });
+  for (const r of rows) {
+    countsMap.set(Number(r.formId), Number(r.responseCount || 0));
+  }
+  return countsMap;
 }
 
 /**
  * GET /api/admin/overview
- * Real database-backed platform statistics and revenue summaries for Super Admin.
+ * Real database-backed platform statistics, forms/responses counts, recent activity, and revenue summaries.
  */
 const getOverview = async (req, res) => {
   try {
+    const scope = parseAnalyticsScope(req.query.scope);
+    if (!scope) {
+      return res.status(400).json({
+        data: null,
+        error: 'INVALID_ANALYTICS_SCOPE',
+        message: 'Invalid scope parameter. Allowed values: live, test, all.',
+      });
+    }
+
+    const scopeWhere = buildScopeWhereClause(scope);
+    const hasScope = hasWhereConditions(scopeWhere);
+    const userScopeInclude = {
+      model: User,
+      as: 'user',
+      attributes: ['id', 'name', 'email', 'role', 'gatewayMode', 'isTestRecord'],
+      ...(hasScope ? { where: scopeWhere, required: true } : { required: true }),
+    };
     const now = new Date();
-    const [users, subscriptions, payments, webhooks] = await Promise.all([
-      User.findAll({ attributes: ['id', 'role'], raw: true }),
+
+    const [
+      users,
+      subscriptions,
+      payments,
+      webhooks,
+      userCounts,
+      subCounts,
+      payCounts,
+      whCounts,
+      totalFormsCreated,
+      publishedForms,
+      recentFormRows,
+      recentUserRows,
+      totalResponsesCount,
+      activeCreatorRows,
+    ] = await Promise.all([
+      User.findAll({
+        where: scopeWhere,
+        attributes: ['id', 'role', 'gatewayMode', 'isTestRecord'],
+        raw: true,
+      }),
       Subscription.findAll({
+        where: scopeWhere,
         include: [{ model: Plan, as: 'plan', attributes: ['id', 'code', 'name', 'billingInterval', 'price'] }],
       }),
       Payment.findAll({
+        where: scopeWhere,
         include: [
           { model: User, as: 'user', attributes: ['id', 'name', 'email'] },
           {
@@ -73,7 +176,48 @@ const getOverview = async (req, res) => {
         ],
         order: [['createdAt', 'DESC']],
       }),
-      WebhookEvent.findAll({ attributes: ['id', 'status'], raw: true }),
+      WebhookEvent.findAll({ where: scopeWhere, attributes: ['id', 'status'], raw: true }),
+      getModelClassificationCounts(User, sequelize.fn),
+      getModelClassificationCounts(Subscription, sequelize.fn),
+      getModelClassificationCounts(Payment, sequelize.fn),
+      getModelClassificationCounts(WebhookEvent, sequelize.fn),
+      Form.count({ include: [userScopeInclude] }),
+      Form.count({ where: { status: 'published' }, include: [userScopeInclude] }),
+      Form.findAll({
+        attributes: ['id', 'title', 'status', 'userId', 'publishedAt', 'createdAt', 'updatedAt'],
+        include: [userScopeInclude],
+        order: [['createdAt', 'DESC'], ['id', 'DESC']],
+        limit: 5,
+      }),
+      User.findAll({
+        where: scopeWhere,
+        attributes: ['id', 'name', 'email', 'role', 'authProvider', 'gatewayMode', 'isTestRecord', 'createdAt'],
+        order: [['createdAt', 'DESC'], ['id', 'DESC']],
+        limit: 5,
+      }),
+      FormResponse.count({
+        include: [
+          {
+            model: Form,
+            as: 'form',
+            attributes: [],
+            required: true,
+            include: [{ model: User, as: 'user', attributes: [], ...(hasScope ? { where: scopeWhere, required: true } : { required: true }) }],
+          },
+        ],
+      }),
+      Form.findAll({
+        attributes: [[sequelize.fn('DISTINCT', sequelize.col('Form.userId')), 'userId']],
+        include: [
+          {
+            model: User,
+            as: 'user',
+            attributes: [],
+            ...(hasScope ? { where: scopeWhere, required: true } : { required: true }),
+          },
+        ],
+        raw: true,
+      }),
     ]);
 
     // 1. User metrics (strictly read-only effective plan resolution)
@@ -174,8 +318,7 @@ const getOverview = async (req, res) => {
 
     const netRevenuePaise = grossCollectedPaise - refundedAmountPaise;
 
-    // Recent transactions (latest 10, sanitized — no razorpaySignature)
-    const recentTransactions = payments.slice(0, 10).map((p) => {
+    const mapSanitizedPayment = (p) => {
       const planMeta = resolvePaymentPlanMeta(p);
       return {
         id: p.id,
@@ -190,11 +333,52 @@ const getOverview = async (req, res) => {
         status: p.status,
         razorpayPaymentId: p.razorpayPaymentId || null,
         receiptNumber: generateReceiptNumber(p),
+        gatewayMode: p.gatewayMode || 'unknown',
+        isTestRecord: p.isTestRecord === undefined ? null : p.isTestRecord,
         createdAt: p.createdAt,
       };
-    });
+    };
 
-    // 4. Webhook counts
+    const recentTransactions = payments.slice(0, 10).map(mapSanitizedPayment);
+    const recentSuccessfulPayments = payments
+      .filter((p) => p.status === 'captured')
+      .slice(0, 5)
+      .map(mapSanitizedPayment);
+
+    // 4. Forms & Recent Activity enrichment
+    const recentFormIds = recentFormRows.map((f) => f.id);
+    const recentFormRespCounts = await getResponseCountsByFormIds(recentFormIds);
+
+    const recentForms = recentFormRows.map((f) => ({
+      id: f.id,
+      title: f.title,
+      status: f.status,
+      publishedAt: f.publishedAt,
+      createdAt: f.createdAt,
+      updatedAt: f.updatedAt,
+      responseCount: recentFormRespCounts.get(f.id) || 0,
+      creator: f.user
+        ? {
+            id: f.user.id,
+            name: f.user.name,
+            email: f.user.email,
+            gatewayMode: f.user.gatewayMode || 'unknown',
+          }
+        : null,
+    }));
+
+    const recentUsers = recentUserRows.map((ru) => ({
+      id: ru.id,
+      name: ru.name,
+      email: ru.email,
+      role: ru.role || 'user',
+      authProvider: ru.authProvider || 'local',
+      gatewayMode: ru.gatewayMode || 'unknown',
+      isTestRecord: ru.isTestRecord === undefined ? null : ru.isTestRecord,
+      createdAt: ru.createdAt,
+    }));
+
+    // 5. Webhook counts
     let processedWebhooks = 0;
     let failedWebhooks = 0;
     let ignoredWebhooks = 0;
@@ -211,6 +395,13 @@ const getOverview = async (req, res) => {
           totalFreeUsers,
           totalProSubscribers,
           superAdminCount,
+        },
+        forms: {
+          totalFormsCreated,
+          publishedForms,
+          draftForms: Math.max(0, totalFormsCreated - publishedForms),
+          totalResponses: totalResponsesCount,
+          activeFormCreators: activeCreatorRows.length,
         },
         subscriptions: {
           totalProSubscriptionRecords,
@@ -253,6 +444,18 @@ const getOverview = async (req, res) => {
           ignored: ignoredWebhooks,
         },
         recentTransactions,
+        recentUsers,
+        recentForms,
+        recentSuccessfulPayments,
+        analyticsMeta: {
+          ...buildAnalyticsMeta(scope, {
+            users: userCounts,
+            subscriptions: subCounts,
+            payments: payCounts,
+            webhookEvents: whCounts,
+          }),
+          formsScopeModel: 'inherited_from_creator',
+        },
       },
       message: 'Super Admin overview metrics retrieved successfully',
     });
@@ -267,27 +470,56 @@ const getOverview = async (req, res) => {
 
 /**
  * GET /api/admin/users
- * Paginated, searchable user directory without passwords or sensitive form submission answers.
+ * Paginated, searchable user directory enriched with creator form & response counts.
  */
 const getUsers = async (req, res) => {
   try {
+    const scope = parseAnalyticsScope(req.query.scope);
+    if (!scope) {
+      return res.status(400).json({
+        data: null,
+        error: 'INVALID_ANALYTICS_SCOPE',
+        message: 'Invalid scope parameter. Allowed values: live, test, all.',
+      });
+    }
+
+    const scopeWhere = buildScopeWhereClause(scope);
+    const hasScope = hasWhereConditions(scopeWhere);
     const now = new Date();
     const { page, limit } = parsePagination(req.query, 15);
     const search = String(req.query.search || '').trim().toLowerCase();
     const planFilter = String(req.query.plan || 'all').trim().toLowerCase();
     const roleFilter = String(req.query.role || 'all').trim().toLowerCase();
 
+    const andConditions = [];
+    if (hasScope) andConditions.push(scopeWhere);
+    if (roleFilter === 'user' || roleFilter === 'superadmin') {
+      andConditions.push({ role: roleFilter });
+    }
+    if (search) {
+      andConditions.push({
+        [Op.or]: [
+          { name: { [Op.like]: `%${search}%` } },
+          { email: { [Op.like]: `%${search}%` } },
+        ],
+      });
+    }
+    const userWhere = andConditions.length > 0 ? { [Op.and]: andConditions } : {};
+
     const users = await User.findAll({
-      attributes: ['id', 'name', 'email', 'role', 'authProvider', 'createdAt'],
+      where: userWhere,
+      attributes: ['id', 'name', 'email', 'role', 'authProvider', 'gatewayMode', 'isTestRecord', 'createdAt'],
       include: [
         { model: UserUsage, as: 'usage', attributes: ['lifetimeFormsCreated', 'activeFormsCount', 'lastFormCreatedAt'] },
         {
           model: Subscription,
           as: 'subscriptions',
+          where: hasScope ? scopeWhere : undefined,
+          required: false,
           include: [{ model: Plan, as: 'plan', attributes: ['id', 'code', 'name', 'billingInterval'] }],
         },
       ],
-      order: [['createdAt', 'DESC']],
+      order: [['createdAt', 'DESC'], ['id', 'DESC']],
     });
 
     const mapped = users.map((u) => {
@@ -299,6 +531,8 @@ const getUsers = async (req, res) => {
         role: u.role || 'user',
         authProvider: u.authProvider || 'local',
         accountStatus: 'Active',
+        gatewayMode: u.gatewayMode || 'unknown',
+        isTestRecord: u.isTestRecord === undefined ? null : u.isTestRecord,
         createdAt: u.createdAt,
         currentPlanCode: snap.planCode,
         currentPlanName: snap.planName,
@@ -311,22 +545,80 @@ const getUsers = async (req, res) => {
     });
 
     const filtered = mapped.filter((item) => {
-      if (search) {
-        const hay = `${item.name || ''} ${item.email || ''}`.toLowerCase();
-        if (!hay.includes(search)) return false;
-      }
       if (planFilter === 'pro' && !item.isPro) return false;
       if (planFilter === 'free' && item.isPro) return false;
-      if ((roleFilter === 'user' || roleFilter === 'superadmin') && item.role !== roleFilter) return false;
       return true;
     });
 
     const paged = paginateArray(filtered, page, limit);
 
+    // Enrich only current page users with SQL aggregate form/response counts
+    const pageUserIds = paged.items.map((u) => u.id);
+    const formStatsByUser = new Map();
+    const responseStatsByUser = new Map();
+
+    if (pageUserIds.length > 0) {
+      const [formAggs, respAggs] = await Promise.all([
+        Form.findAll({
+          where: { userId: { [Op.in]: pageUserIds } },
+          attributes: [
+            'userId',
+            'status',
+            [sequelize.fn('COUNT', sequelize.col('id')), 'cnt'],
+          ],
+          group: ['userId', 'status'],
+          raw: true,
+        }),
+        FormResponse.findAll({
+          attributes: [
+            [sequelize.col('form.userId'), 'userId'],
+            [sequelize.fn('COUNT', sequelize.col('FormResponse.id')), 'cnt'],
+          ],
+          include: [
+            {
+              model: Form,
+              as: 'form',
+              attributes: [],
+              where: { userId: { [Op.in]: pageUserIds } },
+              required: true,
+            },
+          ],
+          group: ['form.userId'],
+          raw: true,
+        }),
+      ]);
+
+      for (const r of formAggs) {
+        const uid = Number(r.userId);
+        const cur = formStatsByUser.get(uid) || { total: 0, published: 0, draft: 0 };
+        const cnt = Number(r.cnt || 0);
+        cur.total += cnt;
+        if (r.status === 'published') cur.published += cnt;
+        else cur.draft += cnt;
+        formStatsByUser.set(uid, cur);
+      }
+
+      for (const r of respAggs) {
+        responseStatsByUser.set(Number(r.userId), Number(r.cnt || 0));
+      }
+    }
+
+    const enrichedUsers = paged.items.map((u) => {
+      const fs = formStatsByUser.get(u.id) || { total: 0, published: 0, draft: 0 };
+      return {
+        ...u,
+        formsCount: fs.total,
+        publishedFormsCount: fs.published,
+        draftFormsCount: fs.draft,
+        totalResponsesReceived: responseStatsByUser.get(u.id) || 0,
+      };
+    });
+
     return res.status(200).json({
       data: {
-        users: paged.items,
+        users: enrichedUsers,
         pagination: paged.pagination,
+        analyticsMeta: buildAnalyticsMeta(scope),
       },
       message: 'Admin user list retrieved successfully',
     });
@@ -341,28 +633,45 @@ const getUsers = async (req, res) => {
 
 /**
  * GET /api/admin/users/:userId
- * Read-only sanitized detail view for a single user (no passwords, no decrypted PAN/Aadhaar, no responses).
+ * Read-only sanitized creator detail view strictly respecting the active analytics scope.
+ * Enforces scope on subscriptions, payments, forms, and response summaries.
  */
 const getUserDetails = async (req, res) => {
   try {
-    const userId = parseInt(req.params.userId, 10);
-    if (!userId || Number.isNaN(userId)) {
-      return res.status(400).json({ data: null, message: 'Invalid user ID.' });
+    const scope = parseAnalyticsScope(req.query.scope);
+    if (!scope) {
+      return res.status(400).json({
+        data: null,
+        error: 'INVALID_ANALYTICS_SCOPE',
+        message: 'Invalid scope parameter. Allowed values: live, test, all.',
+      });
     }
 
+    const userIdCheck = parseOptionalPositiveInt(req.params.userId);
+    if (!userIdCheck.provided || !userIdCheck.valid) {
+      return res.status(400).json({ data: null, message: 'Invalid user ID.' });
+    }
+    const userId = userIdCheck.value;
+    const scopeWhere = buildScopeWhereClause(scope);
+    const hasScope = hasWhereConditions(scopeWhere);
+
     const user = await User.findByPk(userId, {
-      attributes: ['id', 'name', 'email', 'role', 'authProvider', 'createdAt', 'updatedAt'],
+      attributes: ['id', 'name', 'email', 'role', 'authProvider', 'gatewayMode', 'isTestRecord', 'createdAt', 'updatedAt'],
       include: [
         { model: UserUsage, as: 'usage', attributes: ['lifetimeFormsCreated', 'activeFormsCount', 'lastFormCreatedAt'] },
         {
           model: Subscription,
           as: 'subscriptions',
+          where: hasScope ? scopeWhere : undefined,
+          required: false,
           include: [{ model: Plan, as: 'plan', attributes: ['id', 'code', 'name', 'billingInterval', 'price'] }],
         },
         {
           model: Payment,
           as: 'payments',
-          attributes: ['id', 'amount', 'currency', 'status', 'billingMethod', 'razorpayPaymentId', 'razorpayOrderId', 'razorpaySubscriptionId', 'capturedAt', 'createdAt'],
+          where: hasScope ? scopeWhere : undefined,
+          required: false,
+          attributes: ['id', 'amount', 'currency', 'status', 'billingMethod', 'razorpayPaymentId', 'razorpayOrderId', 'razorpaySubscriptionId', 'gatewayMode', 'isTestRecord', 'capturedAt', 'createdAt'],
           include: [
             {
               model: Subscription,
@@ -378,11 +687,79 @@ const getUserDetails = async (req, res) => {
       return res.status(404).json({ data: null, message: 'User not found.' });
     }
 
-    const formsCount = await Form.count({ where: { userId } });
+    const userMatchesScope = doesRecordMatchScope(user, scope);
     const now = new Date();
-    const snap = resolveUserPlanSnapshot(user.subscriptions || [], now);
 
-    const subscriptions = (user.subscriptions || [])
+    // Scoped subscriptions & payments (double-filtered in JS as defense in depth)
+    const scopedSubsRaw = (user.subscriptions || []).filter((s) => doesRecordMatchScope(s, scope));
+    const scopedPaymentsRaw = (user.payments || []).filter((p) => doesRecordMatchScope(p, scope));
+
+    const snap = userMatchesScope || scopedSubsRaw.length > 0
+      ? resolveUserPlanSnapshot(scopedSubsRaw, now)
+      : {
+          isPro: false,
+          planCode: 'out_of_scope',
+          planName: 'Excluded from Scope',
+          subscriptionStatus: 'excluded',
+          billingMethod: 'none',
+        };
+
+    // Associated forms & responses (inherited from user environment scope)
+    let scopedFormRows = [];
+    let recentResponses = [];
+    let totalResponsesReceived = 0;
+
+    if (userMatchesScope) {
+      scopedFormRows = await Form.findAll({
+        where: { userId },
+        attributes: ['id', 'title', 'description', 'status', 'slug', 'publishedAt', 'createdAt', 'updatedAt'],
+        order: [['createdAt', 'DESC'], ['id', 'DESC']],
+      });
+
+      const formIds = scopedFormRows.map((f) => f.id);
+      if (formIds.length > 0) {
+        const [respCounts, recentRespRows] = await Promise.all([
+          getResponseCountsByFormIds(formIds),
+          FormResponse.findAll({
+            where: { formId: { [Op.in]: formIds } },
+            attributes: ['id', 'formId', 'createdAt', 'updatedAt'],
+            include: [{ model: Form, as: 'form', attributes: ['id', 'title', 'status'] }],
+            order: [['createdAt', 'DESC'], ['id', 'DESC']],
+            limit: 15,
+          }),
+        ]);
+
+        scopedFormRows = scopedFormRows.map((f) => {
+          const rc = respCounts.get(f.id) || 0;
+          totalResponsesReceived += rc;
+          return {
+            id: f.id,
+            title: f.title,
+            description: f.description,
+            status: f.status,
+            slug: f.slug,
+            publishedAt: f.publishedAt,
+            createdAt: f.createdAt,
+            updatedAt: f.updatedAt,
+            responseCount: rc,
+          };
+        });
+
+        recentResponses = recentRespRows.map((r) => ({
+          id: r.id,
+          formId: r.formId,
+          formTitle: r.form?.title || `Form #${r.formId}`,
+          formStatus: r.form?.status || 'draft',
+          submittedAt: r.createdAt,
+          updatedAt: r.updatedAt,
+        }));
+      }
+    }
+
+    const publishedFormsCount = scopedFormRows.filter((f) => f.status === 'published').length;
+    const draftFormsCount = scopedFormRows.length - publishedFormsCount;
+
+    const subscriptions = scopedSubsRaw
       .slice()
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
       .map((s) => {
@@ -400,11 +777,13 @@ const getUserDetails = async (req, res) => {
           cancelAtPeriodEnd: s.cancelAtPeriodEnd,
           cancelledAt: s.cancelledAt,
           razorpaySubscriptionId: s.razorpaySubscriptionId || null,
+          gatewayMode: s.gatewayMode || 'unknown',
+          isTestRecord: s.isTestRecord === undefined ? null : s.isTestRecord,
           createdAt: s.createdAt,
         };
       });
 
-    const payments = (user.payments || [])
+    const payments = scopedPaymentsRaw
       .slice()
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
       .map((p) => {
@@ -422,6 +801,8 @@ const getUserDetails = async (req, res) => {
           razorpayOrderId: p.razorpayOrderId || null,
           razorpaySubscriptionId: p.razorpaySubscriptionId || null,
           receiptNumber: generateReceiptNumber(p),
+          gatewayMode: p.gatewayMode || 'unknown',
+          isTestRecord: p.isTestRecord === undefined ? null : p.isTestRecord,
           capturedAt: p.capturedAt,
           createdAt: p.createdAt,
         };
@@ -436,14 +817,23 @@ const getUserDetails = async (req, res) => {
           role: user.role || 'user',
           authProvider: user.authProvider || 'local',
           accountStatus: 'Active',
+          gatewayMode: user.gatewayMode || 'unknown',
+          isTestRecord: user.isTestRecord === undefined ? null : user.isTestRecord,
           createdAt: user.createdAt,
           updatedAt: user.updatedAt,
         },
+        userMatchesScope,
+        scopeNotice: userMatchesScope
+          ? null
+          : `This account is classified as "${user.gatewayMode || 'unknown'}" and is excluded from "${scope}" workspace analytics.`,
         usage: {
-          lifetimeFormsCreated: user.usage?.lifetimeFormsCreated ?? formsCount,
-          activeFormsCount: user.usage?.activeFormsCount ?? formsCount,
-          lastFormCreatedAt: user.usage?.lastFormCreatedAt || null,
-          currentFormsInDb: formsCount,
+          lifetimeFormsCreated: userMatchesScope ? (user.usage?.lifetimeFormsCreated ?? scopedFormRows.length) : 0,
+          activeFormsCount: userMatchesScope ? (user.usage?.activeFormsCount ?? scopedFormRows.length) : 0,
+          lastFormCreatedAt: userMatchesScope ? (user.usage?.lastFormCreatedAt || null) : null,
+          currentFormsInDb: scopedFormRows.length,
+          publishedFormsCount,
+          draftFormsCount,
+          totalResponsesReceived,
         },
         effectivePlan: {
           isPro: snap.isPro,
@@ -452,8 +842,14 @@ const getUserDetails = async (req, res) => {
           subscriptionStatus: snap.subscriptionStatus,
           billingMethod: snap.billingMethod,
         },
+        forms: scopedFormRows,
+        recentResponses,
         subscriptions,
         payments,
+        analyticsMeta: {
+          ...buildAnalyticsMeta(scope),
+          formsScopeModel: 'inherited_from_creator',
+        },
       },
       message: 'User details retrieved successfully',
     });
@@ -467,11 +863,550 @@ const getUserDetails = async (req, res) => {
 };
 
 /**
+ * GET /api/admin/forms
+ * Platform-wide Forms Explorer across all creators, strictly honoring scope, search, status, creator filter & pagination.
+ */
+const getAllForms = async (req, res) => {
+  try {
+    const scope = parseAnalyticsScope(req.query.scope);
+    if (!scope) {
+      return res.status(400).json({
+        data: null,
+        error: 'INVALID_ANALYTICS_SCOPE',
+        message: 'Invalid scope parameter. Allowed values: live, test, all.',
+      });
+    }
+
+    const creatorCheck = parseOptionalPositiveInt(req.query.creatorId);
+    if (!creatorCheck.valid) {
+      return res.status(400).json({
+        data: null,
+        error: 'INVALID_CREATOR_ID',
+        message: 'Invalid creatorId query parameter.',
+      });
+    }
+
+    const statusFilter = String(req.query.status || 'all').trim().toLowerCase();
+    if (!['all', 'published', 'draft'].includes(statusFilter)) {
+      return res.status(400).json({
+        data: null,
+        error: 'INVALID_STATUS_FILTER',
+        message: 'Invalid status filter. Allowed values: all, published, draft.',
+      });
+    }
+
+    const search = String(req.query.search || '').trim();
+    const { page, limit, offset } = parsePagination(req.query, 15);
+    const scopeWhere = buildScopeWhereClause(scope);
+    const hasScope = hasWhereConditions(scopeWhere);
+
+    const creatorInclude = {
+      model: User,
+      as: 'user',
+      attributes: ['id', 'name', 'email', 'role', 'gatewayMode', 'isTestRecord'],
+      where: hasScope ? scopeWhere : undefined,
+      required: true,
+    };
+
+    const andConditions = [];
+    if (statusFilter === 'published') {
+      andConditions.push({ status: 'published' });
+    } else if (statusFilter === 'draft') {
+      andConditions.push({ status: { [Op.ne]: 'published' } });
+    }
+    if (creatorCheck.provided) {
+      andConditions.push({ userId: creatorCheck.value });
+    }
+    if (search) {
+      const orConds = [
+        { title: { [Op.like]: `%${search}%` } },
+        { '$user.name$': { [Op.like]: `%${search}%` } },
+        { '$user.email$': { [Op.like]: `%${search}%` } },
+      ];
+      const normalizedId = search.replace(/^#/, '').trim();
+      if (/^\d+$/.test(normalizedId)) {
+        orConds.push({ id: parseInt(normalizedId, 10) });
+      }
+      andConditions.push({ [Op.or]: orConds });
+    }
+
+    const where = andConditions.length > 0 ? { [Op.and]: andConditions } : {};
+
+    const [
+      { count, rows },
+      totalScopedForms,
+      publishedScopedForms,
+      totalScopedResponses,
+      scopedCreators,
+    ] = await Promise.all([
+      Form.findAndCountAll({
+        where,
+        include: [creatorInclude],
+        attributes: ['id', 'title', 'description', 'status', 'slug', 'userId', 'publishedAt', 'createdAt', 'updatedAt'],
+        order: [['createdAt', 'DESC'], ['id', 'DESC']],
+        limit,
+        offset,
+        subQuery: false,
+        distinct: true,
+      }),
+      Form.count({
+        include: [{ model: User, as: 'user', attributes: [], where: hasScope ? scopeWhere : undefined, required: true }],
+      }),
+      Form.count({
+        where: { status: 'published' },
+        include: [{ model: User, as: 'user', attributes: [], where: hasScope ? scopeWhere : undefined, required: true }],
+      }),
+      FormResponse.count({
+        include: [
+          {
+            model: Form,
+            as: 'form',
+            attributes: [],
+            required: true,
+            include: [{ model: User, as: 'user', attributes: [], where: hasScope ? scopeWhere : undefined, required: true }],
+          },
+        ],
+      }),
+      User.findAll({
+        where: scopeWhere,
+        attributes: ['id', 'name', 'email'],
+        include: [{ model: Form, as: 'forms', attributes: [], required: true }],
+        group: ['User.id', 'User.name', 'User.email'],
+        order: [['name', 'ASC']],
+      }),
+    ]);
+
+    const formIds = rows.map((f) => f.id);
+    const respCountsMap = await getResponseCountsByFormIds(formIds);
+
+    const forms = rows.map((f) => ({
+      id: f.id,
+      title: f.title,
+      description: f.description,
+      status: f.status || 'draft',
+      slug: f.slug || null,
+      publishedAt: f.publishedAt,
+      createdAt: f.createdAt,
+      updatedAt: f.updatedAt,
+      responseCount: respCountsMap.get(f.id) || 0,
+      creator: f.user
+        ? {
+            id: f.user.id,
+            name: f.user.name,
+            email: f.user.email,
+            role: f.user.role || 'user',
+            gatewayMode: f.user.gatewayMode || 'unknown',
+            isTestRecord: f.user.isTestRecord === undefined ? null : f.user.isTestRecord,
+          }
+        : null,
+    }));
+
+    return res.status(200).json({
+      data: {
+        forms,
+        creators: scopedCreators.map((c) => ({ id: c.id, name: c.name, email: c.email })),
+        summary: {
+          totalForms: totalScopedForms,
+          publishedForms: publishedScopedForms,
+          draftForms: Math.max(0, totalScopedForms - publishedScopedForms),
+          totalResponses: totalScopedResponses,
+        },
+        pagination: {
+          total: count,
+          page,
+          limit,
+          totalPages: Math.max(1, Math.ceil(count / limit)),
+        },
+        analyticsMeta: {
+          ...buildAnalyticsMeta(scope),
+          formsScopeModel: 'inherited_from_creator',
+        },
+      },
+      message: 'Admin platform forms retrieved successfully',
+    });
+  } catch (error) {
+    console.error('[Admin] Error listing platform forms:', error.message);
+    return res.status(500).json({
+      data: null,
+      message: 'Failed to retrieve platform forms.',
+    });
+  }
+};
+
+/**
+ * GET /api/admin/forms/:formId
+ * Read-only sanitized form details including fields & creator metadata within active scope.
+ */
+const getFormDetails = async (req, res) => {
+  try {
+    const scope = parseAnalyticsScope(req.query.scope);
+    if (!scope) {
+      return res.status(400).json({
+        data: null,
+        error: 'INVALID_ANALYTICS_SCOPE',
+        message: 'Invalid scope parameter. Allowed values: live, test, all.',
+      });
+    }
+
+    const formIdCheck = parseOptionalPositiveInt(req.params.formId);
+    if (!formIdCheck.provided || !formIdCheck.valid) {
+      return res.status(400).json({ data: null, message: 'Invalid form ID.' });
+    }
+
+    const scopeWhere = buildScopeWhereClause(scope);
+    const hasScope = hasWhereConditions(scopeWhere);
+
+    const form = await Form.findOne({
+      where: { id: formIdCheck.value },
+      include: [
+        {
+          model: User,
+          as: 'user',
+          attributes: ['id', 'name', 'email', 'role', 'gatewayMode', 'isTestRecord'],
+          where: hasScope ? scopeWhere : undefined,
+          required: true,
+        },
+        {
+          model: FormField,
+          as: 'fields',
+          attributes: ['id', 'label', 'type', 'required', 'placeholder', 'sortOrder'],
+        },
+      ],
+      order: [[{ model: FormField, as: 'fields' }, 'sortOrder', 'ASC']],
+    });
+
+    if (!form) {
+      return res.status(404).json({ data: null, message: 'Form not found in the selected scope.' });
+    }
+
+    const responseCount = await FormResponse.count({ where: { formId: form.id } });
+
+    return res.status(200).json({
+      data: {
+        form: {
+          id: form.id,
+          title: form.title,
+          description: form.description,
+          status: form.status || 'draft',
+          slug: form.slug || null,
+          publishedAt: form.publishedAt,
+          createdAt: form.createdAt,
+          updatedAt: form.updatedAt,
+          responseCount,
+          fieldsCount: (form.fields || []).length,
+          fields: form.fields || [],
+          creator: form.user
+            ? {
+                id: form.user.id,
+                name: form.user.name,
+                email: form.user.email,
+                role: form.user.role || 'user',
+                gatewayMode: form.user.gatewayMode || 'unknown',
+                isTestRecord: form.user.isTestRecord === undefined ? null : form.user.isTestRecord,
+              }
+            : null,
+        },
+        analyticsMeta: {
+          ...buildAnalyticsMeta(scope),
+          formsScopeModel: 'inherited_from_creator',
+        },
+      },
+      message: 'Admin form details retrieved successfully',
+    });
+  } catch (error) {
+    console.error('[Admin] Error retrieving form details:', error.message);
+    return res.status(500).json({
+      data: null,
+      message: 'Failed to retrieve form details.',
+    });
+  }
+};
+
+/**
+ * GET /api/admin/responses
+ * Platform-wide Responses Explorer across all creators, strictly honoring scope & masking security.
+ * Search only inspects Form title, Creator name/email, and numeric Response ID (never encrypted answer payloads).
+ */
+const getAllResponses = async (req, res) => {
+  try {
+    const scope = parseAnalyticsScope(req.query.scope);
+    if (!scope) {
+      return res.status(400).json({
+        data: null,
+        error: 'INVALID_ANALYTICS_SCOPE',
+        message: 'Invalid scope parameter. Allowed values: live, test, all.',
+      });
+    }
+
+    const formCheck = parseOptionalPositiveInt(req.query.formId);
+    if (!formCheck.valid) {
+      return res.status(400).json({
+        data: null,
+        error: 'INVALID_FORM_ID',
+        message: 'Invalid formId query parameter.',
+      });
+    }
+
+    const creatorCheck = parseOptionalPositiveInt(req.query.creatorId);
+    if (!creatorCheck.valid) {
+      return res.status(400).json({
+        data: null,
+        error: 'INVALID_CREATOR_ID',
+        message: 'Invalid creatorId query parameter.',
+      });
+    }
+
+    const dateCheck = buildDateRange(req.query.startDate, req.query.endDate);
+    if (!dateCheck.valid) {
+      return res.status(400).json({
+        data: null,
+        error: 'INVALID_DATE_RANGE',
+        message: 'Invalid startDate or endDate filter.',
+      });
+    }
+
+    const search = String(req.query.search || '').trim();
+    const { page, limit, offset } = parsePagination(req.query, 15);
+    const scopeWhere = buildScopeWhereClause(scope);
+    const hasScope = hasWhereConditions(scopeWhere);
+
+    const formWhereConditions = [];
+    if (formCheck.provided) formWhereConditions.push({ id: formCheck.value });
+    if (creatorCheck.provided) formWhereConditions.push({ userId: creatorCheck.value });
+
+    const responseAndConditions = [];
+    if (dateCheck.start) {
+      responseAndConditions.push({ createdAt: { [Op.gte]: dateCheck.start } });
+    }
+    if (dateCheck.end) {
+      responseAndConditions.push({ createdAt: { [Op.lte]: dateCheck.end } });
+    }
+    if (search) {
+      const orConds = [
+        { '$form.title$': { [Op.like]: `%${search}%` } },
+        { '$form.user.name$': { [Op.like]: `%${search}%` } },
+        { '$form.user.email$': { [Op.like]: `%${search}%` } },
+      ];
+      const normalizedId = search.replace(/^#/, '').trim();
+      if (/^\d+$/.test(normalizedId)) {
+        orConds.push({ id: parseInt(normalizedId, 10) });
+      }
+      responseAndConditions.push({ [Op.or]: orConds });
+    }
+
+    const where = responseAndConditions.length > 0 ? { [Op.and]: responseAndConditions } : {};
+
+    const [{ count, rows }, scopedFormsList, scopedCreatorsList] = await Promise.all([
+      FormResponse.findAndCountAll({
+        where,
+        attributes: ['id', 'formId', 'createdAt', 'updatedAt'],
+        include: [
+          {
+            model: Form,
+            as: 'form',
+            attributes: ['id', 'title', 'status', 'userId'],
+            where: formWhereConditions.length > 0 ? { [Op.and]: formWhereConditions } : undefined,
+            required: true,
+            include: [
+              {
+                model: User,
+                as: 'user',
+                attributes: ['id', 'name', 'email', 'gatewayMode', 'isTestRecord'],
+                where: hasScope ? scopeWhere : undefined,
+                required: true,
+              },
+            ],
+          },
+        ],
+        order: [['createdAt', 'DESC'], ['id', 'DESC']],
+        limit,
+        offset,
+        subQuery: false,
+        distinct: true,
+      }),
+      Form.findAll({
+        attributes: ['id', 'title', 'userId'],
+        include: [
+          {
+            model: User,
+            as: 'user',
+            attributes: [],
+            where: hasScope ? scopeWhere : undefined,
+            required: true,
+          },
+        ],
+        order: [['title', 'ASC']],
+      }),
+      User.findAll({
+        where: scopeWhere,
+        attributes: ['id', 'name', 'email'],
+        include: [{ model: Form, as: 'forms', attributes: [], required: true }],
+        group: ['User.id', 'User.name', 'User.email'],
+        order: [['name', 'ASC']],
+      }),
+    ]);
+
+    const responses = rows.map((r) => ({
+      id: r.id,
+      formId: r.formId,
+      formTitle: r.form?.title || `Form #${r.formId}`,
+      formStatus: r.form?.status || 'draft',
+      creator: r.form?.user
+        ? {
+            id: r.form.user.id,
+            name: r.form.user.name,
+            email: r.form.user.email,
+            gatewayMode: r.form.user.gatewayMode || 'unknown',
+            isTestRecord: r.form.user.isTestRecord === undefined ? null : r.form.user.isTestRecord,
+          }
+        : null,
+      submittedAt: r.createdAt,
+      updatedAt: r.updatedAt,
+    }));
+
+    return res.status(200).json({
+      data: {
+        responses,
+        filterOptions: {
+          forms: scopedFormsList.map((f) => ({ id: f.id, title: f.title, userId: f.userId })),
+          creators: scopedCreatorsList.map((c) => ({ id: c.id, name: c.name, email: c.email })),
+        },
+        pagination: {
+          total: count,
+          page,
+          limit,
+          totalPages: Math.max(1, Math.ceil(count / limit)),
+        },
+        analyticsMeta: {
+          ...buildAnalyticsMeta(scope),
+          formsScopeModel: 'inherited_from_creator',
+        },
+      },
+      message: 'Admin platform responses retrieved successfully',
+    });
+  } catch (error) {
+    console.error('[Admin] Error listing platform responses:', error.message);
+    return res.status(500).json({
+      data: null,
+      message: 'Failed to retrieve platform responses.',
+    });
+  }
+};
+
+/**
+ * GET /api/admin/responses/:responseId
+ * Read-only masked response detail view. Never decrypts PAN/Aadhaar or exposes ciphertexts.
+ */
+const getResponseDetails = async (req, res) => {
+  try {
+    const scope = parseAnalyticsScope(req.query.scope);
+    if (!scope) {
+      return res.status(400).json({
+        data: null,
+        error: 'INVALID_ANALYTICS_SCOPE',
+        message: 'Invalid scope parameter. Allowed values: live, test, all.',
+      });
+    }
+
+    const respIdCheck = parseOptionalPositiveInt(req.params.responseId);
+    if (!respIdCheck.provided || !respIdCheck.valid) {
+      return res.status(400).json({ data: null, message: 'Invalid response ID.' });
+    }
+
+    const scopeWhere = buildScopeWhereClause(scope);
+    const hasScope = hasWhereConditions(scopeWhere);
+
+    const responseRow = await FormResponse.findOne({
+      where: { id: respIdCheck.value },
+      include: [
+        {
+          model: Form,
+          as: 'form',
+          required: true,
+          attributes: ['id', 'title', 'description', 'status', 'userId'],
+          include: [
+            {
+              model: User,
+              as: 'user',
+              attributes: ['id', 'name', 'email', 'gatewayMode', 'isTestRecord'],
+              where: hasScope ? scopeWhere : undefined,
+              required: true,
+            },
+            {
+              model: FormField,
+              as: 'fields',
+              attributes: ['id', 'label', 'type', 'placeholder', 'options', 'sortOrder'],
+            },
+          ],
+        },
+      ],
+      order: [[{ model: Form, as: 'form' }, { model: FormField, as: 'fields' }, 'sortOrder', 'ASC']],
+    });
+
+    if (!responseRow) {
+      return res.status(404).json({ data: null, message: 'Response not found in the selected scope.' });
+    }
+
+    const formFields = responseRow.form?.fields || [];
+    const maskedAnswers = sanitizeAnswersForAdmin(responseRow.answers, formFields);
+
+    return res.status(200).json({
+      data: {
+        response: {
+          id: responseRow.id,
+          formId: responseRow.formId,
+          submittedAt: responseRow.createdAt,
+          updatedAt: responseRow.updatedAt,
+          answers: maskedAnswers,
+        },
+        form: {
+          id: responseRow.form.id,
+          title: responseRow.form.title,
+          description: responseRow.form.description,
+          status: responseRow.form.status || 'draft',
+          fields: formFields,
+        },
+        creator: responseRow.form?.user
+          ? {
+              id: responseRow.form.user.id,
+              name: responseRow.form.user.name,
+              email: responseRow.form.user.email,
+              gatewayMode: responseRow.form.user.gatewayMode || 'unknown',
+              isTestRecord: responseRow.form.user.isTestRecord === undefined ? null : responseRow.form.user.isTestRecord,
+            }
+          : null,
+        analyticsMeta: {
+          ...buildAnalyticsMeta(scope),
+          formsScopeModel: 'inherited_from_creator',
+        },
+      },
+      message: 'Admin response details retrieved successfully',
+    });
+  } catch (error) {
+    console.error('[Admin] Error retrieving response details:', error.message);
+    return res.status(500).json({
+      data: null,
+      message: 'Failed to retrieve response details.',
+    });
+  }
+};
+
+/**
  * GET /api/admin/subscriptions
  * Read-only paginated subscription explorer supporting status, billing method, and plan filters.
  */
 const getSubscriptions = async (req, res) => {
   try {
+    const scope = parseAnalyticsScope(req.query.scope);
+    if (!scope) {
+      return res.status(400).json({
+        data: null,
+        error: 'INVALID_ANALYTICS_SCOPE',
+        message: 'Invalid scope parameter. Allowed values: live, test, all.',
+      });
+    }
+
+    const scopeWhere = buildScopeWhereClause(scope);
     const now = new Date();
     const { page, limit } = parsePagination(req.query, 15);
     const search = String(req.query.search || '').trim().toLowerCase();
@@ -480,6 +1415,7 @@ const getSubscriptions = async (req, res) => {
     const planFilter = String(req.query.planCode || 'all').trim().toLowerCase();
 
     const rows = await Subscription.findAll({
+      where: scopeWhere,
       include: [
         { model: User, as: 'user', attributes: ['id', 'name', 'email'] },
         { model: Plan, as: 'plan', attributes: ['id', 'code', 'name', 'billingInterval', 'price'] },
@@ -507,6 +1443,8 @@ const getSubscriptions = async (req, res) => {
         cancelledAt: sub.cancelledAt,
         gracePeriodEndsAt: sub.gracePeriodEndsAt,
         razorpaySubscriptionId: sub.razorpaySubscriptionId || null,
+        gatewayMode: sub.gatewayMode || 'unknown',
+        isTestRecord: sub.isTestRecord === undefined ? null : sub.isTestRecord,
         createdAt: sub.createdAt,
       };
     });
@@ -531,6 +1469,7 @@ const getSubscriptions = async (req, res) => {
       data: {
         subscriptions: paged.items,
         pagination: paged.pagination,
+        analyticsMeta: buildAnalyticsMeta(scope),
       },
       message: 'Admin subscriptions retrieved successfully',
     });
@@ -550,14 +1489,34 @@ const getSubscriptions = async (req, res) => {
  */
 const getPayments = async (req, res) => {
   try {
+    const scope = parseAnalyticsScope(req.query.scope);
+    if (!scope) {
+      return res.status(400).json({
+        data: null,
+        error: 'INVALID_ANALYTICS_SCOPE',
+        message: 'Invalid scope parameter. Allowed values: live, test, all.',
+      });
+    }
+
+    const dateCheck = buildDateRange(req.query.startDate, req.query.endDate);
+    if (!dateCheck.valid) {
+      return res.status(400).json({
+        data: null,
+        error: 'INVALID_DATE_RANGE',
+        message: 'Invalid startDate or endDate filter.',
+      });
+    }
+
+    const scopeWhere = buildScopeWhereClause(scope);
     const { page, limit } = parsePagination(req.query, 15);
     const search = String(req.query.search || '').trim().toLowerCase();
     const statusFilter = String(req.query.status || 'all').trim().toLowerCase();
     const methodFilter = String(req.query.billingMethod || 'all').trim().toLowerCase();
     const intervalFilter = String(req.query.interval || 'all').trim().toLowerCase();
-    const { start, end } = buildDateRange(req.query.startDate, req.query.endDate);
+    const { start, end } = dateCheck;
 
     const rows = await Payment.findAll({
+      where: scopeWhere,
       include: [
         { model: User, as: 'user', attributes: ['id', 'name', 'email'] },
         {
@@ -588,6 +1547,8 @@ const getPayments = async (req, res) => {
         razorpayOrderId: p.razorpayOrderId || null,
         razorpaySubscriptionId: p.razorpaySubscriptionId || null,
         failureReason: p.failureReason || null,
+        gatewayMode: p.gatewayMode || 'unknown',
+        isTestRecord: p.isTestRecord === undefined ? null : p.isTestRecord,
         capturedAt: p.capturedAt,
         createdAt: p.createdAt,
         receiptNumber: generateReceiptNumber(p),
@@ -644,6 +1605,7 @@ const getPayments = async (req, res) => {
     }
 
     const paged = paginateArray(filtered, page, limit);
+    const filteredNetRevenuePaise = filteredCapturedRevenuePaise - filteredRefundedAmountPaise;
 
     return res.status(200).json({
       data: {
@@ -656,7 +1618,10 @@ const getPayments = async (req, res) => {
           formattedCapturedRevenue: formatPaise(filteredCapturedRevenuePaise),
           refundedAmountPaise: filteredRefundedAmountPaise,
           formattedRefundedAmount: formatPaise(filteredRefundedAmountPaise),
+          netRevenuePaise: filteredNetRevenuePaise,
+          formattedNetRevenue: formatPaise(filteredNetRevenuePaise),
         },
+        analyticsMeta: buildAnalyticsMeta(scope),
       },
       message: 'Admin payments retrieved successfully',
     });
@@ -675,24 +1640,41 @@ const getPayments = async (req, res) => {
  */
 const getWebhookEvents = async (req, res) => {
   try {
+    const scope = parseAnalyticsScope(req.query.scope);
+    if (!scope) {
+      return res.status(400).json({
+        data: null,
+        error: 'INVALID_ANALYTICS_SCOPE',
+        message: 'Invalid scope parameter. Allowed values: live, test, all.',
+      });
+    }
+
+    const scopeWhere = buildScopeWhereClause(scope);
     const { page, limit, offset } = parsePagination(req.query, 15);
     const statusFilter = String(req.query.status || 'all').trim().toLowerCase();
     const eventTypeFilter = String(req.query.eventType || 'all').trim().toLowerCase();
     const search = String(req.query.search || '').trim().toLowerCase();
 
-    const where = {};
+    const andConditions = [];
+    if (hasWhereConditions(scopeWhere)) {
+      andConditions.push(scopeWhere);
+    }
     if (['processed', 'ignored', 'failed'].includes(statusFilter)) {
-      where.status = statusFilter;
+      andConditions.push({ status: statusFilter });
     }
     if (eventTypeFilter !== 'all' && eventTypeFilter) {
-      where.eventType = eventTypeFilter;
+      andConditions.push({ eventType: eventTypeFilter });
     }
     if (search) {
-      where[Op.or] = [
-        { eventId: { [Op.like]: `%${search}%` } },
-        { eventType: { [Op.like]: `%${search}%` } },
-      ];
+      andConditions.push({
+        [Op.or]: [
+          { eventId: { [Op.like]: `%${search}%` } },
+          { eventType: { [Op.like]: `%${search}%` } },
+        ],
+      });
     }
+
+    const where = andConditions.length > 0 ? { [Op.and]: andConditions } : {};
 
     const { count, rows } = await WebhookEvent.findAndCountAll({
       where,
@@ -702,6 +1684,7 @@ const getWebhookEvents = async (req, res) => {
     });
 
     const distinctTypes = await WebhookEvent.findAll({
+      where: scopeWhere,
       attributes: ['eventType'],
       group: ['eventType'],
       raw: true,
@@ -712,6 +1695,8 @@ const getWebhookEvents = async (req, res) => {
       eventId: ev.eventId,
       eventType: ev.eventType,
       status: ev.status,
+      gatewayMode: ev.gatewayMode || 'unknown',
+      isTestRecord: ev.isTestRecord === undefined ? null : ev.isTestRecord,
       receivedAt: ev.createdAt,
       updatedAt: ev.updatedAt,
       processingResult: sanitizeWebhookSummary(ev),
@@ -727,6 +1712,7 @@ const getWebhookEvents = async (req, res) => {
           limit,
           totalPages: Math.max(1, Math.ceil(count / limit)),
         },
+        analyticsMeta: buildAnalyticsMeta(scope),
       },
       message: 'Admin webhook events retrieved successfully',
     });
@@ -743,6 +1729,10 @@ module.exports = {
   getOverview,
   getUsers,
   getUserDetails,
+  getAllForms,
+  getFormDetails,
+  getAllResponses,
+  getResponseDetails,
   getSubscriptions,
   getPayments,
   getWebhookEvents,

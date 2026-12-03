@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { AdminScopeProvider } from './context/AdminScopeContext';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
@@ -8,6 +9,7 @@ import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
+import MyForms from './pages/MyForms';
 import FormEditor from './pages/FormEditor';
 import FormBuilder from './pages/FormBuilder';
 import FormPreview from './pages/FormPreview';
@@ -18,6 +20,8 @@ import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminUsers from './pages/admin/AdminUsers';
+import AdminForms from './pages/admin/AdminForms';
+import AdminResponses from './pages/admin/AdminResponses';
 import AdminSubscriptions from './pages/admin/AdminSubscriptions';
 import AdminPayments from './pages/admin/AdminPayments';
 import AdminRevenue from './pages/admin/AdminRevenue';
@@ -46,7 +50,8 @@ function App() {
       >
         <Router>
           <AuthProvider>
-            <div className="min-h-screen bg-[#F1EEFF] flex flex-col">
+            <AdminScopeProvider>
+              <div className="min-h-screen bg-[#F1EEFF] flex flex-col">
               <Navbar />
               <main className="flex-1 flex flex-col min-h-0">
                 <Routes>
@@ -77,6 +82,14 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <PricingPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/forms"
+                element={
+                  <ProtectedRoute>
+                    <MyForms />
                   </ProtectedRoute>
                 }
               />
@@ -139,6 +152,22 @@ function App() {
                 }
               />
               <Route
+                path="/admin/forms"
+                element={
+                  <AdminRoute>
+                    <AdminForms />
+                  </AdminRoute>
+                }
+              />
+              <Route
+                path="/admin/responses"
+                element={
+                  <AdminRoute>
+                    <AdminResponses />
+                  </AdminRoute>
+                }
+              />
+              <Route
                 path="/admin/subscriptions"
                 element={
                   <AdminRoute>
@@ -184,8 +213,9 @@ function App() {
             </Routes>
           </main>
         </div>
-      </AuthProvider>
-    </Router>
+            </AdminScopeProvider>
+          </AuthProvider>
+        </Router>
   </GoogleReCaptchaProvider>
 </GoogleOAuthProvider>
   );

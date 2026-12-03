@@ -1,22 +1,12 @@
 const { Form, FormField, FormResponse } = require('../models');
-const { getMaskedValue, maskPan, maskAadhaar } = require('../utils/crypto');
-
-const maskAnswersObject = (answersObj, fields) => {
-  if (!answersObj || typeof answersObj !== 'object') return {};
-  const fieldMap = new Map();
-  (fields || []).forEach((f) => fieldMap.set(String(f.id), f));
-
-  const masked = {};
-  for (const [key, val] of Object.entries(answersObj)) {
-    const field = fieldMap.get(String(key));
-    if (field && (field.type === 'pan' || field.type === 'aadhaar')) {
-      masked[key] = getMaskedValue(val, field.type);
-    } else {
-      masked[key] = val;
-    }
-  }
-  return masked;
-};
+const {
+  parseAnswersSafely,
+  maskAnswersObject,
+  parseResponseFilters,
+  doesResponseMatchFilters,
+  buildExportFilename,
+  streamResponsesWorkbook,
+} = require('../utils/excelExportService');
 
 // GET /api/forms/:formId/responses - Get all responses for a form belonging to the creator
 const getFormResponses = async (req, res) => {
@@ -46,34 +36,35 @@ const getFormResponses = async (req, res) => {
       });
     }
 
+    // Optional filtering parity with Responses UI
+    const filterCheck = parseResponseFilters(req.query);
+    if (!filterCheck.valid) {
+      return res.status(400).json({
+        data: null,
+        error: 'INVALID_FILTER_PARAMETERS',
+        message: filterCheck.error,
+      });
+    }
+
     // 2. Fetch all responses belonging to this form, newest first
     const responses = await FormResponse.findAll({
       where: { formId: form.id },
-      order: [['createdAt', 'DESC']],
+      order: [['createdAt', 'DESC'], ['id', 'DESC']],
     });
 
-    const parsedResponses = responses.map((r) => {
-      let answersObj = {};
-      if (typeof r.answers === 'string') {
-        try {
-          answersObj = JSON.parse(r.answers);
-        } catch (e) {
-          answersObj = {};
-        }
-      } else if (r.answers && typeof r.answers === 'object') {
-        answersObj = r.answers;
-      }
-
-      const maskedAnswers = maskAnswersObject(answersObj, form.fields);
-
-      return {
-        id: r.id,
-        formId: r.formId,
-        answers: maskedAnswers,
-        createdAt: r.createdAt,
-        updatedAt: r.updatedAt,
-      };
-    });
+    const parsedResponses = responses
+      .map((r) => {
+        const answersObj = parseAnswersSafely(r.answers);
+        const maskedAnswers = maskAnswersObject(answersObj, form.fields);
+        return {
+          id: r.id,
+          formId: r.formId,
+          answers: maskedAnswers,
+          createdAt: r.createdAt,
+          updatedAt: r.updatedAt,
+        };
+      })
+      .filter((r) => doesResponseMatchFilters(r, r.answers, filterCheck));
 
     return res.status(200).json({
       data: {
@@ -142,17 +133,7 @@ const getSingleResponse = async (req, res) => {
       });
     }
 
-    let answersObj = {};
-    if (typeof response.answers === 'string') {
-      try {
-        answersObj = JSON.parse(response.answers);
-      } catch (e) {
-        answersObj = {};
-      }
-    } else if (response.answers && typeof response.answers === 'object') {
-      answersObj = response.answers;
-    }
-
+    const answersObj = parseAnswersSafely(response.answers);
     const maskedAnswers = maskAnswersObject(answersObj, form.fields);
 
     return res.status(200).json({
@@ -182,7 +163,101 @@ const getSingleResponse = async (req, res) => {
   }
 };
 
+// GET /api/forms/:formId/responses/export - Stream sanitized .xlsx export for form owner
+const exportFormResponses = async (req, res) => {
+  try {
+    const rawFormId = String(req.params.formId || '').trim();
+    if (!/^\d+$/.test(rawFormId)) {
+      return res.status(400).json({
+        data: null,
+        error: 'INVALID_FORM_ID',
+        message: 'Invalid form ID parameter. Expected a positive numeric form ID.',
+      });
+    }
+    const numericFormId = parseInt(rawFormId, 10);
+
+    const filterCheck = parseResponseFilters(req.query);
+    if (!filterCheck.valid) {
+      return res.status(400).json({
+        data: null,
+        error: 'INVALID_FILTER_PARAMETERS',
+        message: filterCheck.error,
+      });
+    }
+
+    // Ownership verification strictly scoped to authenticated creator
+    const form = await Form.findOne({
+      where: {
+        id: numericFormId,
+        userId: req.user.id,
+      },
+      include: [
+        {
+          model: FormField,
+          as: 'fields',
+          attributes: ['id', 'label', 'type', 'placeholder', 'options', 'sortOrder'],
+        },
+      ],
+      order: [
+        [{ model: FormField, as: 'fields' }, 'sortOrder', 'ASC'],
+        [{ model: FormField, as: 'fields' }, 'id', 'ASC'],
+      ],
+    });
+
+    if (!form) {
+      return res.status(404).json({
+        data: null,
+        error: 'FORM_NOT_FOUND',
+        message: 'Form not found',
+      });
+    }
+
+    const { asciiFilename, utf8Filename } = buildExportFilename(form.title, form.slug);
+
+    res.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    );
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${asciiFilename}"; filename*=UTF-8''${encodeURIComponent(utf8Filename)}`
+    );
+    res.setHeader('Cache-Control', 'private, no-cache, no-store, must-revalidate');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+
+    await streamResponsesWorkbook({
+      form,
+      fields: form.fields || [],
+      filters: filterCheck,
+      batchSize: 500,
+      outputStream: res,
+      fetchBatch: async (limit, offset) =>
+        FormResponse.findAll({
+          where: { formId: form.id },
+          attributes: ['id', 'formId', 'answers', 'createdAt'],
+          order: [['createdAt', 'DESC'], ['id', 'DESC']],
+          limit,
+          offset,
+        }),
+    });
+
+    return undefined;
+  } catch (error) {
+    console.error('Export form responses error:', error.message);
+    if (!res.headersSent) {
+      return res.status(500).json({
+        data: null,
+        error: 'INTERNAL_ERROR',
+        message: 'An error occurred while exporting responses to Excel',
+      });
+    }
+    res.end();
+    return undefined;
+  }
+};
+
 module.exports = {
   getFormResponses,
   getSingleResponse,
+  exportFormResponses,
 };

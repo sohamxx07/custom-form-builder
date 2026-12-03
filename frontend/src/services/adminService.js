@@ -1,16 +1,32 @@
 import api from '../api/axios';
 
 export const adminService = {
-  getOverview: async () => {
-    const res = await api.get('/admin/overview');
+  getOverview: async (params = {}) => {
+    const res = await api.get('/admin/overview', { params });
     return res.data?.data;
   },
   getUsers: async (params = {}) => {
     const res = await api.get('/admin/users', { params });
     return res.data?.data;
   },
-  getUserDetails: async (userId) => {
-    const res = await api.get(`/admin/users/${userId}`);
+  getUserDetails: async (userId, params = {}) => {
+    const res = await api.get(`/admin/users/${userId}`, { params });
+    return res.data?.data;
+  },
+  getAllForms: async (params = {}) => {
+    const res = await api.get('/admin/forms', { params });
+    return res.data?.data;
+  },
+  getFormDetails: async (formId, params = {}) => {
+    const res = await api.get(`/admin/forms/${formId}`, { params });
+    return res.data?.data;
+  },
+  getAllResponses: async (params = {}) => {
+    const res = await api.get('/admin/responses', { params });
+    return res.data?.data;
+  },
+  getResponseDetails: async (responseId, params = {}) => {
+    const res = await api.get(`/admin/responses/${responseId}`, { params });
     return res.data?.data;
   },
   getSubscriptions: async (params = {}) => {

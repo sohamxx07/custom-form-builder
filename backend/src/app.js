@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const sequelize = require('./config/db');
 const { uploadsDir } = require('./middleware/uploadMiddleware');
 
 const authRoutes = require('./routes/authRoutes');
@@ -52,6 +53,7 @@ app.use(
     },
     credentials: true,
     allowedHeaders: ['Content-Type', 'Authorization', 'x-recaptcha-token', 'x-razorpay-signature', 'x-razorpay-event-id'],
+    exposedHeaders: ['Content-Disposition'],
   })
 );
 app.use(
@@ -66,29 +68,43 @@ app.use(express.urlencoded({ extended: true }));
 // Serve static uploaded files (images, documents)
 app.use('/uploads', express.static(uploadsDir));
 
+async function handleHealthCheck(req, res) {
+  const dialect = sequelize.getDialect();
+  try {
+    await sequelize.authenticate();
+    return res.status(200).json({
+      data: {
+        status: 'ok',
+        database: {
+          status: 'connected',
+          dialect,
+        },
+        uptime: process.uptime(),
+        timestamp: new Date().toISOString(),
+      },
+      message: 'Backend server is running smoothly',
+    });
+  } catch (_) {
+    return res.status(503).json({
+      data: {
+        status: 'degraded',
+        database: {
+          status: 'disconnected',
+          dialect,
+        },
+        uptime: process.uptime(),
+        timestamp: new Date().toISOString(),
+      },
+      message: 'Database connectivity check failed',
+    });
+  }
+}
+
 // Health-check endpoint
-app.get('/api/health', (req, res) => {
-  res.status(200).json({
-    data: {
-      status: 'ok',
-      uptime: process.uptime(),
-      timestamp: new Date().toISOString()
-    },
-    message: 'Backend server is running smoothly'
-  });
-});
+app.get('/api/health', handleHealthCheck);
 
 // Shortcut alias for health-check
-app.get('/health', (req, res) => {
-  res.status(200).json({
-    data: {
-      status: 'ok',
-      uptime: process.uptime(),
-      timestamp: new Date().toISOString()
-    },
-    message: 'Backend server is running smoothly'
-  });
-});
+app.get('/health', handleHealthCheck);
 
 // API Routes
 app.use('/api/auth', authRoutes);

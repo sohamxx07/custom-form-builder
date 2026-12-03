@@ -79,9 +79,10 @@ function resolveNewBillingStamp({
   }
 
   if (payload && typeof payload === 'object') {
-    const pEntId = payload?.payload?.payment?.entity?.id;
-    const sEntId = payload?.payload?.subscription?.entity?.id;
-    const oEntId = payload?.payload?.order?.entity?.id;
+    const innerPayload = payload.payload && typeof payload.payload === 'object' ? payload.payload : payload;
+    const pEntId = innerPayload?.payment?.entity?.id;
+    const sEntId = innerPayload?.subscription?.entity?.id;
+    const oEntId = innerPayload?.order?.entity?.id;
     if (
       isSyntheticGatewayId(pEntId, 'payment') ||
       isSyntheticGatewayId(sEntId, 'subscription') ||
@@ -101,6 +102,52 @@ function resolveNewBillingStamp({
   return { gatewayMode: 'unknown', isTestRecord: null };
 }
 
+/**
+ * Sticky environment stamp combiner: never lets an update convert synthetic/test to live.
+ */
+function mergeTrustedBillingStamp(existingRecord, incomingStamp) {
+  const curMode = existingRecord?.gatewayMode || 'unknown';
+  const curIsTest = existingRecord?.isTestRecord;
+
+  if (curMode === 'synthetic' || incomingStamp?.gatewayMode === 'synthetic') {
+    return { gatewayMode: 'synthetic', isTestRecord: true };
+  }
+  if (curMode === 'test' || curIsTest === true) {
+    return { gatewayMode: 'test', isTestRecord: true };
+  }
+  if (incomingStamp && (incomingStamp.gatewayMode === 'live' || incomingStamp.gatewayMode === 'test')) {
+    return {
+      gatewayMode: incomingStamp.gatewayMode,
+      isTestRecord: incomingStamp.isTestRecord,
+    };
+  }
+  return {
+    gatewayMode: curMode,
+    isTestRecord: curIsTest === undefined ? null : curIsTest,
+  };
+}
+
+/**
+ * Sequelize beforeUpdate safeguard preventing synthetic or test records from silently converting to live.
+ */
+function preventSyntheticDowngradeHook(instance, options = {}) {
+  if (options && options.allowMetadataOverride === true) {
+    return;
+  }
+  const prevMode = instance.previous('gatewayMode');
+  const prevIsTest = instance.previous('isTestRecord');
+  const nextMode = instance.gatewayMode;
+  const nextIsTest = instance.isTestRecord;
+
+  if (prevMode === 'synthetic' && nextMode !== 'synthetic') {
+    instance.gatewayMode = 'synthetic';
+    instance.isTestRecord = true;
+  } else if ((prevMode === 'test' || prevIsTest === true) && (nextMode === 'live' || nextIsTest === false)) {
+    instance.gatewayMode = prevMode === 'test' ? 'test' : nextMode;
+    instance.isTestRecord = true;
+  }
+}
+
 module.exports = {
   VALID_GATEWAY_MODES,
   SYNTHETIC_EMAIL_DOMAIN_RE,
@@ -111,4 +158,6 @@ module.exports = {
   isSyntheticGatewayId,
   resolveNewUserStamp,
   resolveNewBillingStamp,
+  mergeTrustedBillingStamp,
+  preventSyntheticDowngradeHook,
 };

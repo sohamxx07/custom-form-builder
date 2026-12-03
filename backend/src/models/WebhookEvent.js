@@ -1,6 +1,6 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/db');
-const { VALID_GATEWAY_MODES, resolveNewBillingStamp } = require('../utils/gatewayEnvironment');
+const { VALID_GATEWAY_MODES, resolveNewBillingStamp, preventSyntheticDowngradeHook } = require('../utils/gatewayEnvironment');
 
 const WebhookEvent = sequelize.define(
   'WebhookEvent',
@@ -67,6 +67,9 @@ const WebhookEvent = sequelize.define(
   {
     tableName: 'webhook_events',
     timestamps: true,
+    indexes: [
+      { name: 'idx_webhook_events_env_scope', fields: ['gatewayMode', 'isTestRecord'] },
+    ],
     hooks: {
       beforeCreate: (ev) => {
         if (ev.gatewayMode === 'unknown' || ev.isTestRecord === undefined) {
@@ -79,6 +82,9 @@ const WebhookEvent = sequelize.define(
             ev.isTestRecord = stamp.isTestRecord;
           }
         }
+      },
+      beforeUpdate: (ev, options) => {
+        preventSyntheticDowngradeHook(ev, options);
       },
     },
   }

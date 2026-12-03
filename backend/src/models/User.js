@@ -1,7 +1,7 @@
 const { DataTypes } = require('sequelize');
 const bcrypt = require('bcryptjs');
 const sequelize = require('../config/db');
-const { VALID_GATEWAY_MODES, resolveNewUserStamp } = require('../utils/gatewayEnvironment');
+const { VALID_GATEWAY_MODES, resolveNewUserStamp, preventSyntheticDowngradeHook } = require('../utils/gatewayEnvironment');
 
 const User = sequelize.define('User', {
   id: {
@@ -39,7 +39,7 @@ const User = sequelize.define('User', {
     defaultValue: 'local',
   },
   avatar: {
-    type: DataTypes.STRING,
+    type: DataTypes.STRING(500),
     allowNull: true,
   },
   role: {
@@ -72,6 +72,9 @@ const User = sequelize.define('User', {
 }, {
   tableName: 'users',
   timestamps: true,
+  indexes: [
+    { name: 'idx_users_env_scope', fields: ['gatewayMode', 'isTestRecord'] },
+  ],
   hooks: {
     beforeCreate: async (user) => {
       if (user.password && !user.password.startsWith('$google_oauth$')) {
@@ -85,7 +88,8 @@ const User = sequelize.define('User', {
         }
       }
     },
-    beforeUpdate: async (user) => {
+    beforeUpdate: async (user, options) => {
+      preventSyntheticDowngradeHook(user, options);
       if (user.password && user.changed('password') && !user.password.startsWith('$google_oauth$')) {
         user.password = await bcrypt.hash(user.password, 10);
       }

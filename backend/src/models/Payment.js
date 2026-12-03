@@ -1,6 +1,6 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/db');
-const { VALID_GATEWAY_MODES, resolveNewBillingStamp } = require('../utils/gatewayEnvironment');
+const { VALID_GATEWAY_MODES, resolveNewBillingStamp, preventSyntheticDowngradeHook } = require('../utils/gatewayEnvironment');
 
 const Payment = sequelize.define(
   'Payment',
@@ -114,6 +114,9 @@ const Payment = sequelize.define(
   {
     tableName: 'payments',
     timestamps: true,
+    indexes: [
+      { name: 'idx_payments_env_scope', fields: ['gatewayMode', 'isTestRecord'] },
+    ],
     hooks: {
       beforeCreate: (payment) => {
         if (payment.gatewayMode === 'unknown' || payment.isTestRecord === undefined) {
@@ -127,6 +130,9 @@ const Payment = sequelize.define(
             payment.isTestRecord = stamp.isTestRecord;
           }
         }
+      },
+      beforeUpdate: (payment, options) => {
+        preventSyntheticDowngradeHook(payment, options);
       },
     },
   }

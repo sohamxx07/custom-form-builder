@@ -15,6 +15,10 @@ const {
   verifySubscriptionPaymentSignature,
   verifyOrderPaymentSignature,
 } = require('../utils/razorpay');
+const {
+  resolveNewBillingStamp,
+  mergeTrustedBillingStamp,
+} = require('../utils/gatewayEnvironment');
 
 // GET /api/subscriptions/current - Retrieve current user's effective subscription & usage
 const getCurrentSubscription = async (req, res) => {
@@ -289,6 +293,11 @@ const createSubscription = async (req, res) => {
       );
 
       // Create new pending subscription record
+      const billingStamp = resolveNewBillingStamp({
+        razorpaySubscriptionId: rzpSubscription.id,
+        payload: rzpSubscription,
+      });
+
       newSubscription = await Subscription.create(
         {
           userId,
@@ -301,6 +310,8 @@ const createSubscription = async (req, res) => {
           cancelAtPeriodEnd: false,
           razorpaySubscriptionId: rzpSubscription.id,
           razorpayCustomerId: rzpSubscription.customer_id || null,
+          isTestRecord: billingStamp.isTestRecord,
+          gatewayMode: billingStamp.gatewayMode,
           metadata: {
             razorpayPlanId: plan.razorpayPlanId,
             shortUrl: rzpSubscription.short_url || null,
@@ -885,7 +896,13 @@ const verifyManualPayment = async (req, res) => {
         newPeriodEnd = end;
       }
 
+      const manualStamp = resolveNewBillingStamp({
+        razorpayPaymentId: razorpay_payment_id.trim(),
+        razorpayOrderId: razorpay_order_id.trim(),
+      });
+
       if (existingManualSub) {
+        const mergedSubStamp = mergeTrustedBillingStamp(existingManualSub, manualStamp);
         existingManualSub.planId = plan.id;
         existingManualSub.status = 'active';
         existingManualSub.billingInterval = plan.billingInterval;
@@ -896,6 +913,8 @@ const verifyManualPayment = async (req, res) => {
         existingManualSub.cancelledAt = null;
         existingManualSub.firstPaymentFailedAt = null;
         existingManualSub.gracePeriodEndsAt = null;
+        existingManualSub.isTestRecord = mergedSubStamp.isTestRecord;
+        existingManualSub.gatewayMode = mergedSubStamp.gatewayMode;
         await existingManualSub.save({ transaction });
         activeSub = existingManualSub;
       } else {
@@ -911,6 +930,8 @@ const verifyManualPayment = async (req, res) => {
             cancelAtPeriodEnd: false,
             razorpaySubscriptionId: null,
             razorpayCustomerId: null,
+            isTestRecord: manualStamp.isTestRecord,
+            gatewayMode: manualStamp.gatewayMode,
           },
           { transaction }
         );
@@ -931,6 +952,8 @@ const verifyManualPayment = async (req, res) => {
           method: 'Online',
           failureReason: null,
           capturedAt: now,
+          isTestRecord: manualStamp.isTestRecord,
+          gatewayMode: manualStamp.gatewayMode,
         },
         { transaction }
       );

@@ -87,6 +87,8 @@ const register = async (req, res) => {
           currentPeriodStart: newUser.createdAt || new Date(),
           currentPeriodEnd: null,
           cancelAtPeriodEnd: false,
+          isTestRecord: newUser.isTestRecord,
+          gatewayMode: newUser.gatewayMode,
         },
         { transaction: t }
       );
@@ -344,6 +346,8 @@ const googleAuth = async (req, res) => {
           currentPeriodStart: new Date(),
           currentPeriodEnd: null,
           cancelAtPeriodEnd: false,
+          isTestRecord: createdUser.isTestRecord,
+          gatewayMode: createdUser.gatewayMode,
         },
         { transaction: t }
       );

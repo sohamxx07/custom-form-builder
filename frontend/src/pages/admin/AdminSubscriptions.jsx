@@ -3,16 +3,20 @@ import { Search, Repeat, RefreshCw } from 'lucide-react';
 import AdminShell from '../../components/AdminShell';
 import {
   AdminStatusBadge,
+  AdminEnvironmentBadge,
   AdminPagination,
   AdminLoadingState,
   AdminErrorState,
+  AdminEmptyState,
 } from '../../components/admin/AdminShared';
 import { adminService } from '../../services/adminService';
+import { useAdminScope } from '../../context/AdminScopeContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 
 const AdminSubscriptions = () => {
+  const { scope, setAnalyticsMeta } = useAdminScope();
   const [subscriptions, setSubscriptions] = useState([]);
   const [pagination, setPagination] = useState({ total: 0, page: 1, limit: 15, totalPages: 1 });
   const [loading, setLoading] = useState(true);
@@ -24,11 +28,12 @@ const AdminSubscriptions = () => {
   const [planFilter, setPlanFilter] = useState('pro_only');
   const [page, setPage] = useState(1);
 
-  const fetchSubscriptions = async (targetPage = page) => {
+  const fetchSubscriptions = async (targetPage = page, targetScope = scope) => {
     setLoading(true);
     setError('');
     try {
       const data = await adminService.getSubscriptions({
+        scope: targetScope,
         page: targetPage,
         limit: 15,
         search: search.trim() || undefined,
@@ -38,6 +43,9 @@ const AdminSubscriptions = () => {
       });
       setSubscriptions(data?.subscriptions || []);
       setPagination(data?.pagination || { total: 0, page: targetPage, limit: 15, totalPages: 1 });
+      if (data?.analyticsMeta) {
+        setAnalyticsMeta(data.analyticsMeta);
+      }
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load subscriptions.');
     } finally {
@@ -46,14 +54,14 @@ const AdminSubscriptions = () => {
   };
 
   useEffect(() => {
-    fetchSubscriptions(1);
+    fetchSubscriptions(1, scope);
     setPage(1);
-  }, [statusFilter, methodFilter, planFilter]);
+  }, [statusFilter, methodFilter, planFilter, scope]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     setPage(1);
-    fetchSubscriptions(1);
+    fetchSubscriptions(1, scope);
   };
 
   return (
@@ -67,11 +75,11 @@ const AdminSubscriptions = () => {
         </Button>
       }
     >
-      <Card className="border-[#E3DCFF] bg-white shadow-card">
+      <Card className="border-slate-200 bg-white shadow-sm rounded-xl">
         <CardContent className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1 max-w-md">
             <div className="relative flex-1">
-              <Search className="h-4 w-4 text-[#8E8AB0] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -88,7 +96,7 @@ const AdminSubscriptions = () => {
             <select
               value={planFilter}
               onChange={(e) => setPlanFilter(e.target.value)}
-              className="h-9 rounded-xl border border-[#DDD6FE] bg-white px-3 text-xs font-medium text-[#19164B]"
+              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               aria-label="Filter by plan"
             >
               <option value="pro_only">Pro Subscriptions Only</option>
@@ -100,7 +108,7 @@ const AdminSubscriptions = () => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-9 rounded-xl border border-[#DDD6FE] bg-white px-3 text-xs font-medium text-[#19164B]"
+              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               aria-label="Filter by status"
             >
               <option value="all">All Statuses</option>
@@ -114,7 +122,7 @@ const AdminSubscriptions = () => {
             <select
               value={methodFilter}
               onChange={(e) => setMethodFilter(e.target.value)}
-              className="h-9 rounded-xl border border-[#DDD6FE] bg-white px-3 text-xs font-medium text-[#19164B]"
+              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               aria-label="Filter by billing method"
             >
               <option value="all">All Methods</option>
@@ -130,40 +138,39 @@ const AdminSubscriptions = () => {
       ) : error ? (
         <AdminErrorState message={error} onRetry={() => fetchSubscriptions(page)} />
       ) : subscriptions.length === 0 ? (
-        <Card className="border-[#E3DCFF] bg-white shadow-card">
-          <CardContent className="p-10 text-center space-y-2">
-            <Repeat className="h-8 w-8 text-[#8E8AB0] mx-auto" />
-            <p className="text-sm font-bold text-[#19164B]">No subscriptions match these filters</p>
-            <p className="text-xs text-[#5E5B85]">Clear or broaden your status and plan filters to view more records.</p>
-          </CardContent>
-        </Card>
+        <AdminEmptyState
+          icon={Repeat}
+          title="No subscriptions match these filters"
+          description="Clear or broaden your status and plan filters to view more records."
+        />
       ) : (
-        <Card className="border-[#E3DCFF] bg-white shadow-card">
+        <Card className="border-slate-200 bg-white shadow-sm rounded-xl">
           <CardContent className="p-4 sm:p-5 space-y-4">
-            <div className="overflow-x-auto rounded-xl border border-[#E3DCFF]">
+            <div className="overflow-x-auto rounded-lg border border-slate-200">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#FAF9FF] text-[#5E5B85] border-b border-[#E3DCFF]">
+                <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
                   <tr>
                     <th className="py-3 px-3 font-semibold">User</th>
                     <th className="py-3 px-3 font-semibold">Plan &amp; Interval</th>
                     <th className="py-3 px-3 font-semibold">Status</th>
                     <th className="py-3 px-3 font-semibold">Billing Method</th>
+                    <th className="py-3 px-3 font-semibold">Environment</th>
                     <th className="py-3 px-3 font-semibold">Started</th>
                     <th className="py-3 px-3 font-semibold">Current Period End</th>
                     <th className="py-3 px-3 font-semibold">Cancellation / Expiry</th>
                     <th className="py-3 px-3 font-semibold">Gateway Sub ID</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F1EEFF]">
+                <tbody className="divide-y divide-slate-100">
                   {subscriptions.map((sub) => (
-                    <tr key={sub.id} className="hover:bg-[#FAF9FF]/70">
+                    <tr key={sub.id} className="hover:bg-slate-50/70">
                       <td className="py-3 px-3">
-                        <div className="font-semibold text-[#19164B]">{sub.user?.name || 'User'}</div>
-                        <div className="text-[11px] text-[#5E5B85]">{sub.user?.email || '—'}</div>
+                        <div className="font-semibold text-slate-900">{sub.user?.name || 'User'}</div>
+                        <div className="text-[11px] text-slate-500">{sub.user?.email || '—'}</div>
                       </td>
                       <td className="py-3 px-3">
-                        <div className="font-semibold text-[#19164B]">{sub.planName}</div>
-                        <div className="text-[11px] text-[#5E5B85] capitalize">{sub.billingInterval}</div>
+                        <div className="font-semibold text-slate-900">{sub.planName}</div>
+                        <div className="text-[11px] text-slate-500 capitalize">{sub.billingInterval}</div>
                       </td>
                       <td className="py-3 px-3">
                         <div className="flex flex-col gap-1 items-start">
@@ -176,13 +183,16 @@ const AdminSubscriptions = () => {
                       <td className="py-3 px-3">
                         <AdminStatusBadge status={sub.billingMethod} />
                       </td>
-                      <td className="py-3 px-3 text-[#5E5B85]">
+                      <td className="py-3 px-3">
+                        <AdminEnvironmentBadge gatewayMode={sub.gatewayMode} />
+                      </td>
+                      <td className="py-3 px-3 text-slate-500">
                         {sub.currentPeriodStart ? new Date(sub.currentPeriodStart).toLocaleDateString() : '—'}
                       </td>
-                      <td className="py-3 px-3 text-[#19164B] font-medium">
+                      <td className="py-3 px-3 text-slate-900 font-medium">
                         {sub.currentPeriodEnd ? new Date(sub.currentPeriodEnd).toLocaleDateString() : 'Lifetime'}
                       </td>
-                      <td className="py-3 px-3 text-[11px] text-[#5E5B85]">
+                      <td className="py-3 px-3 text-[11px] text-slate-500">
                         {sub.cancelAtPeriodEnd
                           ? 'Scheduled at cycle end'
                           : sub.cancelledAt
@@ -191,7 +201,7 @@ const AdminSubscriptions = () => {
                           ? 'Access expired'
                           : '—'}
                       </td>
-                      <td className="py-3 px-3 font-mono text-[11px] text-[#5E5B85]">
+                      <td className="py-3 px-3 font-mono text-[11px] text-slate-500">
                         {sub.razorpaySubscriptionId || '—'}
                       </td>
                     </tr>

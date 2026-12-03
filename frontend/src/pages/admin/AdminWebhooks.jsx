@@ -3,16 +3,20 @@ import { Search, Webhook, RefreshCw, ShieldCheck } from 'lucide-react';
 import AdminShell from '../../components/AdminShell';
 import {
   AdminStatusBadge,
+  AdminEnvironmentBadge,
   AdminPagination,
   AdminLoadingState,
   AdminErrorState,
+  AdminEmptyState,
 } from '../../components/admin/AdminShared';
 import { adminService } from '../../services/adminService';
+import { useAdminScope } from '../../context/AdminScopeContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 
 const AdminWebhooks = () => {
+  const { scope, setAnalyticsMeta } = useAdminScope();
   const [events, setEvents] = useState([]);
   const [eventTypes, setEventTypes] = useState([]);
   const [pagination, setPagination] = useState({ total: 0, page: 1, limit: 15, totalPages: 1 });
@@ -24,11 +28,12 @@ const AdminWebhooks = () => {
   const [typeFilter, setTypeFilter] = useState('all');
   const [page, setPage] = useState(1);
 
-  const fetchEvents = async (targetPage = page) => {
+  const fetchEvents = async (targetPage = page, targetScope = scope) => {
     setLoading(true);
     setError('');
     try {
       const data = await adminService.getWebhookEvents({
+        scope: targetScope,
         page: targetPage,
         limit: 15,
         search: search.trim() || undefined,
@@ -38,6 +43,9 @@ const AdminWebhooks = () => {
       setEvents(data?.events || []);
       setEventTypes(data?.availableEventTypes || []);
       setPagination(data?.pagination || { total: 0, page: targetPage, limit: 15, totalPages: 1 });
+      if (data?.analyticsMeta) {
+        setAnalyticsMeta(data.analyticsMeta);
+      }
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load webhook events.');
     } finally {
@@ -46,14 +54,14 @@ const AdminWebhooks = () => {
   };
 
   useEffect(() => {
-    fetchEvents(1);
+    fetchEvents(1, scope);
     setPage(1);
-  }, [statusFilter, typeFilter]);
+  }, [statusFilter, typeFilter, scope]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     setPage(1);
-    fetchEvents(1);
+    fetchEvents(1, scope);
   };
 
   return (
@@ -67,18 +75,18 @@ const AdminWebhooks = () => {
         </Button>
       }
     >
-      <div className="rounded-xl border border-[#DDD6FE] bg-[#FAF9FF] px-4 py-2.5 text-xs text-[#5428D8] flex items-center gap-2 font-medium">
-        <ShieldCheck className="h-4 w-4 shrink-0" />
+      <div className="rounded-xl border border-blue-200 bg-blue-50/70 px-4 py-2.5 text-xs text-blue-900 flex items-center gap-2 font-medium">
+        <ShieldCheck className="h-4 w-4 shrink-0 text-blue-600" />
         <span>
           Only structural gateway metadata (`eventId`, `eventType`, entity reference, and processing result) is shown.
         </span>
       </div>
 
-      <Card className="border-[#E3DCFF] bg-white shadow-card">
+      <Card className="border-slate-200 bg-white shadow-sm rounded-xl">
         <CardContent className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1 max-w-md">
             <div className="relative flex-1">
-              <Search className="h-4 w-4 text-[#8E8AB0] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -95,7 +103,7 @@ const AdminWebhooks = () => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-9 rounded-xl border border-[#DDD6FE] bg-white px-3 text-xs font-medium text-[#19164B]"
+              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               aria-label="Filter by processing status"
             >
               <option value="all">All Statuses</option>
@@ -107,7 +115,7 @@ const AdminWebhooks = () => {
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="h-9 rounded-xl border border-[#DDD6FE] bg-white px-3 text-xs font-medium text-[#19164B]"
+              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               aria-label="Filter by event type"
             >
               <option value="all">All Event Types</option>
@@ -126,50 +134,52 @@ const AdminWebhooks = () => {
       ) : error ? (
         <AdminErrorState message={error} onRetry={() => fetchEvents(page)} />
       ) : events.length === 0 ? (
-        <Card className="border-[#E3DCFF] bg-white shadow-card">
-          <CardContent className="p-10 text-center space-y-2">
-            <Webhook className="h-8 w-8 text-[#8E8AB0] mx-auto" />
-            <p className="text-sm font-bold text-[#19164B]">No webhook events match these filters</p>
-            <p className="text-xs text-[#5E5B85]">Adjust your status or event type filter to see recorded events.</p>
-          </CardContent>
-        </Card>
+        <AdminEmptyState
+          icon={Webhook}
+          title="No webhook events match these filters"
+          description="Adjust your status or event type filter to see recorded events."
+        />
       ) : (
-        <Card className="border-[#E3DCFF] bg-white shadow-card">
+        <Card className="border-slate-200 bg-white shadow-sm rounded-xl">
           <CardContent className="p-4 sm:p-5 space-y-4">
-            <div className="overflow-x-auto rounded-xl border border-[#E3DCFF]">
+            <div className="overflow-x-auto rounded-lg border border-slate-200">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#FAF9FF] text-[#5E5B85] border-b border-[#E3DCFF]">
+                <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
                   <tr>
                     <th className="py-3 px-3 font-semibold">Event Type</th>
                     <th className="py-3 px-3 font-semibold">Gateway Event ID</th>
+                    <th className="py-3 px-3 font-semibold">Environment</th>
                     <th className="py-3 px-3 font-semibold">Status</th>
                     <th className="py-3 px-3 font-semibold">Received Date</th>
                     <th className="py-3 px-3 font-semibold">Processing Result (Sanitized)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F1EEFF]">
+                <tbody className="divide-y divide-slate-100">
                   {events.map((ev) => (
-                    <tr key={ev.id} className="hover:bg-[#FAF9FF]/70">
-                      <td className="py-3 px-3 font-semibold text-[#19164B]">{ev.eventType}</td>
-                      <td className="py-3 px-3 font-mono text-[11px] text-[#5E5B85]">{ev.eventId}</td>
+                    <tr key={ev.id} className="hover:bg-slate-50/70">
+                      <td className="py-3 px-3 font-semibold text-slate-900">{ev.eventType}</td>
+                      <td className="py-3 px-3 font-mono text-[11px] text-slate-500">{ev.eventId}</td>
+                      <td className="py-3 px-3">
+                        <AdminEnvironmentBadge gatewayMode={ev.gatewayMode} />
+                      </td>
                       <td className="py-3 px-3">
                         <AdminStatusBadge status={ev.status} />
                       </td>
-                      <td className="py-3 px-3 text-[#5E5B85] whitespace-nowrap">
+                      <td className="py-3 px-3 text-slate-500 whitespace-nowrap">
                         {new Date(ev.receivedAt).toLocaleString()}
                       </td>
-                      <td className="py-3 px-3 text-[11px] text-[#5E5B85]">
+                      <td className="py-3 px-3 text-[11px] text-slate-500">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="capitalize font-medium text-[#19164B]">
+                          <span className="capitalize font-medium text-slate-900">
                             Entity: {ev.processingResult?.entityType || 'unknown'}
                           </span>
                           {ev.processingResult?.gatewayEntityId && (
-                            <span className="font-mono text-[10px] bg-[#F6F4FF] px-2 py-0.5 rounded border border-[#E3DCFF]">
+                            <span className="font-mono text-[10px] bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
                               {ev.processingResult.gatewayEntityId}
                             </span>
                           )}
                           {ev.processingResult?.gatewayStatus && (
-                            <span className="text-[10px] uppercase font-semibold text-[#5428D8]">
+                            <span className="text-[10px] uppercase font-semibold text-blue-600">
                               ({ev.processingResult.gatewayStatus})
                             </span>
                           )}

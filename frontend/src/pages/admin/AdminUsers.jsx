@@ -1,16 +1,32 @@
 import React, { useEffect, useState } from 'react';
-import { Search, Eye, Users, Loader2, Shield, RefreshCw } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import {
+  Search,
+  Eye,
+  Users,
+  Loader2,
+  Shield,
+  RefreshCw,
+  AlertTriangle,
+  FileText,
+  Inbox,
+  ArrowUpRight,
+} from 'lucide-react';
 import AdminShell from '../../components/AdminShell';
 import {
   AdminStatusBadge,
+  AdminEnvironmentBadge,
   AdminPagination,
   AdminLoadingState,
   AdminErrorState,
+  AdminEmptyState,
 } from '../../components/admin/AdminShared';
 import { adminService } from '../../services/adminService';
+import { useAdminScope } from '../../context/AdminScopeContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import {
   Dialog,
   DialogContent,
@@ -20,6 +36,7 @@ import {
 } from '@/components/ui/dialog';
 
 const AdminUsers = () => {
+  const { scope, setAnalyticsMeta } = useAdminScope();
   const [users, setUsers] = useState([]);
   const [pagination, setPagination] = useState({ total: 0, page: 1, limit: 15, totalPages: 1 });
   const [loading, setLoading] = useState(true);
@@ -34,12 +51,14 @@ const AdminUsers = () => {
   const [detailData, setDetailData] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState('');
+  const [activeTab, setActiveTab] = useState('profile');
 
-  const fetchUsers = async (targetPage = page) => {
+  const fetchUsers = async (targetPage = page, targetScope = scope) => {
     setLoading(true);
     setError('');
     try {
       const data = await adminService.getUsers({
+        scope: targetScope,
         page: targetPage,
         limit: 15,
         search: search.trim() || undefined,
@@ -48,6 +67,9 @@ const AdminUsers = () => {
       });
       setUsers(data?.users || []);
       setPagination(data?.pagination || { total: 0, page: targetPage, limit: 15, totalPages: 1 });
+      if (data?.analyticsMeta) {
+        setAnalyticsMeta(data.analyticsMeta);
+      }
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load user directory.');
     } finally {
@@ -56,23 +78,24 @@ const AdminUsers = () => {
   };
 
   useEffect(() => {
-    fetchUsers(1);
+    fetchUsers(1, scope);
     setPage(1);
-  }, [planFilter, roleFilter]);
+  }, [planFilter, roleFilter, scope]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     setPage(1);
-    fetchUsers(1);
+    fetchUsers(1, scope);
   };
 
   const openUserDetails = async (userId) => {
     setSelectedUserId(userId);
+    setActiveTab('profile');
     setDetailData(null);
     setDetailError('');
     setDetailLoading(true);
     try {
-      const data = await adminService.getUserDetails(userId);
+      const data = await adminService.getUserDetails(userId, { scope });
       setDetailData(data);
     } catch (err) {
       setDetailError(err.response?.data?.message || 'Failed to load user details.');
@@ -84,7 +107,7 @@ const AdminUsers = () => {
   return (
     <AdminShell
       title="User Management"
-      subtitle="Search accounts, review plan entitlements and usage, without exposing sensitive respondent data or credentials."
+      subtitle="Search accounts, review plan entitlements, forms, and billing history without exposing sensitive respondent data."
       actions={
         <Button variant="outline" size="sm" onClick={() => fetchUsers(page)} disabled={loading} className="h-9 text-xs">
           <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${loading ? 'animate-spin' : ''}`} />
@@ -93,11 +116,11 @@ const AdminUsers = () => {
       }
     >
       {/* Filters & Search */}
-      <Card className="border-[#E3DCFF] bg-white shadow-card">
+      <Card className="border-slate-200 bg-white shadow-sm rounded-xl">
         <CardContent className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1 max-w-md">
             <div className="relative flex-1">
-              <Search className="h-4 w-4 text-[#8E8AB0] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -114,7 +137,7 @@ const AdminUsers = () => {
             <select
               value={planFilter}
               onChange={(e) => setPlanFilter(e.target.value)}
-              className="h-9 rounded-xl border border-[#DDD6FE] bg-white px-3 text-xs font-medium text-[#19164B]"
+              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               aria-label="Filter by plan"
             >
               <option value="all">All Plans</option>
@@ -125,7 +148,7 @@ const AdminUsers = () => {
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
-              className="h-9 rounded-xl border border-[#DDD6FE] bg-white px-3 text-xs font-medium text-[#19164B]"
+              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               aria-label="Filter by role"
             >
               <option value="all">All Roles</option>
@@ -141,58 +164,64 @@ const AdminUsers = () => {
       ) : error ? (
         <AdminErrorState message={error} onRetry={() => fetchUsers(page)} />
       ) : users.length === 0 ? (
-        <Card className="border-[#E3DCFF] bg-white shadow-card">
-          <CardContent className="p-10 text-center space-y-2">
-            <Users className="h-8 w-8 text-[#8E8AB0] mx-auto" />
-            <p className="text-sm font-bold text-[#19164B]">No matching users found</p>
-            <p className="text-xs text-[#5E5B85]">Try adjusting your search query or filters.</p>
-          </CardContent>
-        </Card>
+        <AdminEmptyState
+          icon={Users}
+          title="No matching users found"
+          description="Try adjusting your search query, plan/role filter, or analytics scope."
+        />
       ) : (
-        <Card className="border-[#E3DCFF] bg-white shadow-card">
+        <Card className="border-slate-200 bg-white shadow-sm rounded-xl">
           <CardContent className="p-4 sm:p-5 space-y-4">
-            <div className="overflow-x-auto rounded-xl border border-[#E3DCFF]">
+            <div className="overflow-x-auto rounded-lg border border-slate-200">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#FAF9FF] text-[#5E5B85] border-b border-[#E3DCFF]">
+                <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
                   <tr>
                     <th className="py-3 px-3 font-semibold">User</th>
+                    <th className="py-3 px-3 font-semibold">Environment</th>
                     <th className="py-3 px-3 font-semibold">Registered</th>
                     <th className="py-3 px-3 font-semibold">Current Plan</th>
-                    <th className="py-3 px-3 font-semibold">Account Status</th>
-                    <th className="py-3 px-3 font-semibold">Subscription</th>
-                    <th className="py-3 px-3 font-semibold">Forms (Lifetime / Active)</th>
+                    <th className="py-3 px-3 font-semibold">Account / Sub</th>
+                    <th className="py-3 px-3 font-semibold">Forms / Responses</th>
                     <th className="py-3 px-3 font-semibold text-right">Details</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F1EEFF]">
+                <tbody className="divide-y divide-slate-100">
                   {users.map((u) => (
-                    <tr key={u.id} className="hover:bg-[#FAF9FF]/70">
+                    <tr key={u.id} className="hover:bg-slate-50/70">
                       <td className="py-3 px-3">
-                        <div className="flex items-center gap-1.5 font-semibold text-[#19164B]">
+                        <div className="flex items-center gap-1.5 font-semibold text-slate-900">
                           <span>{u.name}</span>
                           {u.role === 'superadmin' && (
-                            <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#5428D8] text-white">
+                            <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-600 text-white">
                               <Shield className="h-2.5 w-2.5" />
                               Super Admin
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-[#5E5B85]">{u.email}</div>
+                        <div className="text-[11px] text-slate-500">{u.email}</div>
                       </td>
-                      <td className="py-3 px-3 text-[#5E5B85]">
+                      <td className="py-3 px-3">
+                        <AdminEnvironmentBadge gatewayMode={u.gatewayMode} />
+                      </td>
+                      <td className="py-3 px-3 text-slate-500">
                         {new Date(u.createdAt).toLocaleDateString()}
                       </td>
-                      <td className="py-3 px-3 font-semibold text-[#19164B]">
+                      <td className="py-3 px-3 font-semibold text-slate-900">
                         {u.currentPlanName}
                       </td>
                       <td className="py-3 px-3">
-                        <AdminStatusBadge status={u.accountStatus} />
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <AdminStatusBadge status={u.accountStatus} />
+                          <AdminStatusBadge status={u.subscriptionStatus} />
+                        </div>
                       </td>
                       <td className="py-3 px-3">
-                        <AdminStatusBadge status={u.subscriptionStatus} />
-                      </td>
-                      <td className="py-3 px-3 font-medium text-[#19164B]">
-                        {u.lifetimeFormsCreated} / {u.activeFormsCount}
+                        <div className="font-semibold text-slate-900">
+                          {u.formsCount ?? u.activeFormsCount ?? 0} forms ({u.publishedFormsCount ?? 0} pub)
+                        </div>
+                        <div className="text-[11px] text-slate-500">
+                          {u.totalResponsesReceived ?? 0} responses · {u.lifetimeFormsCreated ?? 0} lifetime
+                        </div>
                       </td>
                       <td className="py-3 px-3 text-right">
                         <Button
@@ -225,123 +254,244 @@ const AdminUsers = () => {
 
       {/* User Detail Modal (Sanitized - Zero Passwords / Zero PAN / Zero Aadhaar) */}
       <Dialog open={Boolean(selectedUserId)} onOpenChange={() => setSelectedUserId(null)}>
-        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl p-6">
+        <DialogContent className="max-w-3xl max-h-[88vh] overflow-y-auto rounded-xl p-6 bg-white border-slate-200">
           <DialogHeader>
-            <DialogTitle className="text-lg font-extrabold text-[#19164B]">
+            <DialogTitle className="text-lg font-bold text-slate-900">
               User Account Details
             </DialogTitle>
-            <DialogDescription className="text-xs text-[#5E5B85]">
-              Read-only account overview, workspace usage, and billing summary. Sensitive respondent fields and credentials are excluded.
+            <DialogDescription className="text-xs text-slate-500">
+              Read-only account overview, forms, response metadata, and scoped billing summary. Sensitive respondent answers and credentials are excluded.
             </DialogDescription>
           </DialogHeader>
 
           {detailLoading ? (
-            <div className="py-10 flex items-center justify-center gap-2 text-xs text-[#5E5B85]">
-              <Loader2 className="h-4 w-4 animate-spin text-[#5428D8]" />
+            <div className="py-10 flex items-center justify-center gap-2 text-xs text-slate-500">
+              <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
               <span>Loading user details...</span>
             </div>
           ) : detailError ? (
-            <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
+            <div className="p-4 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800">
               {detailError}
             </div>
           ) : detailData ? (
             <div className="space-y-4 text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-[#FAF9FF] border border-[#E3DCFF]">
-                <div>
-                  <p className="text-[10px] font-bold uppercase text-[#5E5B85]">Name &amp; Email</p>
-                  <p className="font-bold text-[#19164B] mt-0.5">{detailData.user.name}</p>
-                  <p className="text-[#5E5B85]">{detailData.user.email}</p>
+              {detailData.scopeNotice && (
+                <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-2">
+                  <AlertTriangle className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
+                  <span>{detailData.scopeNotice}</span>
                 </div>
-                <div>
-                  <p className="text-[10px] font-bold uppercase text-[#5E5B85]">Effective Plan &amp; Auth</p>
-                  <p className="font-bold text-[#19164B] mt-0.5">
-                    {detailData.effectivePlan.planName} ({detailData.user.role})
-                  </p>
-                  <p className="text-[#5E5B85]">
-                    Provider: {detailData.user.authProvider} · Joined{' '}
-                    {new Date(detailData.user.createdAt).toLocaleDateString()}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[10px] font-bold uppercase text-[#5E5B85]">Workspace Forms Usage</p>
-                  <p className="font-semibold text-[#19164B] mt-0.5">
-                    {detailData.usage.lifetimeFormsCreated} lifetime created · {detailData.usage.currentFormsInDb} active
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[10px] font-bold uppercase text-[#5E5B85]">Subscription Status</p>
-                  <div className="mt-1 flex items-center gap-2">
-                    <AdminStatusBadge status={detailData.effectivePlan.subscriptionStatus} />
-                    <AdminStatusBadge status={detailData.effectivePlan.billingMethod} />
-                  </div>
-                </div>
-              </div>
+              )}
 
-              <div className="space-y-2">
-                <h3 className="font-bold text-[#19164B]">Subscriptions ({detailData.subscriptions.length})</h3>
-                {detailData.subscriptions.length === 0 ? (
-                  <p className="text-[#5E5B85]">No subscription records.</p>
-                ) : (
-                  <div className="overflow-x-auto rounded-xl border border-[#E3DCFF]">
-                    <table className="w-full text-left text-[11px]">
-                      <thead className="bg-[#FAF9FF] text-[#5E5B85] border-b border-[#E3DCFF]">
-                        <tr>
-                          <th className="py-2 px-3 font-semibold">Plan</th>
-                          <th className="py-2 px-3 font-semibold">Method</th>
-                          <th className="py-2 px-3 font-semibold">Effective Status</th>
-                          <th className="py-2 px-3 font-semibold">Period End</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#F1EEFF]">
-                        {detailData.subscriptions.map((sub) => (
-                          <tr key={sub.id}>
-                            <td className="py-2 px-3 font-semibold text-[#19164B]">{sub.planName}</td>
-                            <td className="py-2 px-3"><AdminStatusBadge status={sub.billingMethod} /></td>
-                            <td className="py-2 px-3"><AdminStatusBadge status={sub.effectiveStatus} /></td>
-                            <td className="py-2 px-3 text-[#5E5B85]">
-                              {sub.currentPeriodEnd ? new Date(sub.currentPeriodEnd).toLocaleDateString() : 'Lifetime'}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </div>
+              <Tabs value={activeTab} onValueChange={setActiveTab}>
+                <TabsList className="w-full justify-start overflow-x-auto bg-slate-100 p-1 rounded-lg">
+                  <TabsTrigger value="profile" className="text-xs">Profile</TabsTrigger>
+                  <TabsTrigger value="forms" className="text-xs">
+                    Forms ({detailData.forms?.length ?? 0})
+                  </TabsTrigger>
+                  <TabsTrigger value="responses" className="text-xs">
+                    Responses ({detailData.recentResponses?.length ?? 0})
+                  </TabsTrigger>
+                  <TabsTrigger value="subscriptions" className="text-xs">
+                    Subscriptions ({detailData.subscriptions?.length ?? 0})
+                  </TabsTrigger>
+                  <TabsTrigger value="payments" className="text-xs">
+                    Payments ({detailData.payments?.length ?? 0})
+                  </TabsTrigger>
+                </TabsList>
 
-              <div className="space-y-2">
-                <h3 className="font-bold text-[#19164B]">Payments ({detailData.payments.length})</h3>
-                {detailData.payments.length === 0 ? (
-                  <p className="text-[#5E5B85]">No payment records.</p>
-                ) : (
-                  <div className="overflow-x-auto rounded-xl border border-[#E3DCFF]">
-                    <table className="w-full text-left text-[11px]">
-                      <thead className="bg-[#FAF9FF] text-[#5E5B85] border-b border-[#E3DCFF]">
-                        <tr>
-                          <th className="py-2 px-3 font-semibold">Receipt</th>
-                          <th className="py-2 px-3 font-semibold">Plan</th>
-                          <th className="py-2 px-3 font-semibold">Amount</th>
-                          <th className="py-2 px-3 font-semibold">Status</th>
-                          <th className="py-2 px-3 font-semibold">Date</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#F1EEFF]">
-                        {detailData.payments.map((pay) => (
-                          <tr key={pay.id}>
-                            <td className="py-2 px-3 font-mono text-[#19164B]">{pay.receiptNumber}</td>
-                            <td className="py-2 px-3 text-[#19164B]">{pay.planName}</td>
-                            <td className="py-2 px-3 font-bold text-[#19164B]">{pay.formattedAmount}</td>
-                            <td className="py-2 px-3"><AdminStatusBadge status={pay.status} /></td>
-                            <td className="py-2 px-3 text-[#5E5B85]">
-                              {new Date(pay.createdAt).toLocaleDateString()}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                <TabsContent value="profile" className="pt-3 space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase text-slate-500">Name &amp; Email</p>
+                      <p className="font-bold text-slate-900 mt-0.5">{detailData.user.name}</p>
+                      <p className="text-slate-600">{detailData.user.email}</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase text-slate-500">Effective Plan &amp; Auth</p>
+                      <p className="font-bold text-slate-900 mt-0.5">
+                        {detailData.effectivePlan.planName} ({detailData.user.role})
+                      </p>
+                      <p className="text-slate-600">
+                        Provider: {detailData.user.authProvider} · Joined{' '}
+                        {new Date(detailData.user.createdAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase text-slate-500">Workspace Forms &amp; Responses</p>
+                      <p className="font-semibold text-slate-900 mt-0.5">
+                        {detailData.usage.currentFormsInDb} active ({detailData.usage.publishedFormsCount ?? 0} published · {detailData.usage.draftFormsCount ?? 0} draft)
+                      </p>
+                      <p className="text-slate-600 mt-0.5">
+                        {detailData.usage.lifetimeFormsCreated} lifetime created · {detailData.usage.totalResponsesReceived ?? 0} total responses
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase text-slate-500">Subscription Status</p>
+                      <div className="mt-1 flex items-center flex-wrap gap-2">
+                        <AdminStatusBadge status={detailData.effectivePlan.subscriptionStatus} />
+                        <AdminStatusBadge status={detailData.effectivePlan.billingMethod} />
+                        <AdminEnvironmentBadge gatewayMode={detailData.user.gatewayMode} />
+                      </div>
+                    </div>
                   </div>
-                )}
-              </div>
+                </TabsContent>
+
+                <TabsContent value="forms" className="pt-3">
+                  {(!detailData.forms || detailData.forms.length === 0) ? (
+                    <div className="py-8 text-center text-slate-500 border border-slate-200 rounded-lg bg-slate-50">
+                      <FileText className="h-6 w-6 text-slate-400 mx-auto mb-1.5" />
+                      <p>No forms recorded for this user in the current scope.</p>
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto rounded-lg border border-slate-200">
+                      <table className="w-full text-left text-[11px]">
+                        <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                          <tr>
+                            <th className="py-2 px-3 font-semibold">Form Title</th>
+                            <th className="py-2 px-3 font-semibold">Status</th>
+                            <th className="py-2 px-3 font-semibold">Responses</th>
+                            <th className="py-2 px-3 font-semibold">Created</th>
+                            <th className="py-2 px-3 font-semibold text-right">Explorer</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {detailData.forms.map((frm) => (
+                            <tr key={frm.id}>
+                              <td className="py-2 px-3 font-semibold text-slate-900">{frm.title}</td>
+                              <td className="py-2 px-3"><AdminStatusBadge status={frm.status} /></td>
+                              <td className="py-2 px-3 font-semibold text-slate-900">{frm.responseCount}</td>
+                              <td className="py-2 px-3 text-slate-500">
+                                {new Date(frm.createdAt).toLocaleDateString()}
+                              </td>
+                              <td className="py-2 px-3 text-right">
+                                <Link
+                                  to={`/admin/responses?formId=${frm.id}`}
+                                  onClick={() => setSelectedUserId(null)}
+                                  className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-700 font-semibold"
+                                >
+                                  <span>Responses</span>
+                                  <ArrowUpRight className="h-3 w-3" />
+                                </Link>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </TabsContent>
+
+                <TabsContent value="responses" className="pt-3">
+                  {(!detailData.recentResponses || detailData.recentResponses.length === 0) ? (
+                    <div className="py-8 text-center text-slate-500 border border-slate-200 rounded-lg bg-slate-50">
+                      <Inbox className="h-6 w-6 text-slate-400 mx-auto mb-1.5" />
+                      <p>No submissions received for this user&apos;s scoped forms yet.</p>
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto rounded-lg border border-slate-200">
+                      <table className="w-full text-left text-[11px]">
+                        <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                          <tr>
+                            <th className="py-2 px-3 font-semibold">Response ID</th>
+                            <th className="py-2 px-3 font-semibold">Form</th>
+                            <th className="py-2 px-3 font-semibold">Submitted At</th>
+                            <th className="py-2 px-3 font-semibold text-right">Inspect</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {detailData.recentResponses.map((resp) => (
+                            <tr key={resp.id}>
+                              <td className="py-2 px-3 font-mono font-semibold text-slate-900">#{resp.id}</td>
+                              <td className="py-2 px-3 font-medium text-slate-900">{resp.formTitle}</td>
+                              <td className="py-2 px-3 text-slate-500">
+                                {new Date(resp.submittedAt).toLocaleString()}
+                              </td>
+                              <td className="py-2 px-3 text-right">
+                                <Link
+                                  to={`/admin/responses?formId=${resp.formId}`}
+                                  onClick={() => setSelectedUserId(null)}
+                                  className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-700 font-semibold"
+                                >
+                                  <span>Open</span>
+                                  <ArrowUpRight className="h-3 w-3" />
+                                </Link>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </TabsContent>
+
+                <TabsContent value="subscriptions" className="pt-3">
+                  {detailData.subscriptions.length === 0 ? (
+                    <p className="py-6 text-center text-slate-500 border border-slate-200 rounded-lg bg-slate-50">
+                      No subscription records in this scope.
+                    </p>
+                  ) : (
+                    <div className="overflow-x-auto rounded-lg border border-slate-200">
+                      <table className="w-full text-left text-[11px]">
+                        <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                          <tr>
+                            <th className="py-2 px-3 font-semibold">Plan</th>
+                            <th className="py-2 px-3 font-semibold">Method</th>
+                            <th className="py-2 px-3 font-semibold">Effective Status</th>
+                            <th className="py-2 px-3 font-semibold">Period End</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {detailData.subscriptions.map((sub) => (
+                            <tr key={sub.id}>
+                              <td className="py-2 px-3 font-semibold text-slate-900">{sub.planName}</td>
+                              <td className="py-2 px-3"><AdminStatusBadge status={sub.billingMethod} /></td>
+                              <td className="py-2 px-3"><AdminStatusBadge status={sub.effectiveStatus} /></td>
+                              <td className="py-2 px-3 text-slate-500">
+                                {sub.currentPeriodEnd ? new Date(sub.currentPeriodEnd).toLocaleDateString() : 'Lifetime'}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </TabsContent>
+
+                <TabsContent value="payments" className="pt-3">
+                  {detailData.payments.length === 0 ? (
+                    <p className="py-6 text-center text-slate-500 border border-slate-200 rounded-lg bg-slate-50">
+                      No payment records in this scope.
+                    </p>
+                  ) : (
+                    <div className="overflow-x-auto rounded-lg border border-slate-200">
+                      <table className="w-full text-left text-[11px]">
+                        <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                          <tr>
+                            <th className="py-2 px-3 font-semibold">Receipt</th>
+                            <th className="py-2 px-3 font-semibold">Plan</th>
+                            <th className="py-2 px-3 font-semibold">Amount</th>
+                            <th className="py-2 px-3 font-semibold">Status</th>
+                            <th className="py-2 px-3 font-semibold">Date</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {detailData.payments.map((pay) => (
+                            <tr key={pay.id}>
+                              <td className="py-2 px-3 font-mono text-slate-900">{pay.receiptNumber}</td>
+                              <td className="py-2 px-3 text-slate-900">{pay.planName}</td>
+                              <td className="py-2 px-3 font-bold text-slate-900">{pay.formattedAmount}</td>
+                              <td className="py-2 px-3"><AdminStatusBadge status={pay.status} /></td>
+                              <td className="py-2 px-3 text-slate-500">
+                                {new Date(pay.createdAt).toLocaleDateString()}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </TabsContent>
+              </Tabs>
             </div>
           ) : null}
         </DialogContent>

@@ -1,9 +1,9 @@
 const path = require('path');
-require('dotenv').config({ path: path.resolve(__dirname, '.env') });
+require('dotenv').config({ path: path.resolve(__dirname, '.env'), quiet: true });
 
-const app = require('./src/app');
+const { sanitizeDatabaseErrorMessage } = require('./src/config/dbConfig');
 const sequelize = require('./src/config/db');
-
+const app = require('./src/app');
 const runMigration = require('./src/config/migrate');
 
 const PORT = process.env.PORT || 5000;
@@ -12,14 +12,16 @@ async function startServer() {
   try {
     // Authenticate and test the database connection
     await sequelize.authenticate();
-    console.log(`[Database] ${sequelize.getDialect().toUpperCase()} connection established successfully.`);
+    const summary = sequelize.safeConfigSummary || { dialect: sequelize.getDialect() };
+    console.log(
+      `[Database] ${String(summary.dialect || sequelize.getDialect()).toUpperCase()} connection established successfully (${summary.database || summary.storage || 'default'}).`
+    );
 
-    // Create database tables if they do not exist
-    await sequelize.sync();
-    console.log('[Database] All models synchronized successfully.');
-
-    // Ensure database columns exist for existing tables
-    await runMigration();
+    // Run idempotent schema migrations and model synchronization cleanly when enabled
+    if (String(process.env.RUN_MIGRATIONS || '').trim().toLowerCase() !== 'false') {
+      await runMigration();
+      console.log('[Database] All models and schema migrations verified successfully.');
+    }
 
     // Start Express HTTP server (listen on PORT if not managed by Vercel serverless)
     const server = app.listen(PORT, () => {
@@ -54,8 +56,8 @@ async function startServer() {
       process.on('SIGINT', () => shutdown('SIGINT'));
     }
   } catch (error) {
-    console.error('[Database] Unable to connect or synchronize database:');
-    console.error(error.message);
+    console.error('[Database] Startup failed during database configuration, authentication, or migration:');
+    console.error(sanitizeDatabaseErrorMessage(error.message));
     if (!process.env.VERCEL) {
       process.exit(1);
     }

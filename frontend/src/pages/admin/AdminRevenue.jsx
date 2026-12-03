@@ -5,24 +5,30 @@ import AdminShell from '../../components/AdminShell';
 import {
   AdminStatCard,
   AdminStatusBadge,
+  AdminEnvironmentBadge,
   AdminLoadingState,
   AdminErrorState,
 } from '../../components/admin/AdminShared';
 import { adminService } from '../../services/adminService';
+import { useAdminScope } from '../../context/AdminScopeContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
 const AdminRevenue = () => {
+  const { scope, setAnalyticsMeta } = useAdminScope();
   const [overview, setOverview] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const loadData = async () => {
+  const loadData = async (targetScope = scope) => {
     setLoading(true);
     setError('');
     try {
-      const data = await adminService.getOverview();
+      const data = await adminService.getOverview({ scope: targetScope });
       setOverview(data);
+      if (data?.analyticsMeta) {
+        setAnalyticsMeta(data.analyticsMeta);
+      }
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load revenue breakdown.');
     } finally {
@@ -31,8 +37,8 @@ const AdminRevenue = () => {
   };
 
   useEffect(() => {
-    loadData();
-  }, []);
+    loadData(scope);
+  }, [scope]);
 
   const r = overview?.revenue || {};
   const p = overview?.payments || {};
@@ -41,9 +47,9 @@ const AdminRevenue = () => {
   return (
     <AdminShell
       title="Revenue Overview"
-      subtitle="Database-backed revenue breakdown separating gross captured collections from refunded adjustments."
+      subtitle={`Scoped captured vs refunded collections (${scope === 'live' ? 'Live Production Only' : scope === 'test' ? 'Test & Synthetic' : 'All Combined Audit'}).`}
       actions={
-        <Button variant="outline" size="sm" onClick={loadData} disabled={loading} className="h-9 text-xs">
+        <Button variant="outline" size="sm" onClick={() => loadData(scope)} disabled={loading} className="h-9 text-xs">
           <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${loading ? 'animate-spin' : ''}`} />
           Refresh Revenue
         </Button>
@@ -52,7 +58,7 @@ const AdminRevenue = () => {
       {loading && !overview ? (
         <AdminLoadingState label="Calculating verified revenue totals..." />
       ) : error ? (
-        <AdminErrorState message={error} onRetry={loadData} />
+        <AdminErrorState message={error} onRetry={() => loadData(scope)} />
       ) : (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -75,7 +81,7 @@ const AdminRevenue = () => {
               value={r.formattedNetRevenue || '₹0.00'}
               hint="Gross captured minus recorded refunds"
               icon={TrendingUp}
-              tone="indigo"
+              tone="blue"
             />
           </div>
 
@@ -85,7 +91,7 @@ const AdminRevenue = () => {
               value={r.formattedMonthlyRevenue || '₹0.00'}
               hint="Captured Pro Monthly payments"
               icon={Calendar}
-              tone="indigo"
+              tone="blue"
             />
             <AdminStatCard
               label="Yearly Plan Revenue"
@@ -110,13 +116,13 @@ const AdminRevenue = () => {
             />
           </div>
 
-          <Card className="border-[#E3DCFF] bg-white shadow-card">
+          <Card className="border-slate-200 bg-white shadow-sm rounded-xl">
             <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3">
               <div>
-                <CardTitle className="text-base font-bold text-[#19164B]">
+                <CardTitle className="text-base font-bold text-slate-900">
                   Recent Transactions
                 </CardTitle>
-                <CardDescription className="text-xs text-[#5E5B85]">
+                <CardDescription className="text-xs text-slate-500">
                   Latest payments ordered chronologically. Pending and failed charges are never counted toward collected revenue.
                 </CardDescription>
               </div>
@@ -129,34 +135,40 @@ const AdminRevenue = () => {
             </CardHeader>
             <CardContent className="pt-0">
               {recentTransactions.length === 0 ? (
-                <p className="py-8 text-center text-xs text-[#5E5B85]">No transactions recorded yet.</p>
+                <p className="py-8 text-center text-xs text-slate-500">
+                  {scope === 'live'
+                    ? 'No verified live production transactions recorded yet.'
+                    : 'No transactions recorded in this scope yet.'}
+                </p>
               ) : (
-                <div className="overflow-x-auto rounded-xl border border-[#E3DCFF]">
+                <div className="overflow-x-auto rounded-lg border border-slate-200">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#FAF9FF] text-[#5E5B85] border-b border-[#E3DCFF]">
+                    <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
                       <tr>
                         <th className="py-2.5 px-3 font-semibold">Receipt</th>
                         <th className="py-2.5 px-3 font-semibold">User</th>
                         <th className="py-2.5 px-3 font-semibold">Plan</th>
                         <th className="py-2.5 px-3 font-semibold">Method</th>
+                        <th className="py-2.5 px-3 font-semibold">Environment</th>
                         <th className="py-2.5 px-3 font-semibold">Amount</th>
                         <th className="py-2.5 px-3 font-semibold">Status</th>
                         <th className="py-2.5 px-3 font-semibold">Date</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#F1EEFF]">
+                    <tbody className="divide-y divide-slate-100">
                       {recentTransactions.map((tx) => (
-                        <tr key={tx.id} className="hover:bg-[#FAF9FF]/70">
-                          <td className="py-2.5 px-3 font-mono font-semibold text-[#19164B]">{tx.receiptNumber}</td>
+                        <tr key={tx.id} className="hover:bg-slate-50/70">
+                          <td className="py-2.5 px-3 font-mono font-semibold text-slate-900">{tx.receiptNumber}</td>
                           <td className="py-2.5 px-3">
-                            <div className="font-medium text-[#19164B]">{tx.user?.name || 'User'}</div>
-                            <div className="text-[11px] text-[#5E5B85]">{tx.user?.email || '—'}</div>
+                            <div className="font-medium text-slate-900">{tx.user?.name || 'User'}</div>
+                            <div className="text-[11px] text-slate-500">{tx.user?.email || '—'}</div>
                           </td>
-                          <td className="py-2.5 px-3 text-[#19164B]">{tx.planName}</td>
+                          <td className="py-2.5 px-3 text-slate-900">{tx.planName}</td>
                           <td className="py-2.5 px-3"><AdminStatusBadge status={tx.billingMethod} /></td>
-                          <td className="py-2.5 px-3 font-bold text-[#19164B]">{tx.formattedAmount}</td>
+                          <td className="py-2.5 px-3"><AdminEnvironmentBadge gatewayMode={tx.gatewayMode} /></td>
+                          <td className="py-2.5 px-3 font-bold text-slate-900">{tx.formattedAmount}</td>
                           <td className="py-2.5 px-3"><AdminStatusBadge status={tx.status} /></td>
-                          <td className="py-2.5 px-3 text-[#5E5B85]">{new Date(tx.createdAt).toLocaleDateString()}</td>
+                          <td className="py-2.5 px-3 text-slate-500">{new Date(tx.createdAt).toLocaleDateString()}</td>
                         </tr>
                       ))}
                     </tbody>

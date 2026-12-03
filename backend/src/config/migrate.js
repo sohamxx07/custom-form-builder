@@ -87,7 +87,7 @@ async function initSaaSFoundation() {
 
   // 2. Safe Grandfathering of Existing Users (Legacy Baseline)
   const existingUsers = await User.findAll({
-    attributes: ['id', 'email', 'name', 'createdAt'],
+    attributes: ['id', 'email', 'name', 'isTestRecord', 'gatewayMode', 'createdAt'],
   });
 
   let usersMigrated = 0;
@@ -127,6 +127,8 @@ async function initSaaSFoundation() {
         billingInterval: 'lifetime',
         currentPeriodStart: user.createdAt || new Date(),
         currentPeriodEnd: null,
+        isTestRecord: user.isTestRecord ?? null,
+        gatewayMode: user.gatewayMode || 'unknown',
       });
     }
 
@@ -265,20 +267,83 @@ async function runMigration() {
           updatedAt DATETIME NOT NULL
         );
       `);
+
+      // Add idempotent environment metadata columns & indexes for SQLite (safe defaults preserve unknown rows)
+      for (const tbl of ['users', 'subscriptions', 'payments', 'webhook_events']) {
+        const [tblExists] = await sequelize.query(
+          `SELECT name FROM sqlite_master WHERE type='table' AND name='${tbl}';`
+        );
+        if (tblExists && tblExists.length > 0) {
+          const [tblCols] = await sequelize.query(`PRAGMA table_info('${tbl}');`);
+          const colNames = (tblCols || []).map((c) => c.name);
+          if (!colNames.includes('isTestRecord')) {
+            await sequelize.query(`ALTER TABLE ${tbl} ADD COLUMN isTestRecord TINYINT(1) DEFAULT NULL;`);
+            console.log(`[Migration] Added "isTestRecord" column to ${tbl} table.`);
+          }
+          if (!colNames.includes('gatewayMode')) {
+            await sequelize.query(`ALTER TABLE ${tbl} ADD COLUMN gatewayMode VARCHAR(32) NOT NULL DEFAULT 'unknown';`);
+            console.log(`[Migration] Added "gatewayMode" column to ${tbl} table.`);
+          }
+          await sequelize.query(
+            `CREATE INDEX IF NOT EXISTS idx_${tbl}_env_scope ON ${tbl} (gatewayMode, isTestRecord);`
+          );
+        }
+      }
     } else if (sequelize.getDialect() === 'mysql') {
-      const [userRoleCols] = await sequelize.query(`
-        SELECT COLUMN_NAME
-        FROM INFORMATION_SCHEMA.COLUMNS
-        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'role';
-      `);
-      if (!userRoleCols || userRoleCols.length === 0) {
-        const [usersTableExists] = await sequelize.query(`
+      const mysqlEnsureColumn = async (tableName, columnName, columnDefSql) => {
+        const [tblExists] = await sequelize.query(`
           SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES
-          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users';
+          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '${tableName}';
         `);
-        if (usersTableExists && usersTableExists.length > 0) {
-          await sequelize.query("ALTER TABLE users ADD COLUMN role VARCHAR(50) NOT NULL DEFAULT 'user';");
-          console.log('[Migration] Added "role" column to MySQL users table.');
+        if (!tblExists || tblExists.length === 0) return;
+
+        const [cols] = await sequelize.query(`
+          SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '${tableName}' AND COLUMN_NAME = '${columnName}';
+        `);
+        if (!cols || cols.length === 0) {
+          await sequelize.query(`ALTER TABLE \`${tableName}\` ADD COLUMN \`${columnName}\` ${columnDefSql};`);
+          console.log(`[Migration] Added "${columnName}" column to MySQL ${tableName} table.`);
+        }
+      };
+
+      await mysqlEnsureColumn('forms', 'status', "VARCHAR(255) NOT NULL DEFAULT 'draft'");
+      await mysqlEnsureColumn('forms', 'slug', 'VARCHAR(255) NULL UNIQUE');
+      await mysqlEnsureColumn('forms', 'publishedAt', 'DATETIME NULL');
+      await mysqlEnsureColumn('forms', 'theme', 'JSON NULL');
+
+      await mysqlEnsureColumn('plans', 'razorpayPlanId', 'VARCHAR(255) NULL');
+
+      await mysqlEnsureColumn('users', 'googleId', 'VARCHAR(255) NULL UNIQUE');
+      await mysqlEnsureColumn('users', 'authProvider', "VARCHAR(50) NOT NULL DEFAULT 'local'");
+      await mysqlEnsureColumn('users', 'avatar', 'VARCHAR(500) NULL');
+      await mysqlEnsureColumn('users', 'role', "VARCHAR(50) NOT NULL DEFAULT 'user'");
+
+      await mysqlEnsureColumn('payments', 'razorpaySubscriptionId', 'VARCHAR(255) NULL');
+      await mysqlEnsureColumn('payments', 'billingMethod', 'VARCHAR(255) NULL');
+
+      await mysqlEnsureColumn('subscriptions', 'billingMethod', 'VARCHAR(255) NULL');
+      await mysqlEnsureColumn('subscriptions', 'gracePeriodEndsAt', 'DATETIME NULL');
+      await mysqlEnsureColumn('subscriptions', 'firstPaymentFailedAt', 'DATETIME NULL');
+
+      // Add idempotent environment metadata columns & indexes for MySQL (safe defaults preserve unknown rows)
+      for (const tbl of ['users', 'subscriptions', 'payments', 'webhook_events']) {
+        const [tblExists] = await sequelize.query(`
+          SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES
+          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '${tbl}';
+        `);
+        if (tblExists && tblExists.length > 0) {
+          await mysqlEnsureColumn(tbl, 'isTestRecord', 'TINYINT(1) NULL DEFAULT NULL');
+          await mysqlEnsureColumn(tbl, 'gatewayMode', "VARCHAR(32) NOT NULL DEFAULT 'unknown'");
+          const [idxExists] = await sequelize.query(`
+            SELECT INDEX_NAME FROM INFORMATION_SCHEMA.STATISTICS
+            WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '${tbl}' AND INDEX_NAME = 'idx_${tbl}_env_scope';
+          `);
+          if (!idxExists || idxExists.length === 0) {
+            await sequelize.query(
+              `CREATE INDEX \`idx_${tbl}_env_scope\` ON \`${tbl}\` (\`gatewayMode\`, \`isTestRecord\`);`
+            );
+          }
         }
       }
     }

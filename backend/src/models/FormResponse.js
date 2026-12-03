@@ -20,6 +20,16 @@ const FormResponse = sequelize.define(
     answers: {
       type: DataTypes.JSON,
       allowNull: false,
+      get() {
+        const rawValue = this.getDataValue('answers');
+        if (!rawValue) return {};
+        if (typeof rawValue === 'object') return rawValue;
+        try {
+          return JSON.parse(rawValue);
+        } catch (e) {
+          return rawValue;
+        }
+      },
     },
   },
   {

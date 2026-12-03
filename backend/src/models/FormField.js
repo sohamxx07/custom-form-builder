@@ -35,6 +35,16 @@ const FormField = sequelize.define(
     options: {
       type: DataTypes.JSON,
       allowNull: true,
+      get() {
+        const rawValue = this.getDataValue('options');
+        if (rawValue === undefined || rawValue === null) return rawValue;
+        if (typeof rawValue === 'object') return rawValue;
+        try {
+          return JSON.parse(rawValue);
+        } catch (e) {
+          return rawValue;
+        }
+      },
     },
     sortOrder: {
       type: DataTypes.INTEGER,

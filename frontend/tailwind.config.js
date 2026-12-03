@@ -16,7 +16,7 @@ export default {
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
-          dark: "#3730A3",
+          dark: "#1D4ED8",
         },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
@@ -43,16 +43,17 @@ export default {
           foreground: "hsl(var(--card-foreground))",
         },
         brand: {
-          primary: "#5428D8",       // Primary Violet
-          primaryHover: "#461EC0",  // Hover Violet
-          sidebar: "#21145C",       // Dark Sidebar / Navy Purple
-          lavender: "#F1EEFF",      // Lavender Background
-          blue: "#3978E8",          // Accent Blue
-          success: "#16A36A",       // Success Green
-          navy: "#19164B",          // Text Navy
-          border: "#E3DCFF",        // Subtle Lavender Border
-          surface: "#FFFFFF",       // Clean Card White
-          tint: "#FAF9FF",          // Lightly Tinted Card Surface
+          primary: "#2563EB",
+          primaryHover: "#1D4ED8",
+          sidebar: "#FFFFFF",
+          canvas: "#F8FAFC",
+          blue: "#2563EB",
+          success: "#16A34A",
+          ink: "#0F172A",
+          muted: "#475569",
+          border: "#E2E8F0",
+          surface: "#FFFFFF",
+          tint: "#F8FAFC",
         },
       },
       borderRadius: {
@@ -61,11 +62,11 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       boxShadow: {
-        'xs': '0 1px 2px 0 rgba(25, 22, 75, 0.05)',
-        '2xs': '0 1px 1px 0 rgba(25, 22, 75, 0.04)',
-        'brand': '0 10px 25px -5px rgba(84, 40, 216, 0.16), 0 8px 10px -6px rgba(84, 40, 216, 0.10)',
-        'brand-lg': '0 20px 35px -10px rgba(33, 20, 92, 0.25)',
-        'card': '0 4px 20px -4px rgba(33, 20, 92, 0.06), 0 1px 3px 0 rgba(84, 40, 216, 0.04)',
+        'xs': '0 1px 2px 0 rgba(15, 23, 42, 0.04)',
+        '2xs': '0 1px 1px 0 rgba(15, 23, 42, 0.03)',
+        'brand': '0 4px 12px -2px rgba(37, 99, 235, 0.14), 0 2px 4px -1px rgba(15, 23, 42, 0.06)',
+        'brand-lg': '0 12px 28px -8px rgba(15, 23, 42, 0.12), 0 4px 8px -4px rgba(15, 23, 42, 0.05)',
+        'card': '0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.04)',
       },
     },
   },

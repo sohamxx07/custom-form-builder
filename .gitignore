@@ -19,7 +19,11 @@ build/
 # SQLite Database & Local Data
 *.sqlite
 *.sqlite3
+*.sqlite-wal
+*.sqlite-shm
 *.db
+*.db-wal
+*.db-shm
 backend/database.sqlite
 
 # Backups & Disaster Recovery Archives
@@ -27,6 +31,9 @@ backups/
 */backups/
 *.sql.gz
 *.backup
+migration-report-*.json
+classification-report-*.json
+backend/reports/
 
 # Uploads & Temporary files
 uploads/

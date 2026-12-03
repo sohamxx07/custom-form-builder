@@ -1,4 +1,5 @@
 const {
+  User,
   Plan,
   UserUsage,
   Subscription,
@@ -7,6 +8,10 @@ const {
   WebhookEvent,
   sequelize,
 } = require('../models');
+const {
+  resolveNewBillingStamp,
+  mergeTrustedBillingStamp,
+} = require('./gatewayEnvironment');
 
 /**
  * Retrieves or initializes the default Free Plan.
@@ -92,6 +97,10 @@ async function getEffectiveSubscription(userId, { transaction = null, lock = fal
   let freeSub = subscriptions.find((s) => s.plan?.code === 'free' && s.status === 'active');
   if (!freeSub) {
     const freePlan = await getOrCreateFreePlan(transaction);
+    const userRecord = await User.findByPk(userId, {
+      attributes: ['id', 'isTestRecord', 'gatewayMode'],
+      transaction,
+    });
     freeSub = await Subscription.create(
       {
         userId,
@@ -100,6 +109,8 @@ async function getEffectiveSubscription(userId, { transaction = null, lock = fal
         billingInterval: 'lifetime',
         currentPeriodStart: new Date(),
         currentPeriodEnd: null,
+        isTestRecord: userRecord ? (userRecord.isTestRecord ?? null) : null,
+        gatewayMode: userRecord?.gatewayMode || 'unknown',
       },
       { transaction }
     );
@@ -315,6 +326,13 @@ async function activateSubscriptionFromPayment({
       periodEnd = endDate;
     }
 
+    const billingStamp = resolveNewBillingStamp({
+      razorpayPaymentId,
+      razorpayOrderId,
+      razorpaySubscriptionId: subscription.razorpaySubscriptionId,
+    });
+    const mergedSubStamp = mergeTrustedBillingStamp(subscription, billingStamp);
+
     // 1. Activate subscription & clear any past grace period
     subscription.status = 'active';
     subscription.currentPeriodStart = now;
@@ -323,6 +341,8 @@ async function activateSubscriptionFromPayment({
     subscription.cancelledAt = null;
     subscription.firstPaymentFailedAt = null;
     subscription.gracePeriodEndsAt = null;
+    subscription.isTestRecord = mergedSubStamp.isTestRecord;
+    subscription.gatewayMode = mergedSubStamp.gatewayMode;
     if (billingMethod) {
       subscription.billingMethod = billingMethod;
     }
@@ -354,13 +374,18 @@ async function activateSubscriptionFromPayment({
             billingMethod: effectiveBillingMethod,
             failureReason: null,
             capturedAt: capturedAt || new Date(),
+            isTestRecord: billingStamp.isTestRecord,
+            gatewayMode: billingStamp.gatewayMode,
           },
           { transaction: tx }
         );
       } else if (payment.status !== 'captured' && payment.status !== 'refunded') {
+        const mergedPayStamp = mergeTrustedBillingStamp(payment, billingStamp);
         payment.status = 'captured';
         payment.failureReason = null;
         payment.capturedAt = capturedAt || new Date();
+        payment.isTestRecord = mergedPayStamp.isTestRecord;
+        payment.gatewayMode = mergedPayStamp.gatewayMode;
         if (razorpayOrderId) payment.razorpayOrderId = razorpayOrderId;
         if (razorpaySignature) payment.razorpaySignature = razorpaySignature;
         if (method) payment.method = method;
@@ -427,6 +452,7 @@ async function processRazorpayWebhookEvent({ eventId, eventType, payload, transa
       };
     }
 
+    const webhookStamp = resolveNewBillingStamp({ eventId, payload });
     let affectedSubscription = null;
     let recordedPayment = null;
 
@@ -442,10 +468,16 @@ async function processRazorpayWebhookEvent({ eventId, eventType, payload, transa
           });
 
           if (affectedSubscription) {
+            const subStamp = mergeTrustedBillingStamp(
+              affectedSubscription,
+              resolveNewBillingStamp({ razorpaySubscriptionId: subData.id, eventId, payload })
+            );
             affectedSubscription.status = 'active';
             affectedSubscription.billingMethod = 'autopay';
             affectedSubscription.firstPaymentFailedAt = null;
             affectedSubscription.gracePeriodEndsAt = null;
+            affectedSubscription.isTestRecord = subStamp.isTestRecord;
+            affectedSubscription.gatewayMode = subStamp.gatewayMode;
             affectedSubscription.currentPeriodStart = subData.current_start
               ? new Date(subData.current_start * 1000)
               : new Date();
@@ -458,6 +490,13 @@ async function processRazorpayWebhookEvent({ eventId, eventType, payload, transa
             // Record payment if present in payload
             const paymentData = payload?.payment?.entity;
             if (paymentData && paymentData.id) {
+              const payStamp = resolveNewBillingStamp({
+                razorpayPaymentId: paymentData.id,
+                razorpayOrderId: paymentData.order_id,
+                razorpaySubscriptionId: subData.id,
+                eventId,
+                payload,
+              });
               const [pm, created] = await Payment.findOrCreate({
                 where: { razorpayPaymentId: paymentData.id },
                 defaults: {
@@ -474,14 +513,19 @@ async function processRazorpayWebhookEvent({ eventId, eventType, payload, transa
                   capturedAt: paymentData.created_at
                     ? new Date(paymentData.created_at * 1000)
                     : new Date(),
+                  isTestRecord: payStamp.isTestRecord,
+                  gatewayMode: payStamp.gatewayMode,
                 },
                 transaction: tx,
               });
 
               if (!created && pm.status !== 'captured' && pm.status !== 'refunded') {
+                const mergedPayStamp = mergeTrustedBillingStamp(pm, payStamp);
                 pm.status = 'captured';
                 pm.failureReason = null;
                 pm.billingMethod = 'autopay';
+                pm.isTestRecord = mergedPayStamp.isTestRecord;
+                pm.gatewayMode = mergedPayStamp.gatewayMode;
                 pm.capturedAt = paymentData.created_at
                   ? new Date(paymentData.created_at * 1000)
                   : new Date();
@@ -519,10 +563,16 @@ async function processRazorpayWebhookEvent({ eventId, eventType, payload, transa
               affectedSubscription.status === 'expired';
 
             if (!isTerminal) {
+              const subStamp = mergeTrustedBillingStamp(
+                affectedSubscription,
+                resolveNewBillingStamp({ razorpaySubscriptionId: subData.id, eventId, payload })
+              );
               affectedSubscription.status = 'active';
               affectedSubscription.billingMethod = 'autopay';
               affectedSubscription.firstPaymentFailedAt = null;
               affectedSubscription.gracePeriodEndsAt = null;
+              affectedSubscription.isTestRecord = subStamp.isTestRecord;
+              affectedSubscription.gatewayMode = subStamp.gatewayMode;
               affectedSubscription.currentPeriodStart = incomingStart;
               if (
                 incomingEnd &&
@@ -535,6 +585,13 @@ async function processRazorpayWebhookEvent({ eventId, eventType, payload, transa
             }
 
             if (paymentData && paymentData.id) {
+              const payStamp = resolveNewBillingStamp({
+                razorpayPaymentId: paymentData.id,
+                razorpayOrderId: paymentData.order_id,
+                razorpaySubscriptionId: subData.id,
+                eventId,
+                payload,
+              });
               const [pm, created] = await Payment.findOrCreate({
                 where: { razorpayPaymentId: paymentData.id },
                 defaults: {
@@ -551,14 +608,19 @@ async function processRazorpayWebhookEvent({ eventId, eventType, payload, transa
                   capturedAt: paymentData.created_at
                     ? new Date(paymentData.created_at * 1000)
                     : new Date(),
+                  isTestRecord: payStamp.isTestRecord,
+                  gatewayMode: payStamp.gatewayMode,
                 },
                 transaction: tx,
               });
 
               if (!created && pm.status !== 'captured' && pm.status !== 'refunded') {
+                const mergedPayStamp = mergeTrustedBillingStamp(pm, payStamp);
                 pm.status = 'captured';
                 pm.failureReason = null;
                 pm.billingMethod = 'autopay';
+                pm.isTestRecord = mergedPayStamp.isTestRecord;
+                pm.gatewayMode = mergedPayStamp.gatewayMode;
                 pm.capturedAt = paymentData.created_at
                   ? new Date(paymentData.created_at * 1000)
                   : new Date();
@@ -706,6 +768,13 @@ async function processRazorpayWebhookEvent({ eventId, eventType, payload, transa
           if (userId) {
             const resolvedBillingMethod =
               affectedSubscription?.billingMethod || (subRzpId ? 'autopay' : 'manual');
+            const payStamp = resolveNewBillingStamp({
+              razorpayPaymentId: paymentData.id,
+              razorpayOrderId: paymentData.order_id,
+              razorpaySubscriptionId: subRzpId,
+              eventId,
+              payload,
+            });
             const [pm, created] = await Payment.findOrCreate({
               where: { razorpayPaymentId: paymentData.id },
               defaults: {
@@ -722,14 +791,19 @@ async function processRazorpayWebhookEvent({ eventId, eventType, payload, transa
                 capturedAt: paymentData.created_at
                   ? new Date(paymentData.created_at * 1000)
                   : new Date(),
+                isTestRecord: payStamp.isTestRecord,
+                gatewayMode: payStamp.gatewayMode,
               },
               transaction: tx,
             });
 
             if (!created && pm.status !== 'captured' && pm.status !== 'refunded') {
+              const mergedPayStamp = mergeTrustedBillingStamp(pm, payStamp);
               pm.status = 'captured';
               pm.failureReason = null;
               pm.billingMethod = resolvedBillingMethod;
+              pm.isTestRecord = mergedPayStamp.isTestRecord;
+              pm.gatewayMode = mergedPayStamp.gatewayMode;
               pm.capturedAt = paymentData.created_at
                 ? new Date(paymentData.created_at * 1000)
                 : new Date();
@@ -800,6 +874,13 @@ async function processRazorpayWebhookEvent({ eventId, eventType, payload, transa
               'Payment processing failed';
             const resolvedBillingMethod =
               affectedSubscription?.billingMethod || (subRzpId ? 'autopay' : 'manual');
+            const payStamp = resolveNewBillingStamp({
+              razorpayPaymentId: paymentData.id,
+              razorpayOrderId: paymentData.order_id,
+              razorpaySubscriptionId: subRzpId,
+              eventId,
+              payload,
+            });
 
             const [pm, created] = await Payment.findOrCreate({
               where: { razorpayPaymentId: paymentData.id },
@@ -814,15 +895,20 @@ async function processRazorpayWebhookEvent({ eventId, eventType, payload, transa
                 method: paymentData.method || null,
                 billingMethod: resolvedBillingMethod,
                 failureReason,
+                isTestRecord: payStamp.isTestRecord,
+                gatewayMode: payStamp.gatewayMode,
               },
               transaction: tx,
             });
 
             // Status transition rule: captured or refunded payments must NEVER revert to failed
             if (!created && pm.status !== 'captured' && pm.status !== 'refunded') {
+              const mergedPayStamp = mergeTrustedBillingStamp(pm, payStamp);
               pm.status = 'failed';
               pm.failureReason = failureReason;
               pm.billingMethod = resolvedBillingMethod;
+              pm.isTestRecord = mergedPayStamp.isTestRecord;
+              pm.gatewayMode = mergedPayStamp.gatewayMode;
               if (paymentData.method) pm.method = paymentData.method;
               await pm.save({ transaction: tx });
             }
@@ -849,6 +935,12 @@ async function processRazorpayWebhookEvent({ eventId, eventType, payload, transa
             if (!targetSub && planCode) {
               const targetPlan = await Plan.findOne({ where: { code: planCode }, transaction: tx });
               if (targetPlan) {
+                const orderSubStamp = resolveNewBillingStamp({
+                  razorpayPaymentId: paymentData.id,
+                  razorpayOrderId: orderData.id,
+                  eventId,
+                  payload,
+                });
                 targetSub = await Subscription.create(
                   {
                     userId,
@@ -858,6 +950,8 @@ async function processRazorpayWebhookEvent({ eventId, eventType, payload, transa
                     billingMethod: 'manual',
                     currentPeriodStart: new Date(),
                     currentPeriodEnd: null,
+                    isTestRecord: orderSubStamp.isTestRecord,
+                    gatewayMode: orderSubStamp.gatewayMode,
                   },
                   { transaction: tx }
                 );
@@ -896,6 +990,8 @@ async function processRazorpayWebhookEvent({ eventId, eventType, payload, transa
         eventType,
         status: 'processed',
         payload,
+        isTestRecord: webhookStamp.isTestRecord,
+        gatewayMode: webhookStamp.gatewayMode,
       },
       { transaction: tx }
     );

@@ -1,27 +1,28 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight, AlertCircle, RefreshCw, Loader2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, AlertCircle, RefreshCw, Loader2, Inbox } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
-export const AdminStatCard = ({ label, value, hint, icon: Icon, tone = 'indigo' }) => {
+export const AdminStatCard = ({ label, value, hint, icon: Icon, tone = 'blue' }) => {
   const toneClasses = {
-    indigo: 'bg-[#F1EEFF] text-[#5428D8] border-[#DDD6FE]',
-    emerald: 'bg-[#ECFDF5] text-[#16A36A] border-[#16A36A]/25',
-    blue: 'bg-[#EFF6FF] text-[#3978E8] border-[#3978E8]/25',
+    indigo: 'bg-blue-50 text-blue-600 border-blue-200',
+    blue: 'bg-blue-50 text-blue-600 border-blue-200',
+    emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     amber: 'bg-amber-50 text-amber-700 border-amber-200',
     rose: 'bg-rose-50 text-rose-600 border-rose-200',
+    slate: 'bg-slate-100 text-slate-700 border-slate-200',
   };
 
   return (
-    <Card className="border-[#E3DCFF] bg-white shadow-card">
+    <Card className="border-slate-200 bg-white shadow-sm rounded-xl">
       <CardContent className="p-5 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#5E5B85]">{label}</p>
-          <p className="text-2xl font-black text-[#19164B] mt-1 truncate">{value}</p>
-          {hint && <p className="text-[11px] text-[#5E5B85] mt-1">{hint}</p>}
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
+          <p className="text-2xl font-bold text-slate-900 mt-1 truncate">{value}</p>
+          {hint && <p className="text-xs text-slate-500 mt-1">{hint}</p>}
         </div>
         {Icon && (
-          <div className={`h-10 w-10 rounded-xl border flex items-center justify-center shrink-0 ${toneClasses[tone] || toneClasses.indigo}`}>
+          <div className={`h-10 w-10 rounded-lg border flex items-center justify-center shrink-0 ${toneClasses[tone] || toneClasses.blue}`}>
             <Icon className="h-5 w-5" />
           </div>
         )}
@@ -33,11 +34,13 @@ export const AdminStatCard = ({ label, value, hint, icon: Icon, tone = 'indigo' 
 export const AdminStatusBadge = ({ status }) => {
   const s = String(status || '').toLowerCase();
   const map = {
-    active: 'bg-[#ECFDF5] text-[#16A36A] border-[#16A36A]/25',
-    captured: 'bg-[#ECFDF5] text-[#16A36A] border-[#16A36A]/25',
-    processed: 'bg-[#ECFDF5] text-[#16A36A] border-[#16A36A]/25',
-    manual: 'bg-[#F1EEFF] text-[#5428D8] border-[#DDD6FE]',
-    autopay: 'bg-[#EFF6FF] text-[#3978E8] border-[#3978E8]/25',
+    active: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    published: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    captured: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    processed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    manual: 'bg-blue-50 text-blue-700 border-blue-200',
+    autopay: 'bg-sky-50 text-sky-700 border-sky-200',
+    draft: 'bg-slate-100 text-slate-700 border-slate-200',
     pending: 'bg-amber-50 text-amber-700 border-amber-200',
     created: 'bg-amber-50 text-amber-700 border-amber-200',
     authorized: 'bg-blue-50 text-blue-700 border-blue-200',
@@ -46,12 +49,37 @@ export const AdminStatusBadge = ({ status }) => {
     cancelled: 'bg-rose-50 text-rose-700 border-rose-200',
     failed: 'bg-rose-50 text-rose-700 border-rose-200',
     expired: 'bg-slate-100 text-slate-600 border-slate-300',
-    refunded: 'bg-purple-50 text-purple-700 border-purple-200',
+    refunded: 'bg-slate-100 text-slate-700 border-slate-300',
   };
   const cls = map[s] || 'bg-slate-100 text-slate-700 border-slate-200';
   return (
-    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border ${cls}`}>
-      {status}
+    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold capitalize border ${cls}`}>
+      {String(status || '').replace(/_/g, ' ')}
+    </span>
+  );
+};
+
+export const AdminEnvironmentBadge = ({ gatewayMode }) => {
+  const mode = String(gatewayMode || 'unknown').toLowerCase();
+  const styles = {
+    live: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    test: 'bg-amber-50 text-amber-800 border-amber-200',
+    synthetic: 'bg-slate-100 text-slate-700 border-slate-300',
+    unknown: 'bg-slate-100 text-slate-600 border-slate-300',
+  };
+  const labels = {
+    live: 'Live',
+    test: 'Test Mode',
+    synthetic: 'Synthetic',
+    unknown: 'Unclassified',
+  };
+  return (
+    <span
+      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
+        styles[mode] || styles.unknown
+      }`}
+    >
+      {labels[mode] || 'Unclassified'}
     </span>
   );
 };
@@ -59,10 +87,10 @@ export const AdminStatusBadge = ({ status }) => {
 export const AdminPagination = ({ pagination, onPageChange, loading = false }) => {
   if (!pagination || pagination.totalPages <= 1) return null;
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 text-xs text-[#5E5B85]">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 text-xs text-slate-500">
       <div>
-        Showing page <strong className="text-[#19164B]">{pagination.page}</strong> of{' '}
-        <strong className="text-[#19164B]">{pagination.totalPages}</strong> ({pagination.total} total records)
+        Showing page <strong className="text-slate-900">{pagination.page}</strong> of{' '}
+        <strong className="text-slate-900">{pagination.totalPages}</strong> ({pagination.total} total records)
       </div>
       <div className="flex items-center gap-2">
         <Button
@@ -91,16 +119,16 @@ export const AdminPagination = ({ pagination, onPageChange, loading = false }) =
 };
 
 export const AdminLoadingState = ({ label = 'Loading administrator data...' }) => (
-  <Card className="border-[#E3DCFF] bg-white shadow-card">
-    <CardContent className="p-10 flex items-center justify-center gap-3 text-sm text-[#5E5B85]">
-      <Loader2 className="h-5 w-5 animate-spin text-[#5428D8]" />
+  <Card className="border-slate-200 bg-white shadow-sm rounded-xl">
+    <CardContent className="p-10 flex items-center justify-center gap-3 text-sm text-slate-500">
+      <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
       <span>{label}</span>
     </CardContent>
   </Card>
 );
 
 export const AdminErrorState = ({ message, onRetry }) => (
-  <Card className="border-rose-200 bg-rose-50/70 shadow-sm">
+  <Card className="border-rose-200 bg-rose-50/70 shadow-sm rounded-xl">
     <CardContent className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-rose-800">
       <div className="flex items-center gap-2.5">
         <AlertCircle className="h-4 w-4 text-rose-600 shrink-0" />
@@ -112,6 +140,17 @@ export const AdminErrorState = ({ message, onRetry }) => (
           Retry
         </Button>
       )}
+    </CardContent>
+  </Card>
+);
+
+export const AdminEmptyState = ({ icon: Icon = Inbox, title, description, action = null }) => (
+  <Card className="border-slate-200 bg-white shadow-sm rounded-xl">
+    <CardContent className="p-10 text-center space-y-2">
+      <Icon className="h-8 w-8 text-slate-400 mx-auto" />
+      <p className="text-sm font-semibold text-slate-900">{title}</p>
+      {description && <p className="text-xs text-slate-500 max-w-md mx-auto">{description}</p>}
+      {action && <div className="pt-2">{action}</div>}
     </CardContent>
   </Card>
 );

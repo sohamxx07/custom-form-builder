@@ -1,4 +1,84 @@
+const { Op } = require('sequelize');
 const { sanitizeForLog } = require('../middleware/errorMiddleware');
+const { parseAnswersSafely, maskAnswersObject } = require('./excelExportService');
+const { isEncryptedEnvelope, getMaskedValue, maskPan, maskAadhaar } = require('./crypto');
+const {
+  VALID_GATEWAY_MODES,
+  getTrustedGatewayMode,
+  isLiveGatewayConfigured,
+} = require('./gatewayEnvironment');
+
+const VALID_ANALYTICS_SCOPES = ['live', 'test', 'all'];
+
+/**
+ * Validates and resolves Super Admin analytics scope. Defaults strictly to 'live'.
+ * Returns null if an invalid scope value was explicitly provided.
+ */
+function parseAnalyticsScope(rawScope) {
+  if (rawScope === undefined || rawScope === null || String(rawScope).trim() === '') {
+    return 'live';
+  }
+  const normalized = String(rawScope).trim().toLowerCase();
+  return VALID_ANALYTICS_SCOPES.includes(normalized) ? normalized : null;
+}
+
+/**
+ * Builds SQLite & MySQL compatible Sequelize WHERE filter for a validated analytics scope.
+ * - 'live': strictly gatewayMode === 'live' AND isTestRecord === false (excludes test, synthetic, unknown)
+ * - 'test': gatewayMode IN ('test', 'synthetic') OR isTestRecord === true
+ * - 'all': unrestricted (returns empty filter)
+ */
+function buildScopeWhereClause(scope) {
+  if (scope === 'live') {
+    return {
+      [Op.and]: [
+        { gatewayMode: 'live' },
+        { isTestRecord: false },
+      ],
+    };
+  }
+  if (scope === 'test') {
+    return {
+      [Op.or]: [
+        { gatewayMode: { [Op.in]: ['test', 'synthetic'] } },
+        { isTestRecord: true },
+      ],
+    };
+  }
+  return {};
+}
+
+/**
+ * Counts rows per gatewayMode classification using aggregate GROUP BY across a Sequelize model.
+ */
+async function getModelClassificationCounts(Model, fnCol) {
+  const counts = { total: 0, live: 0, test: 0, synthetic: 0, unknown: 0 };
+  const rows = await Model.findAll({
+    attributes: [
+      'gatewayMode',
+      [fnCol('COUNT', fnCol('DISTINCT', Model.sequelize.col('id'))), 'cnt'],
+    ],
+    group: ['gatewayMode'],
+    raw: true,
+  });
+
+  for (const row of rows) {
+    const cnt = Number(row.cnt || 0);
+    const mode = VALID_GATEWAY_MODES.includes(row.gatewayMode) ? row.gatewayMode : 'unknown';
+    counts[mode] += cnt;
+    counts.total += cnt;
+  }
+  return counts;
+}
+
+function buildAnalyticsMeta(scope, classificationBreakdown = null) {
+  return {
+    scope,
+    liveGatewayConfigured: isLiveGatewayConfigured(),
+    currentGatewayMode: getTrustedGatewayMode(),
+    ...(classificationBreakdown ? { classificationBreakdown } : {}),
+  };
+}
 
 function formatPaise(amountPaise = 0) {
   return `₹${(Number(amountPaise || 0) / 100).toFixed(2)}`;
@@ -209,7 +289,72 @@ function sanitizeWebhookSummary(event) {
   };
 }
 
+/**
+ * Checks whether an individual model record matches the validated analytics scope.
+ */
+function doesRecordMatchScope(record, scope) {
+  if (scope === 'all') return true;
+  if (!record) return false;
+  const mode = String(record.gatewayMode || 'unknown').toLowerCase();
+  const isTest = record.isTestRecord;
+  if (scope === 'live') {
+    return mode === 'live' && isTest === false;
+  }
+  if (scope === 'test') {
+    return mode === 'test' || mode === 'synthetic' || isTest === true;
+  }
+  return false;
+}
+
+/**
+ * Sanitizes FormResponse answers for read-only admin viewing:
+ * masks PAN/Aadhaar fields and strips any raw encrypted envelope objects.
+ */
+function sanitizeAnswersForAdmin(rawAnswers, fields = []) {
+  const parsed = parseAnswersSafely(rawAnswers);
+  const masked = maskAnswersObject(parsed, fields);
+
+  const fieldByKey = new Map();
+  (fields || []).forEach((f) => {
+    if (f.id !== undefined && f.id !== null) fieldByKey.set(String(f.id), f);
+    if (f.label) fieldByKey.set(String(f.label).trim().toLowerCase(), f);
+    if (f.key) fieldByKey.set(String(f.key).trim().toLowerCase(), f);
+  });
+
+  const safe = {};
+  for (const [key, val] of Object.entries(masked)) {
+    const matchedField =
+      fieldByKey.get(String(key)) || fieldByKey.get(String(key).trim().toLowerCase()) || null;
+    const isPanField = matchedField?.type === 'pan' || /\bpan\b/i.test(String(key));
+    const isAadhaarField = matchedField?.type === 'aadhaar' || /\baadhaa?r\b/i.test(String(key));
+
+    if (isEncryptedEnvelope(val)) {
+      safe[key] = getMaskedValue(val, matchedField?.type) || '[Masked Sensitive Value]';
+    } else if (isPanField && typeof val === 'string' && val.trim() && !val.includes('****')) {
+      safe[key] = maskPan(val);
+    } else if (isAadhaarField && typeof val === 'string' && val.trim() && !val.includes('XXXX')) {
+      safe[key] = maskAadhaar(val);
+    } else if (val && typeof val === 'object' && !Array.isArray(val)) {
+      safe[key] = {
+        originalName: val.originalName || val.filename || 'Uploaded File',
+        mimetype: val.mimetype || '',
+        size: val.size || 0,
+        path: val.path || '',
+      };
+    } else {
+      safe[key] = val;
+    }
+  }
+  return safe;
+}
+
 module.exports = {
+  VALID_ANALYTICS_SCOPES,
+  parseAnalyticsScope,
+  buildScopeWhereClause,
+  doesRecordMatchScope,
+  getModelClassificationCounts,
+  buildAnalyticsMeta,
   formatPaise,
   resolveSubscriptionBillingMethod,
   resolvePaymentBillingMethod,
@@ -217,4 +362,5 @@ module.exports = {
   resolveEffectiveSubscriptionStatus,
   resolveUserPlanSnapshot,
   sanitizeWebhookSummary,
+  sanitizeAnswersForAdmin,
 };

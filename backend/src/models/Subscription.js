@@ -1,6 +1,6 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/db');
-const { VALID_GATEWAY_MODES, resolveNewBillingStamp } = require('../utils/gatewayEnvironment');
+const { VALID_GATEWAY_MODES, resolveNewBillingStamp, preventSyntheticDowngradeHook } = require('../utils/gatewayEnvironment');
 
 const Subscription = sequelize.define(
   'Subscription',
@@ -134,6 +134,9 @@ const Subscription = sequelize.define(
   {
     tableName: 'subscriptions',
     timestamps: true,
+    indexes: [
+      { name: 'idx_subscriptions_env_scope', fields: ['gatewayMode', 'isTestRecord'] },
+    ],
     hooks: {
       beforeCreate: (sub) => {
         if (sub.gatewayMode === 'unknown' || sub.isTestRecord === undefined) {
@@ -145,6 +148,9 @@ const Subscription = sequelize.define(
             sub.isTestRecord = stamp.isTestRecord;
           }
         }
+      },
+      beforeUpdate: (sub, options) => {
+        preventSyntheticDowngradeHook(sub, options);
       },
     },
   }
