@@ -179,7 +179,7 @@ const PricingPage = () => {
             },
           },
           theme: {
-            color: '#5428D8',
+            color: '#635BDB',
           },
         };
 
@@ -246,7 +246,7 @@ const PricingPage = () => {
             },
           },
           theme: {
-            color: '#5428D8',
+            color: '#635BDB',
           },
         };
 
@@ -323,26 +323,30 @@ const PricingPage = () => {
   };
 
   const pricingContent = (
-    <div className={`${isAuthenticated ? '' : 'min-h-screen bg-[#F1EEFF] py-12 px-4 sm:px-6 lg:px-8'}`}>
+    <div className={`${isAuthenticated ? '' : 'min-h-screen bg-[#F5F6FA] py-12 px-4 sm:px-6 lg:px-8'}`}>
       <div className="max-w-7xl mx-auto space-y-10">
         {/* Header Section */}
-        <div
-          className="relative rounded-3xl px-6 py-8 sm:px-10 sm:py-10 text-white overflow-hidden shadow-brand text-center"
-          style={{
-            background: 'linear-gradient(135deg, #21145C 0%, #5428D8 55%, #3978E8 100%)',
-          }}
-        >
-          <div className="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-white/10 blur-2xl pointer-events-none" />
-          <div className="relative z-10 max-w-3xl mx-auto space-y-3">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-white/15 border border-white/20 text-indigo-100">
-              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+        <div className="relative overflow-hidden rounded-2xl bg-[#14213D] border border-white/10 px-6 py-8 sm:px-10 sm:py-10 text-center text-white shadow-sm">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-20 -right-12 h-64 w-64 rounded-full blur-3xl opacity-35"
+            style={{ background: 'radial-gradient(circle, #635BDB 0%, transparent 70%)' }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-24 left-12 h-56 w-56 rounded-full blur-3xl opacity-25"
+            style={{ background: 'radial-gradient(circle, #20B8C5 0%, transparent 70%)' }}
+          />
+          <div className="relative max-w-3xl mx-auto space-y-3">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[#20B8C5]">
+              <Sparkles className="w-3.5 h-3.5 text-[#20B8C5]" />
               Simple, Transparent SaaS Pricing
             </span>
-            <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
+            <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-white">
               Plans built for creators, teams, and growing workspaces
             </h1>
-            <p className="text-indigo-100/90 text-sm sm:text-base leading-relaxed">
-              Start with our generous Free Plan providing 5 lifetime custom forms, or upgrade to Pro for unlimited forms, advanced themes, and priority capabilities.
+            <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
+              Start with our generous Free Plan providing 5 lifetime custom forms, or upgrade to Pro for unlimited forms, custom branding presets, and priority support.
             </p>
           </div>
         </div>
@@ -379,43 +383,43 @@ const PricingPage = () => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto items-stretch">
             {/* 1. Free Plan Card */}
-            <Card className="flex flex-col justify-between bg-white border-slate-200/90 rounded-3xl shadow-sm hover:shadow-md transition-all relative">
+            <Card className="flex flex-col justify-between bg-white border-[#E3E7F0] rounded-3xl shadow-card hover:shadow-card-hover transition-all relative">
               <CardHeader className="p-8 pb-4">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-xl font-bold text-slate-900">Free</CardTitle>
+                  <CardTitle className="text-xl font-bold text-[#172033]">Free</CardTitle>
                   {isCurrentPlan('free') && (
-                    <Badge variant="secondary" className="bg-slate-100 text-slate-700 border-slate-200 font-bold text-xs">
+                    <Badge variant="secondary" className="font-bold text-xs">
                       Current Plan
                     </Badge>
                   )}
                 </div>
-                <CardDescription className="text-xs text-slate-500 mt-1">
+                <CardDescription className="text-xs text-[#68738A] mt-1">
                   Ideal for personal projects, testing, and getting started.
                 </CardDescription>
 
                 <div className="pt-6 pb-2">
                   <div className="flex items-baseline space-x-1">
-                    <span className="text-4xl sm:text-5xl font-black text-slate-900">₹0</span>
-                    <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider">
+                    <span className="text-4xl sm:text-5xl font-black text-[#172033]">₹0</span>
+                    <span className="text-xs text-[#68738A] font-semibold uppercase tracking-wider">
                       / Forever
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-500 mt-1 font-medium">
+                  <p className="text-[11px] text-[#68738A] mt-1 font-medium">
                     Includes 5 lifetime custom forms
                   </p>
                 </div>
               </CardHeader>
 
               <CardContent className="p-8 pt-2 space-y-4">
-                <div className="h-px w-full bg-slate-100 mb-4" />
-                <ul className="space-y-3 text-xs text-slate-700">
+                <div className="h-px w-full bg-[#E3E7F0] mb-4" />
+                <ul className="space-y-3 text-xs text-[#172033]">
                   <li className="flex items-start space-x-3">
                     <Check className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
                     <span><strong>5 Lifetime Forms</strong> creation quota</span>
                   </li>
                   <li className="flex items-start space-x-3">
                     <Check className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                    <span><strong>AES-256-GCM Encryption</strong> on PAN & Aadhaar fields</span>
+                    <span><strong>AES-256-GCM Encryption</strong> on PAN &amp; Aadhaar fields</span>
                   </li>
                   <li className="flex items-start space-x-3">
                     <Check className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
@@ -427,9 +431,9 @@ const PricingPage = () => {
                   </li>
                   <li className="flex items-start space-x-3">
                     <Check className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                    <span>Live response analytics & CSV export</span>
+                    <span>Live response analytics &amp; CSV export</span>
                   </li>
-                  <li className="flex items-start space-x-3 text-slate-400">
+                  <li className="flex items-start space-x-3 text-[#68738A]">
                     <Info className="h-4 w-4 shrink-0 mt-0.5" />
                     <span>Deleting forms does not restore quota</span>
                   </li>
@@ -440,7 +444,7 @@ const PricingPage = () => {
                 {isAuthenticated ? (
                   <Button
                     variant="outline"
-                    className="w-full h-11 rounded-xl font-semibold border-slate-300 text-slate-700"
+                    className="w-full h-11 rounded-xl font-semibold"
                     disabled={isCurrentPlan('free')}
                     onClick={() => navigate('/dashboard')}
                   >
@@ -448,7 +452,7 @@ const PricingPage = () => {
                   </Button>
                 ) : (
                   <Link to="/register" className="w-full">
-                    <Button variant="outline" className="w-full h-11 rounded-xl font-semibold border-slate-300 text-slate-700 hover:bg-slate-50">
+                    <Button variant="outline" className="w-full h-11 rounded-xl font-semibold">
                       Get Started Free
                     </Button>
                   </Link>
@@ -457,75 +461,75 @@ const PricingPage = () => {
             </Card>
 
             {/* 2. Pro Monthly Card */}
-            <Card className="flex flex-col justify-between bg-white border-slate-200/90 rounded-3xl shadow-sm hover:shadow-md transition-all relative">
+            <Card className="flex flex-col justify-between bg-white border-[#E3E7F0] rounded-3xl shadow-card hover:shadow-card-hover transition-all relative">
               <CardHeader className="p-8 pb-4">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-xl font-bold text-slate-900">Pro Monthly</CardTitle>
+                  <CardTitle className="text-xl font-bold text-[#172033]">Pro Monthly</CardTitle>
                   {isCurrentPlan('pro_monthly') ? (
-                    <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 font-bold text-xs">
+                    <Badge variant="success" className="font-bold text-xs">
                       Current Plan
                     </Badge>
                   ) : (
-                    <Badge variant="secondary" className="bg-indigo-50 text-[#4F46E5] border-indigo-100 font-semibold text-xs">
+                    <Badge variant="brand" className="font-semibold text-xs">
                       Flexible
                     </Badge>
                   )}
                 </div>
-                <CardDescription className="text-xs text-slate-500 mt-1">
+                <CardDescription className="text-xs text-[#68738A] mt-1">
                   For active creators requiring unlimited forms and flexible billing.
                 </CardDescription>
 
                 <div className="pt-6 pb-2">
                   <div className="flex items-baseline space-x-1">
-                    <span className="text-4xl sm:text-5xl font-black text-slate-900">₹299</span>
-                    <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider">
+                    <span className="text-4xl sm:text-5xl font-black text-[#172033]">₹299</span>
+                    <span className="text-xs text-[#68738A] font-semibold uppercase tracking-wider">
                       / Month
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-500 mt-1 font-medium">
+                  <p className="text-[11px] text-[#68738A] mt-1 font-medium">
                     Available as one-time payment or auto-renewing AutoPay
                   </p>
                 </div>
               </CardHeader>
 
               <CardContent className="p-8 pt-2 space-y-4">
-                <div className="h-px w-full bg-slate-100 mb-4" />
-                <ul className="space-y-3 text-xs text-slate-700">
+                <div className="h-px w-full bg-[#E3E7F0] mb-4" />
+                <ul className="space-y-3 text-xs text-[#172033]">
                   <li className="flex items-start space-x-3">
-                    <Check className="h-4 w-4 text-[#4F46E5] shrink-0 mt-0.5" />
+                    <Check className="h-4 w-4 text-[#635BDB] shrink-0 mt-0.5" />
                     <span><strong>Unlimited Custom Forms</strong> — Zero creation caps</span>
                   </li>
                   <li className="flex items-start space-x-3">
-                    <Check className="h-4 w-4 text-[#4F46E5] shrink-0 mt-0.5" />
-                    <span><strong>Unlimited Responses</strong> & full CSV export</span>
+                    <Check className="h-4 w-4 text-[#635BDB] shrink-0 mt-0.5" />
+                    <span><strong>Unlimited Responses</strong> &amp; full CSV export</span>
                   </li>
                   <li className="flex items-start space-x-3">
-                    <Check className="h-4 w-4 text-[#4F46E5] shrink-0 mt-0.5" />
+                    <Check className="h-4 w-4 text-[#635BDB] shrink-0 mt-0.5" />
                     <span><strong>AES-256-GCM Encryption</strong> on sensitive data</span>
                   </li>
                   <li className="flex items-start space-x-3">
-                    <Check className="h-4 w-4 text-[#4F46E5] shrink-0 mt-0.5" />
-                    <span><strong>Premium Themes</strong> & custom color palettes</span>
+                    <Check className="h-4 w-4 text-[#635BDB] shrink-0 mt-0.5" />
+                    <span><strong>Premium Themes</strong> &amp; custom color palettes</span>
                   </li>
                   <li className="flex items-start space-x-3">
-                    <Check className="h-4 w-4 text-[#4F46E5] shrink-0 mt-0.5" />
+                    <Check className="h-4 w-4 text-[#635BDB] shrink-0 mt-0.5" />
                     <span>Priority email support</span>
                   </li>
                 </ul>
 
                 {/* Explicit Dual Billing Choice */}
-                <div className="pt-3 border-t border-slate-100 space-y-2">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <div className="pt-3 border-t border-[#E3E7F0] space-y-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#68738A]">
                     Select Billing Choice (Required)
                   </p>
 
                   {/* Choice 1: One-Time Manual Payment */}
                   <label
                     onClick={() => setBillingMethods((prev) => ({ ...prev, pro_monthly: 'manual' }))}
-                    className={`block p-3 rounded-2xl border text-left cursor-pointer transition-all ${
+                    className={`block p-3 rounded-xl border text-left cursor-pointer transition-all ${
                       billingMethods.pro_monthly === 'manual'
-                        ? 'border-[#5428D8] bg-[#F1EEFF] ring-1 ring-[#5428D8] shadow-xs'
-                        : 'border-[#E3DCFF] hover:border-[#5428D8]/40 bg-[#FAF9FF]'
+                        ? 'border-[#635BDB] bg-[#EEEAFE]/75 ring-1 ring-[#635BDB] shadow-xs'
+                        : 'border-[#E3E7F0] hover:border-[#635BDB]/50 bg-[#F5F6FA]'
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -535,15 +539,15 @@ const PricingPage = () => {
                           name="billing_pro_monthly"
                           checked={billingMethods.pro_monthly === 'manual'}
                           onChange={() => setBillingMethods((prev) => ({ ...prev, pro_monthly: 'manual' }))}
-                          className="text-[#5428D8] focus:ring-[#5428D8] h-3.5 w-3.5"
+                          className="accent-[#635BDB] h-3.5 w-3.5"
                         />
-                        <span className="text-xs font-bold text-[#19164B]">Manual Payment</span>
+                        <span className="text-xs font-bold text-[#172033]">Manual Payment</span>
                       </div>
                       <Badge variant="secondary" className="text-[10px] px-2 py-0 font-semibold">
                         One-Time
                       </Badge>
                     </div>
-                    <p className="text-[11px] text-[#5E5B85] mt-1 pl-6 leading-relaxed">
+                    <p className="text-[11px] text-[#68738A] mt-1 pl-6 leading-relaxed">
                       One-time payment. <strong>No automatic recurring bank debit.</strong> You must manually renew after 30 days to continue Pro access.
                     </p>
                   </label>
@@ -551,10 +555,10 @@ const PricingPage = () => {
                   {/* Choice 2: AutoPay Recurring Mandate */}
                   <label
                     onClick={() => setBillingMethods((prev) => ({ ...prev, pro_monthly: 'autopay' }))}
-                    className={`block p-3 rounded-2xl border text-left cursor-pointer transition-all ${
+                    className={`block p-3 rounded-xl border text-left cursor-pointer transition-all ${
                       billingMethods.pro_monthly === 'autopay'
-                        ? 'border-[#5428D8] bg-[#F1EEFF] ring-1 ring-[#5428D8] shadow-xs'
-                        : 'border-[#E3DCFF] hover:border-[#5428D8]/40 bg-[#FAF9FF]'
+                        ? 'border-[#635BDB] bg-[#EEEAFE]/75 ring-1 ring-[#635BDB] shadow-xs'
+                        : 'border-[#E3E7F0] hover:border-[#635BDB]/50 bg-[#F5F6FA]'
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -564,16 +568,16 @@ const PricingPage = () => {
                           name="billing_pro_monthly"
                           checked={billingMethods.pro_monthly === 'autopay'}
                           onChange={() => setBillingMethods((prev) => ({ ...prev, pro_monthly: 'autopay' }))}
-                          className="text-[#5428D8] focus:ring-[#5428D8] h-3.5 w-3.5"
+                          className="accent-[#635BDB] h-3.5 w-3.5"
                         />
-                        <span className="text-xs font-bold text-[#19164B]">AutoPay Mandate</span>
+                        <span className="text-xs font-bold text-[#172033]">AutoPay Mandate</span>
                       </div>
-                      <Badge className="text-[10px] px-2 py-0 font-semibold">
+                      <Badge variant="cyan" className="text-[10px] px-2 py-0 font-semibold">
                         Recurring
                       </Badge>
                     </div>
-                    <p className="text-[11px] text-[#5E5B85] mt-1 pl-6 leading-relaxed">
-                      Automatic recurring debits at ₹299/month after mandate authorization (UPI AutoPay or eligible card). Cancel anytime from Dashboard.
+                    <p className="text-[11px] text-[#68738A] mt-1 pl-6 leading-relaxed">
+                      Automatic recurring debits at ₹299/month after mandate authorization (pending Razorpay Subscriptions merchant activation).
                     </p>
                   </label>
                 </div>
@@ -587,7 +591,7 @@ const PricingPage = () => {
                     processingPlan === 'pro_monthly_autopay' ||
                     isCurrentPlan('pro_monthly')
                   }
-                  className="w-full h-11 rounded-xl font-semibold shadow-md shadow-[#5428D8]/20"
+                  className="w-full h-11 rounded-xl font-semibold"
                 >
                   {processingPlan?.startsWith('pro_monthly') ? (
                     <>
@@ -608,35 +612,36 @@ const PricingPage = () => {
             </Card>
 
             {/* 3. Pro Yearly Card (Featured) */}
-            <Card className="flex flex-col justify-between bg-white border-2 border-[#5428D8] rounded-3xl shadow-brand hover:shadow-brand-lg transition-all relative overflow-hidden">
+            <Card className="flex flex-col justify-between bg-white border-2 border-[#635BDB] rounded-3xl shadow-card-hover transition-all relative overflow-hidden">
               {/* Highlight ribbon */}
-              <div className="bg-gradient-to-r from-[#5428D8] to-[#3978E8] text-white text-[11px] font-extrabold uppercase tracking-widest text-center py-1.5 px-4 shadow-sm">
-                ⭐ Most Popular · Save 16% (2 Months Free)
+              <div className="bg-[#14213D] text-white text-[11px] font-bold uppercase tracking-wider text-center py-2 px-4 flex items-center justify-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#20B8C5]" />
+                <span>Most Popular · Save 16% (2 Months Free)</span>
               </div>
 
               <CardHeader className="p-8 pb-4">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-xl font-bold text-slate-900 flex items-center">
+                  <CardTitle className="text-xl font-bold text-[#172033] flex items-center">
                     Pro Yearly
                   </CardTitle>
                   {isCurrentPlan('pro_yearly') ? (
-                    <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 font-bold text-xs">
+                    <Badge variant="success" className="font-bold text-xs">
                       Current Plan
                     </Badge>
                   ) : (
-                    <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-xs border-0">
+                    <Badge variant="brand" className="font-bold text-xs">
                       Best Value
                     </Badge>
                   )}
                 </div>
-                <CardDescription className="text-xs text-slate-500 mt-1">
+                <CardDescription className="text-xs text-[#68738A] mt-1">
                   Maximum savings for power creators and professional organizations.
                 </CardDescription>
 
                 <div className="pt-6 pb-2">
                   <div className="flex items-baseline space-x-1">
-                    <span className="text-4xl sm:text-5xl font-black text-slate-900">₹2,999</span>
-                    <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider">
+                    <span className="text-4xl sm:text-5xl font-black text-[#172033]">₹2,999</span>
+                    <span className="text-xs text-[#68738A] font-semibold uppercase tracking-wider">
                       / Year
                     </span>
                   </div>
@@ -648,43 +653,43 @@ const PricingPage = () => {
               </CardHeader>
 
               <CardContent className="p-8 pt-2 space-y-4">
-                <div className="h-px w-full bg-slate-100 mb-4" />
-                <ul className="space-y-3 text-xs text-slate-700">
-                  <li className="flex items-start space-x-3 font-semibold text-slate-900">
-                    <Check className="h-4 w-4 text-[#4F46E5] shrink-0 mt-0.5" />
+                <div className="h-px w-full bg-[#E3E7F0] mb-4" />
+                <ul className="space-y-3 text-xs text-[#172033]">
+                  <li className="flex items-start space-x-3 font-semibold text-[#172033]">
+                    <Check className="h-4 w-4 text-[#635BDB] shrink-0 mt-0.5" />
                     <span><strong>Everything in Pro Monthly</strong></span>
                   </li>
                   <li className="flex items-start space-x-3">
-                    <Check className="h-4 w-4 text-[#4F46E5] shrink-0 mt-0.5" />
+                    <Check className="h-4 w-4 text-[#635BDB] shrink-0 mt-0.5" />
                     <span><strong>Unlimited Custom Forms</strong> without restrictions</span>
                   </li>
                   <li className="flex items-start space-x-3">
-                    <Check className="h-4 w-4 text-[#4F46E5] shrink-0 mt-0.5" />
+                    <Check className="h-4 w-4 text-[#635BDB] shrink-0 mt-0.5" />
                     <span><strong>AES-256-GCM Encryption</strong> on sensitive data</span>
                   </li>
                   <li className="flex items-start space-x-3">
-                    <Check className="h-4 w-4 text-[#4F46E5] shrink-0 mt-0.5" />
+                    <Check className="h-4 w-4 text-[#635BDB] shrink-0 mt-0.5" />
                     <span>Unlimited responses and high-volume data collection</span>
                   </li>
                   <li className="flex items-start space-x-3">
-                    <Check className="h-4 w-4 text-[#4F46E5] shrink-0 mt-0.5" />
-                    <span>Priority email support & early feature access</span>
+                    <Check className="h-4 w-4 text-[#635BDB] shrink-0 mt-0.5" />
+                    <span>Priority email support &amp; early feature access</span>
                   </li>
                 </ul>
 
                 {/* Explicit Dual Billing Choice */}
-                <div className="pt-3 border-t border-slate-100 space-y-2">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <div className="pt-3 border-t border-[#E3E7F0] space-y-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#68738A]">
                     Select Billing Choice (Required)
                   </p>
 
                   {/* Choice 1: One-Time Manual Payment */}
                   <label
                     onClick={() => setBillingMethods((prev) => ({ ...prev, pro_yearly: 'manual' }))}
-                    className={`block p-3 rounded-2xl border text-left cursor-pointer transition-all ${
+                    className={`block p-3 rounded-xl border text-left cursor-pointer transition-all ${
                       billingMethods.pro_yearly === 'manual'
-                        ? 'border-[#5428D8] bg-[#F1EEFF] ring-1 ring-[#5428D8] shadow-xs'
-                        : 'border-[#E3DCFF] hover:border-[#5428D8]/40 bg-[#FAF9FF]'
+                        ? 'border-[#635BDB] bg-[#EEEAFE]/75 ring-1 ring-[#635BDB] shadow-xs'
+                        : 'border-[#E3E7F0] hover:border-[#635BDB]/50 bg-[#F5F6FA]'
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -694,15 +699,15 @@ const PricingPage = () => {
                           name="billing_pro_yearly"
                           checked={billingMethods.pro_yearly === 'manual'}
                           onChange={() => setBillingMethods((prev) => ({ ...prev, pro_yearly: 'manual' }))}
-                          className="text-[#5428D8] focus:ring-[#5428D8] h-3.5 w-3.5"
+                          className="accent-[#635BDB] h-3.5 w-3.5"
                         />
-                        <span className="text-xs font-bold text-[#19164B]">Manual Payment</span>
+                        <span className="text-xs font-bold text-[#172033]">Manual Payment</span>
                       </div>
                       <Badge variant="secondary" className="text-[10px] px-2 py-0 font-semibold">
                         One-Time
                       </Badge>
                     </div>
-                    <p className="text-[11px] text-[#5E5B85] mt-1 pl-6 leading-relaxed">
+                    <p className="text-[11px] text-[#68738A] mt-1 pl-6 leading-relaxed">
                       One-time payment of ₹2,999. <strong>No automatic recurring bank debit.</strong> You must manually renew after 1 year to continue Pro access.
                     </p>
                   </label>
@@ -710,10 +715,10 @@ const PricingPage = () => {
                   {/* Choice 2: AutoPay Recurring Mandate */}
                   <label
                     onClick={() => setBillingMethods((prev) => ({ ...prev, pro_yearly: 'autopay' }))}
-                    className={`block p-3 rounded-2xl border text-left cursor-pointer transition-all ${
+                    className={`block p-3 rounded-xl border text-left cursor-pointer transition-all ${
                       billingMethods.pro_yearly === 'autopay'
-                        ? 'border-[#5428D8] bg-[#F1EEFF] ring-1 ring-[#5428D8] shadow-xs'
-                        : 'border-[#E3DCFF] hover:border-[#5428D8]/40 bg-[#FAF9FF]'
+                        ? 'border-[#635BDB] bg-[#EEEAFE]/75 ring-1 ring-[#635BDB] shadow-xs'
+                        : 'border-[#E3E7F0] hover:border-[#635BDB]/50 bg-[#F5F6FA]'
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -723,16 +728,16 @@ const PricingPage = () => {
                           name="billing_pro_yearly"
                           checked={billingMethods.pro_yearly === 'autopay'}
                           onChange={() => setBillingMethods((prev) => ({ ...prev, pro_yearly: 'autopay' }))}
-                          className="text-[#5428D8] focus:ring-[#5428D8] h-3.5 w-3.5"
+                          className="accent-[#635BDB] h-3.5 w-3.5"
                         />
-                        <span className="text-xs font-bold text-[#19164B]">AutoPay Mandate</span>
+                        <span className="text-xs font-bold text-[#172033]">AutoPay Mandate</span>
                       </div>
-                      <Badge className="text-[10px] px-2 py-0 font-semibold">
+                      <Badge variant="cyan" className="text-[10px] px-2 py-0 font-semibold">
                         Recurring
                       </Badge>
                     </div>
-                    <p className="text-[11px] text-[#5E5B85] mt-1 pl-6 leading-relaxed">
-                      Automatic annual recurring debits at ₹2,999/year after mandate approval (UPI AutoPay or eligible card). Cancel anytime from Dashboard.
+                    <p className="text-[11px] text-[#68738A] mt-1 pl-6 leading-relaxed">
+                      Automatic annual recurring debits at ₹2,999/year after mandate approval (pending Razorpay Subscriptions merchant activation).
                     </p>
                   </label>
                 </div>
@@ -746,7 +751,7 @@ const PricingPage = () => {
                     processingPlan === 'pro_yearly_autopay' ||
                     isCurrentPlan('pro_yearly')
                   }
-                  className="w-full h-11 rounded-xl font-semibold bg-gradient-to-r from-[#5428D8] to-[#3978E8] hover:brightness-110 text-white shadow-lg shadow-[#5428D8]/25"
+                  className="w-full h-11 rounded-xl font-semibold"
                 >
                   {processingPlan?.startsWith('pro_yearly') ? (
                     <>
@@ -771,71 +776,71 @@ const PricingPage = () => {
         {/* Feature Comparison Table */}
         <div className="max-w-5xl mx-auto pt-10">
           <div className="text-center mb-8">
-            <h2 className="text-2xl font-bold text-slate-900">Compare Plans & Features</h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            <h2 className="text-2xl font-bold text-[#172033]">Compare Plans &amp; Features</h2>
+            <p className="text-xs sm:text-sm text-[#68738A] mt-1">
               Detailed breakdown of allowances and capabilities across all subscription tiers.
             </p>
           </div>
 
-          <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-3xl border border-[#E3E7F0] shadow-card overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50/80">
-                    <th className="py-4 px-6 font-bold text-slate-700 w-2/5">Feature</th>
-                    <th className="py-4 px-6 font-bold text-slate-700 text-center w-1/5">Free</th>
-                    <th className="py-4 px-6 font-bold text-[#4F46E5] text-center w-1/5">Pro Monthly</th>
-                    <th className="py-4 px-6 font-bold text-[#4F46E5] text-center w-1/5">Pro Yearly</th>
+                  <tr className="border-b border-[#E3E7F0] bg-[#F5F6FA]">
+                    <th className="py-4 px-6 font-bold text-[#172033] w-2/5">Feature</th>
+                    <th className="py-4 px-6 font-bold text-[#68738A] text-center w-1/5">Free</th>
+                    <th className="py-4 px-6 font-bold text-[#635BDB] text-center w-1/5">Pro Monthly</th>
+                    <th className="py-4 px-6 font-bold text-[#4B42B8] text-center w-1/5">Pro Yearly</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#E3E7F0]/70">
                   <tr>
-                    <td className="py-4 px-6 font-semibold text-slate-800">Lifetime Form Creations</td>
-                    <td className="py-4 px-6 text-center text-slate-600 font-medium">5 Forms Total</td>
+                    <td className="py-4 px-6 font-semibold text-[#172033]">Lifetime Form Creations</td>
+                    <td className="py-4 px-6 text-center text-[#68738A] font-medium">5 Forms Total</td>
                     <td className="py-4 px-6 text-center text-emerald-600 font-bold">Unlimited</td>
                     <td className="py-4 px-6 text-center text-emerald-600 font-bold">Unlimited</td>
                   </tr>
                   <tr>
-                    <td className="py-4 px-6 font-semibold text-slate-800">Deleting Forms Policy</td>
-                    <td className="py-4 px-6 text-center text-slate-500">Does not restore quota</td>
-                    <td className="py-4 px-6 text-center text-slate-500">N/A (Unlimited)</td>
-                    <td className="py-4 px-6 text-center text-slate-500">N/A (Unlimited)</td>
+                    <td className="py-4 px-6 font-semibold text-[#172033]">Deleting Forms Policy</td>
+                    <td className="py-4 px-6 text-center text-[#68738A]">Does not restore quota</td>
+                    <td className="py-4 px-6 text-center text-[#68738A]">N/A (Unlimited)</td>
+                    <td className="py-4 px-6 text-center text-[#68738A]">N/A (Unlimited)</td>
                   </tr>
                   <tr>
-                    <td className="py-4 px-6 font-semibold text-slate-800">Field-Level Data Encryption</td>
-                    <td className="py-4 px-6 text-center text-slate-700">AES-256-GCM Included</td>
-                    <td className="py-4 px-6 text-center text-slate-700">AES-256-GCM Included</td>
-                    <td className="py-4 px-6 text-center text-slate-700">AES-256-GCM Included</td>
+                    <td className="py-4 px-6 font-semibold text-[#172033]">Field-Level Data Encryption</td>
+                    <td className="py-4 px-6 text-center text-[#172033]">AES-256-GCM Included</td>
+                    <td className="py-4 px-6 text-center text-[#172033]">AES-256-GCM Included</td>
+                    <td className="py-4 px-6 text-center text-[#172033]">AES-256-GCM Included</td>
                   </tr>
                   <tr>
-                    <td className="py-4 px-6 font-semibold text-slate-800">Respondent Submissions</td>
-                    <td className="py-4 px-6 text-center text-slate-700">Unlimited</td>
+                    <td className="py-4 px-6 font-semibold text-[#172033]">Respondent Submissions</td>
+                    <td className="py-4 px-6 text-center text-[#172033]">Unlimited</td>
                     <td className="py-4 px-6 text-center text-emerald-600 font-bold">Unlimited</td>
                     <td className="py-4 px-6 text-center text-emerald-600 font-bold">Unlimited</td>
                   </tr>
                   <tr>
-                    <td className="py-4 px-6 font-semibold text-slate-800">Export Responses (CSV)</td>
+                    <td className="py-4 px-6 font-semibold text-[#172033]">Export Responses (CSV)</td>
                     <td className="py-4 px-6 text-center text-emerald-600 font-bold">✓</td>
                     <td className="py-4 px-6 text-center text-emerald-600 font-bold">✓</td>
                     <td className="py-4 px-6 text-center text-emerald-600 font-bold">✓</td>
                   </tr>
                   <tr>
-                    <td className="py-4 px-6 font-semibold text-slate-800">Theme Styling & Presets</td>
-                    <td className="py-4 px-6 text-center text-slate-600">Standard Presets</td>
-                    <td className="py-4 px-6 text-center text-emerald-600 font-bold">Full Presets & Themes</td>
-                    <td className="py-4 px-6 text-center text-emerald-600 font-bold">Full Presets & Themes</td>
+                    <td className="py-4 px-6 font-semibold text-[#172033]">Theme Styling &amp; Presets</td>
+                    <td className="py-4 px-6 text-center text-[#68738A]">Standard Presets</td>
+                    <td className="py-4 px-6 text-center text-emerald-600 font-bold">Full Presets &amp; Themes</td>
+                    <td className="py-4 px-6 text-center text-emerald-600 font-bold">Full Presets &amp; Themes</td>
                   </tr>
                   <tr>
-                    <td className="py-4 px-6 font-semibold text-slate-800">Customer Support</td>
-                    <td className="py-4 px-6 text-center text-slate-600">Standard</td>
-                    <td className="py-4 px-6 text-center text-slate-900 font-semibold">Priority Email</td>
-                    <td className="py-4 px-6 text-center text-slate-900 font-semibold">Priority Email</td>
+                    <td className="py-4 px-6 font-semibold text-[#172033]">Customer Support</td>
+                    <td className="py-4 px-6 text-center text-[#68738A]">Standard</td>
+                    <td className="py-4 px-6 text-center text-[#172033] font-semibold">Priority Email</td>
+                    <td className="py-4 px-6 text-center text-[#172033] font-semibold">Priority Email</td>
                   </tr>
                   <tr>
-                    <td className="py-4 px-6 font-semibold text-slate-800">Billing Cycle</td>
-                    <td className="py-4 px-6 text-center text-slate-500">None (Free)</td>
-                    <td className="py-4 px-6 text-center text-slate-700">Monthly Recurring</td>
-                    <td className="py-4 px-6 text-center text-slate-700">Yearly Recurring</td>
+                    <td className="py-4 px-6 font-semibold text-[#172033]">Billing Cycle</td>
+                    <td className="py-4 px-6 text-center text-[#68738A]">None (Free)</td>
+                    <td className="py-4 px-6 text-center text-[#172033]">Monthly Recurring</td>
+                    <td className="py-4 px-6 text-center text-[#172033]">Yearly Recurring</td>
                   </tr>
                 </tbody>
               </table>
@@ -844,34 +849,34 @@ const PricingPage = () => {
         </div>
 
         {/* Security & FAQ Section */}
-        <div className="max-w-4xl mx-auto pt-8 border-t border-slate-200">
+        <div className="max-w-4xl mx-auto pt-8 border-t border-[#E3E7F0]">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
-            <div className="p-4 rounded-2xl bg-white border border-slate-200/80">
-              <div className="h-10 w-10 mx-auto rounded-xl bg-indigo-50 text-[#4F46E5] flex items-center justify-center mb-2">
+            <div className="p-4 rounded-2xl bg-white border border-[#E3E7F0] shadow-card">
+              <div className="h-10 w-10 mx-auto rounded-xl bg-[#EEEAFE] text-[#635BDB] border border-[#DDD5FA] flex items-center justify-center mb-2">
                 <Shield className="h-5 w-5" />
               </div>
-              <h4 className="text-xs font-bold text-slate-900">Enterprise Security</h4>
-              <p className="text-[11px] text-slate-500 mt-1">
+              <h4 className="text-xs font-bold text-[#172033]">Enterprise Security</h4>
+              <p className="text-[11px] text-[#68738A] mt-1">
                 AES-256-GCM authenticated encryption protects PAN and Aadhaar records in your database.
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-white border border-slate-200/80">
-              <div className="h-10 w-10 mx-auto rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-2">
+            <div className="p-4 rounded-2xl bg-white border border-[#E3E7F0] shadow-card">
+              <div className="h-10 w-10 mx-auto rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mb-2">
                 <Lock className="h-5 w-5" />
               </div>
-              <h4 className="text-xs font-bold text-slate-900">Secure Payments</h4>
-              <p className="text-[11px] text-slate-500 mt-1">
+              <h4 className="text-xs font-bold text-[#172033]">Secure Payments</h4>
+              <p className="text-[11px] text-[#68738A] mt-1">
                 Processed via Razorpay with encrypted payment signatures and instant webhook synchronization.
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-white border border-slate-200/80">
-              <div className="h-10 w-10 mx-auto rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-2">
+            <div className="p-4 rounded-2xl bg-white border border-[#E3E7F0] shadow-card">
+              <div className="h-10 w-10 mx-auto rounded-xl bg-[#E7F8FA] text-[#117A84] border border-[#B9ECEF] flex items-center justify-center mb-2">
                 <Calendar className="h-5 w-5" />
               </div>
-              <h4 className="text-xs font-bold text-slate-900">Cancel Anytime</h4>
-              <p className="text-[11px] text-slate-500 mt-1">
+              <h4 className="text-xs font-bold text-[#172033]">Cancel Anytime</h4>
+              <p className="text-[11px] text-[#68738A] mt-1">
                 No long-term contracts. Your Pro subscription remains active until the end of your billing cycle.
               </p>
             </div>
@@ -892,7 +897,7 @@ const PricingPage = () => {
                   ? 'bg-amber-50 text-amber-600 border border-amber-100'
                   : noticeModal.type === 'error'
                   ? 'bg-rose-50 text-rose-600 border border-rose-100'
-                  : 'bg-indigo-50 text-[#4F46E5] border border-indigo-100'
+                  : 'bg-[#EEEAFE] text-[#635BDB] border border-[#DDD5FA]'
               }`}
             >
               {noticeModal.type === 'warning' ? (
@@ -903,10 +908,10 @@ const PricingPage = () => {
                 <Info className="h-6 w-6" />
               )}
             </div>
-            <DialogTitle className="text-lg font-bold text-slate-900">
+            <DialogTitle className="text-lg font-bold text-[#172033]">
               {noticeModal.title}
             </DialogTitle>
-            <DialogDescription className="text-xs text-slate-600 leading-relaxed mt-2">
+            <DialogDescription className="text-xs text-[#68738A] leading-relaxed mt-2">
               {noticeModal.message}
             </DialogDescription>
           </DialogHeader>
@@ -931,16 +936,16 @@ const PricingPage = () => {
           <div className="h-14 w-14 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center mx-auto mb-3 shadow-xs">
             <Sparkles className="h-7 w-7" />
           </div>
-          <DialogTitle className="text-xl font-extrabold text-slate-900">
+          <DialogTitle className="text-xl font-extrabold text-[#172033]">
             Welcome to CloudForms Pro!
           </DialogTitle>
-          <DialogDescription className="text-xs text-slate-600 mt-2 leading-relaxed">
+          <DialogDescription className="text-xs text-[#68738A] mt-2 leading-relaxed">
             Your payment was successfully verified and your <strong>{successModal.planName}</strong> is now active. Your workspace has been upgraded to unlimited form creation.
           </DialogDescription>
 
           <DialogFooter className="mt-6 sm:justify-center">
             <Button
-              className="text-xs h-10 px-6 rounded-xl font-semibold shadow-md shadow-[#5428D8]/20"
+              className="text-xs h-10 px-6 rounded-lg font-semibold"
               onClick={() => {
                 setSuccessModal({ open: false, planName: '' });
                 navigate('/dashboard');

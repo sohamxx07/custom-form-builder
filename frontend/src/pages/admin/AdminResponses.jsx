@@ -169,20 +169,20 @@ const AdminResponses = () => {
         </Button>
       }
     >
-      <div className="rounded-xl border border-blue-200 bg-blue-50/70 px-4 py-2.5 text-xs text-blue-900 flex items-center gap-2 font-medium">
-        <ShieldCheck className="h-4 w-4 shrink-0 text-blue-600" />
+      <div className="rounded-xl border border-[#B9ECEF] bg-[#E7F8FA]/80 px-4 py-2.5 text-xs text-[#172033] flex items-center gap-2 font-medium">
+        <ShieldCheck className="h-4 w-4 shrink-0 text-[#117A84]" />
         <span>
           Privacy protection active: Encrypted PAN and Aadhaar fields remain strictly masked and are never decrypted in Super Admin view.
         </span>
       </div>
 
       {/* Filters Card */}
-      <Card className="border-slate-200 bg-white shadow-sm rounded-xl">
+      <Card className="border-[#E3E7F0] bg-white shadow-card rounded-xl">
         <CardContent className="p-4 space-y-3">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1 max-w-md">
               <div className="relative flex-1">
-                <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="h-4 w-4 text-[#68738A] absolute left-3 top-1/2 -translate-y-1/2" />
                 <Input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -199,7 +199,7 @@ const AdminResponses = () => {
               <select
                 value={formFilter}
                 onChange={(e) => setFormFilter(e.target.value)}
-                className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 max-w-[220px] focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                className="h-9 rounded-lg border border-[#E3E7F0] bg-white px-3 text-xs font-medium text-[#172033] max-w-[220px] focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
                 aria-label="Filter by form"
               >
                 <option value="all">All Forms</option>
@@ -213,7 +213,7 @@ const AdminResponses = () => {
               <select
                 value={creatorFilter}
                 onChange={(e) => setCreatorFilter(e.target.value)}
-                className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 max-w-[220px] focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                className="h-9 rounded-lg border border-[#E3E7F0] bg-white px-3 text-xs font-medium text-[#172033] max-w-[220px] focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
                 aria-label="Filter by creator"
               >
                 <option value="all">All Creators</option>
@@ -226,35 +226,35 @@ const AdminResponses = () => {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E3E7F0] text-xs">
             <div className="flex flex-wrap items-center gap-2">
-              <label className="text-slate-600 font-medium flex items-center gap-1.5">
+              <label className="text-[#68738A] font-medium flex items-center gap-1.5">
                 <span>From:</span>
                 <input
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="h-8 rounded-lg border border-slate-200 px-2 text-xs text-slate-900"
+                  className="h-8 rounded-lg border border-[#E3E7F0] px-2 text-xs text-[#172033]"
                 />
               </label>
-              <label className="text-slate-600 font-medium flex items-center gap-1.5">
+              <label className="text-[#68738A] font-medium flex items-center gap-1.5">
                 <span>To:</span>
                 <input
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="h-8 rounded-lg border border-slate-200 px-2 text-xs text-slate-900"
+                  className="h-8 rounded-lg border border-[#E3E7F0] px-2 text-xs text-[#172033]"
                 />
               </label>
               {(formFilter !== 'all' || creatorFilter !== 'all' || startDate || endDate || search) && (
-                <Button type="button" variant="ghost" size="sm" onClick={resetFilters} className="h-8 text-xs text-blue-600">
+                <Button type="button" variant="ghost" size="sm" onClick={resetFilters} className="h-8 text-xs text-[#635BDB]">
                   Reset Filters
                 </Button>
               )}
             </div>
 
-            <div className="text-xs text-slate-500">
-              Total matching responses: <strong className="text-slate-900">{pagination.total ?? 0}</strong>
+            <div className="text-xs text-[#68738A]">
+              Total matching responses: <strong className="text-[#172033]">{pagination.total ?? 0}</strong>
             </div>
           </div>
         </CardContent>
@@ -272,11 +272,11 @@ const AdminResponses = () => {
           description="Try broadening your form, creator, or date filters, or switching analytics scope."
         />
       ) : (
-        <Card className="border-slate-200 bg-white shadow-sm rounded-xl">
+        <Card className="border-[#E3E7F0] bg-white shadow-card rounded-xl">
           <CardContent className="p-4 sm:p-5 space-y-4">
-            <div className="overflow-x-auto rounded-lg border border-slate-200">
+            <div className="overflow-x-auto rounded-lg border border-[#E3E7F0]">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <thead className="bg-[#F5F6FA] text-[#68738A] border-b border-[#E3E7F0]">
                   <tr>
                     <th className="py-3 px-3 font-semibold">Response ID</th>
                     <th className="py-3 px-3 font-semibold">Form</th>
@@ -288,7 +288,7 @@ const AdminResponses = () => {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {responses.map((resp) => (
-                    <tr key={resp.id} className="hover:bg-slate-50/70">
+                    <tr key={resp.id} className="hover:bg-[#F5F6FA] transition-colors">
                       <td className="py-3 px-3 font-mono font-semibold text-slate-900">
                         #{resp.id}
                       </td>
@@ -340,19 +340,19 @@ const AdminResponses = () => {
 
       {/* Masked Response Details Dialog */}
       <Dialog open={Boolean(selectedResponseId)} onOpenChange={() => setSelectedResponseId(null)}>
-        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto rounded-xl p-6 bg-white border-slate-200">
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto rounded-xl p-6 bg-white border-[#E3E7F0]">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold text-slate-900">
+            <DialogTitle className="text-lg font-bold text-[#172033]">
               Response Details {selectedResponseId ? `#${selectedResponseId}` : ''}
             </DialogTitle>
-            <DialogDescription className="text-xs text-slate-500">
+            <DialogDescription className="text-xs text-[#68738A]">
               Read-only submission record. PAN and Aadhaar identifiers remain masked and encrypted envelopes are never exposed.
             </DialogDescription>
           </DialogHeader>
 
           {detailLoading ? (
-            <div className="py-10 flex items-center justify-center gap-2 text-xs text-slate-500">
-              <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
+            <div className="py-10 flex items-center justify-center gap-2 text-xs text-[#68738A]">
+              <Loader2 className="h-4 w-4 animate-spin text-[#635BDB]" />
               <span>Loading response payload...</span>
             </div>
           ) : detailError ? (
@@ -361,35 +361,35 @@ const AdminResponses = () => {
             </div>
           ) : detailData ? (
             <div className="space-y-4 text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-[#F5F6FA] border border-[#E3E7F0]">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase text-slate-500">Form</p>
-                  <p className="font-bold text-slate-900 mt-0.5">{detailData.form?.title}</p>
+                  <p className="text-[10px] font-semibold uppercase text-[#68738A]">Form</p>
+                  <p className="font-bold text-[#172033] mt-0.5">{detailData.form?.title}</p>
                   <div className="mt-1"><AdminStatusBadge status={detailData.form?.status} /></div>
                 </div>
                 <div>
-                  <p className="text-[10px] font-semibold uppercase text-slate-500">Creator &amp; Submitted</p>
-                  <p className="font-semibold text-slate-900 mt-0.5">
+                  <p className="text-[10px] font-semibold uppercase text-[#68738A]">Creator &amp; Submitted</p>
+                  <p className="font-semibold text-[#172033] mt-0.5">
                     {detailData.creator?.name || 'User'} ({detailData.creator?.email || '—'})
                   </p>
-                  <p className="text-slate-500 mt-0.5">
+                  <p className="text-[#68738A] mt-0.5">
                     {new Date(detailData.response?.submittedAt).toLocaleString()}
                   </p>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <h3 className="font-bold text-slate-900">Submitted Answers (Protected / Masked)</h3>
+                <h3 className="font-bold text-[#172033]">Submitted Answers (Protected / Masked)</h3>
                 {answerEntries.length === 0 ? (
-                  <p className="text-slate-500 py-4 text-center border border-slate-200 rounded-lg bg-slate-50">
+                  <p className="text-[#68738A] py-4 text-center border border-[#E3E7F0] rounded-xl bg-[#F5F6FA]">
                     No answer fields stored in this submission.
                   </p>
                 ) : (
-                  <div className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
+                  <div className="divide-y divide-[#E3E7F0]/70 rounded-xl border border-[#E3E7F0] bg-white">
                     {answerEntries.map((entry) => (
                       <div key={entry.key} className="p-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <div className="font-semibold text-slate-700">{entry.label}</div>
-                        <div className="sm:col-span-2 text-slate-900 break-words font-mono text-[11px]">
+                        <div className="font-semibold text-[#172033]">{entry.label}</div>
+                        <div className="sm:col-span-2 text-[#172033] break-words font-mono text-[11px]">
                           {formatAnswerValue(entry.value)}
                         </div>
                       </div>

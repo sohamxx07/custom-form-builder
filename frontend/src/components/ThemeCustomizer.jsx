@@ -125,22 +125,22 @@ const ThemeCustomizer = ({
     <>
       {/* Mobile & Tablet Drawer Backdrop (< 1024px) */}
       <div
-        className="fixed inset-0 bg-[#21145C]/50 backdrop-blur-sm z-40 lg:hidden animate-in fade-in duration-150"
+        className="fixed inset-0 bg-[#14213D]/50 backdrop-blur-sm z-40 lg:hidden animate-in fade-in duration-150"
         onClick={onClose}
         aria-hidden="true"
       />
-      <aside className="fixed inset-y-0 right-0 top-0 z-50 w-full sm:w-96 h-dvh bg-white lg:relative lg:inset-auto lg:w-96 lg:h-full lg:z-auto flex flex-col shadow-2xl lg:shadow-none border-l border-[#E3DCFF] min-h-0 shrink-0 transition-all">
+      <aside className="fixed inset-y-0 right-0 top-0 z-50 w-full sm:w-96 h-dvh bg-white lg:relative lg:inset-auto lg:w-96 lg:h-full lg:z-auto flex flex-col shadow-2xl lg:shadow-none border-l border-[#E3E7F0] min-h-0 shrink-0 transition-all">
         {/* Top Header */}
-        <div className="p-4 sm:p-5 border-b border-[#E3DCFF] flex items-center justify-between bg-[#FAF9FF] shrink-0">
+        <div className="p-4 sm:p-5 border-b border-[#E3E7F0] flex items-center justify-between bg-[#F5F6FA] shrink-0">
         <div className="flex items-center space-x-2.5">
-          <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#5428D8] to-[#3978E8] text-white flex items-center justify-center shadow-sm">
+          <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#635BDB] to-[#20B8C5] text-white flex items-center justify-center shadow-sm">
             <Palette className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="font-bold text-sm text-[#19164B] leading-none">
+            <h3 className="font-bold text-sm text-[#172033] leading-none">
               Theme Customizer
             </h3>
-            <p className="text-[11px] text-[#5E5B85] mt-1">
+            <p className="text-[11px] text-[#68738A] mt-1">
               Customize appearance &amp; preview live
             </p>
           </div>
@@ -150,7 +150,7 @@ const ThemeCustomizer = ({
             variant="ghost"
             size="sm"
             onClick={onReset}
-            className="h-9 text-xs text-[#5E5B85] hover:text-[#5428D8] px-2.5"
+            className="h-9 text-xs text-[#68738A] hover:text-[#635BDB] px-2.5"
             title="Reset to default theme"
           >
             <RotateCcw className="h-3.5 w-3.5 mr-1" />
@@ -159,7 +159,7 @@ const ThemeCustomizer = ({
           {onClose && (
             <button
               onClick={onClose}
-              className="h-9 w-9 inline-flex items-center justify-center rounded-xl text-[#5E5B85] hover:text-[#19164B] hover:bg-[#F1EEFF] transition cursor-pointer"
+              className="h-9 w-9 inline-flex items-center justify-center rounded-xl text-[#68738A] hover:text-[#172033] hover:bg-[#EEEAFE] transition cursor-pointer"
               aria-label="Close theme sidebar"
             >
               <X className="h-4 w-4" />
@@ -173,11 +173,11 @@ const ThemeCustomizer = ({
         {/* SECTION A: THEME PRESETS */}
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <Label className="font-bold text-[#19164B] text-xs flex items-center gap-1.5 uppercase tracking-wider">
-              <Sparkles className="w-3.5 h-3.5 text-[#5428D8]" />
+            <Label className="font-bold text-[#172033] text-xs flex items-center gap-1.5 uppercase tracking-wider">
+              <Sparkles className="w-3.5 h-3.5 text-[#635BDB]" />
               Theme Presets
             </Label>
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F1EEFF] text-[#5428D8]">
+            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#EEEAFE] text-[#4B42B8]">
               8 Curated Styles
             </span>
           </div>
@@ -192,8 +192,8 @@ const ThemeCustomizer = ({
                   onClick={() => handleSelectPreset(preset)}
                   className={`group relative text-left p-2.5 rounded-xl border transition-all text-xs cursor-pointer ${
                     isSelected
-                      ? 'border-[#5428D8] ring-2 ring-[#5428D8]/20 bg-[#F1EEFF]/70 shadow-sm'
-                      : 'border-[#E3DCFF] hover:border-[#5428D8]/40 hover:bg-[#FAF9FF] bg-white'
+                      ? 'border-[#635BDB] ring-2 ring-[#635BDB]/20 bg-[#EEEAFE]/75 shadow-sm'
+                      : 'border-[#E3E7F0] hover:border-[#635BDB]/50 hover:bg-[#F5F6FA] bg-white'
                   }`}
                 >
                   {/* Swatch Preview Bar */}
@@ -217,14 +217,14 @@ const ThemeCustomizer = ({
                   </div>
 
                   <div className="flex items-center justify-between gap-1">
-                    <span className="font-bold text-[#19164B]">{preset.name}</span>
+                    <span className="font-bold text-[#172033]">{preset.name}</span>
                     {isSelected && (
-                      <span className="h-4 w-4 rounded-full bg-[#5428D8] text-white flex items-center justify-center shrink-0">
+                      <span className="h-4 w-4 rounded-full bg-[#635BDB] text-white flex items-center justify-center shrink-0">
                         <Check className="h-2.5 w-2.5" />
                       </span>
                     )}
                   </div>
-                  <p className="text-[10px] text-[#5E5B85] line-clamp-1 mt-0.5">
+                  <p className="text-[10px] text-[#68738A] line-clamp-1 mt-0.5">
                     {preset.description}
                   </p>
                 </button>
@@ -234,10 +234,10 @@ const ThemeCustomizer = ({
         </section>
 
         {/* SECTION B: HEADER IMAGE BANNER */}
-        <section className="space-y-3 pt-4 border-t border-[#F1EEFF]">
+        <section className="space-y-3 pt-4 border-t border-[#E3E7F0]">
           <div className="flex items-center justify-between">
-            <Label className="font-bold text-[#19164B] text-xs flex items-center gap-1.5 uppercase tracking-wider">
-              <ImageIcon className="w-3.5 h-3.5 text-[#3978E8]" />
+            <Label className="font-bold text-[#172033] text-xs flex items-center gap-1.5 uppercase tracking-wider">
+              <ImageIcon className="w-3.5 h-3.5 text-[#635BDB]" />
               Header Image
             </Label>
             {theme.headerImage && (
@@ -257,18 +257,18 @@ const ThemeCustomizer = ({
 
           {theme.headerImage ? (
             <div className="space-y-2.5">
-              <div className="relative rounded-xl overflow-hidden border border-[#E3DCFF] bg-[#FAF9FF] group shadow-xs">
+              <div className="relative rounded-xl overflow-hidden border border-[#E3E7F0] bg-[#F5F6FA] group shadow-xs">
                 <img
                   src={theme.headerImage.url}
                   alt="Header Banner Preview"
                   className="w-full h-24 object-cover"
                 />
-                <div className="absolute inset-0 bg-[#21145C]/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                <div className="absolute inset-0 bg-[#14213D]/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                   <Button
                     type="button"
                     size="sm"
                     variant="secondary"
-                    className="h-7 text-xs bg-white/95 hover:bg-white text-[#19164B]"
+                    className="h-7 text-xs bg-white/95 hover:bg-white text-[#172033]"
                     onClick={() => fileInputRef.current?.click()}
                   >
                     Change
@@ -285,7 +285,7 @@ const ThemeCustomizer = ({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between text-[11px] text-[#5E5B85] px-1">
+              <div className="flex items-center justify-between text-[11px] text-[#68738A] px-1">
                 <span className="truncate max-w-[180px]">{theme.headerImage.name}</span>
                 <span>{theme.headerImage.size} MB</span>
               </div>
@@ -293,13 +293,13 @@ const ThemeCustomizer = ({
           ) : (
             <div
               onClick={() => fileInputRef.current?.click()}
-              className="border-2 border-dashed border-[#DDD6FE] hover:border-[#5428D8] rounded-xl p-4 text-center cursor-pointer transition-colors bg-[#FAF9FF] hover:bg-[#F1EEFF]/70 group"
+              className="border-2 border-dashed border-[#DDD5FA] hover:border-[#635BDB] rounded-xl p-4 text-center cursor-pointer transition-colors bg-[#F5F6FA] hover:bg-[#EEEAFE]/70 group"
             >
-              <UploadCloud className="h-6 w-6 text-[#7C78A6] group-hover:text-[#5428D8] mx-auto mb-1.5 transition-colors" />
-              <p className="font-semibold text-[#19164B] text-xs">
+              <UploadCloud className="h-6 w-6 text-[#68738A] group-hover:text-[#635BDB] mx-auto mb-1.5 transition-colors" />
+              <p className="font-semibold text-[#172033] text-xs">
                 Choose header banner image
               </p>
-              <p className="text-[10px] text-[#5E5B85] mt-0.5">
+              <p className="text-[10px] text-[#68738A] mt-0.5">
                 PNG, JPG, WEBP up to 10MB (Local preview)
               </p>
             </div>
@@ -307,18 +307,18 @@ const ThemeCustomizer = ({
         </section>
 
         {/* SECTION C: COLORS */}
-        <section className="space-y-3.5 pt-4 border-t border-[#F1EEFF]">
+        <section className="space-y-3.5 pt-4 border-t border-[#E3E7F0]">
           <div className="flex items-center justify-between">
-            <Label className="font-bold text-[#19164B] text-xs flex items-center gap-1.5 uppercase tracking-wider">
-              <Sliders className="w-3.5 h-3.5 text-[#5428D8]" />
+            <Label className="font-bold text-[#172033] text-xs flex items-center gap-1.5 uppercase tracking-wider">
+              <Sliders className="w-3.5 h-3.5 text-[#635BDB]" />
               Colors
             </Label>
-            <span className="text-[10px] text-[#5E5B85]">Hex &amp; Palettes</span>
+            <span className="text-[10px] text-[#68738A]">Hex &amp; Palettes</span>
           </div>
 
           {/* Quick Color Palette Shortcuts for Primary */}
           <div className="space-y-2">
-            <span className="text-[11px] font-semibold text-[#5E5B85] block">
+            <span className="text-[11px] font-semibold text-[#68738A] block">
               Quick Theme Palettes
             </span>
             <div className="flex flex-wrap gap-2">
@@ -328,7 +328,7 @@ const ThemeCustomizer = ({
                   type="button"
                   onClick={() => updateTheme('primaryColor', color)}
                   className={`w-6 h-6 rounded-full border border-black/15 transition-transform cursor-pointer ${
-                    theme.primaryColor === color ? 'scale-125 ring-2 ring-[#5428D8]/60 shadow-xs' : 'hover:scale-110'
+                    theme.primaryColor === color ? 'scale-125 ring-2 ring-[#635BDB]/60 shadow-xs' : 'hover:scale-110'
                   }`}
                   style={{ backgroundColor: color }}
                   title={`Select ${color}`}
@@ -338,98 +338,98 @@ const ThemeCustomizer = ({
           </div>
 
           {/* Color 1: Primary Accent */}
-          <div className="flex items-center justify-between bg-[#FAF9FF] p-2.5 rounded-xl border border-[#E3DCFF]">
+          <div className="flex items-center justify-between bg-[#F5F6FA] p-2.5 rounded-xl border border-[#E3E7F0]">
             <div>
-              <p className="font-semibold text-[#19164B] text-xs">Theme / Primary Color</p>
-              <p className="text-[10px] text-[#5E5B85]">Buttons, focus rings &amp; accents</p>
+              <p className="font-semibold text-[#172033] text-xs">Theme / Primary Color</p>
+              <p className="text-[10px] text-[#68738A]">Buttons, focus rings &amp; accents</p>
             </div>
             <div className="flex items-center space-x-2">
-              <span className="text-[11px] font-mono text-[#19164B] uppercase">
+              <span className="text-[11px] font-mono text-[#172033] uppercase">
                 {theme.primaryColor}
               </span>
               <input
                 type="color"
                 value={theme.primaryColor}
                 onChange={(e) => updateTheme('primaryColor', e.target.value)}
-                className="w-7 h-7 rounded-lg border border-[#DDD6FE] cursor-pointer p-0 bg-transparent"
+                className="w-7 h-7 rounded-lg border border-[#E3E7F0] cursor-pointer p-0 bg-transparent"
               />
             </div>
           </div>
 
           {/* Color 2: Background Canvas */}
-          <div className="flex items-center justify-between bg-[#FAF9FF] p-2.5 rounded-xl border border-[#E3DCFF]">
+          <div className="flex items-center justify-between bg-[#F5F6FA] p-2.5 rounded-xl border border-[#E3E7F0]">
             <div>
-              <p className="font-semibold text-[#19164B] text-xs">Background Color</p>
-              <p className="text-[10px] text-[#5E5B85]">Page canvas behind form</p>
+              <p className="font-semibold text-[#172033] text-xs">Background Color</p>
+              <p className="text-[10px] text-[#68738A]">Page canvas behind form</p>
             </div>
             <div className="flex items-center space-x-2">
-              <span className="text-[11px] font-mono text-[#19164B] uppercase">
+              <span className="text-[11px] font-mono text-[#172033] uppercase">
                 {theme.backgroundColor}
               </span>
               <input
                 type="color"
                 value={theme.backgroundColor}
                 onChange={(e) => updateTheme('backgroundColor', e.target.value)}
-                className="w-7 h-7 rounded-lg border border-[#DDD6FE] cursor-pointer p-0 bg-transparent"
+                className="w-7 h-7 rounded-lg border border-[#E3E7F0] cursor-pointer p-0 bg-transparent"
               />
             </div>
           </div>
 
           {/* Color 3: Form Card Surface */}
-          <div className="flex items-center justify-between bg-[#FAF9FF] p-2.5 rounded-xl border border-[#E3DCFF]">
+          <div className="flex items-center justify-between bg-[#F5F6FA] p-2.5 rounded-xl border border-[#E3E7F0]">
             <div>
-              <p className="font-semibold text-[#19164B] text-xs">Form Card Color</p>
-              <p className="text-[10px] text-[#5E5B85]">Surface of questions card</p>
+              <p className="font-semibold text-[#172033] text-xs">Form Card Color</p>
+              <p className="text-[10px] text-[#68738A]">Surface of questions card</p>
             </div>
             <div className="flex items-center space-x-2">
-              <span className="text-[11px] font-mono text-[#19164B] uppercase">
+              <span className="text-[11px] font-mono text-[#172033] uppercase">
                 {theme.cardColor}
               </span>
               <input
                 type="color"
                 value={theme.cardColor}
                 onChange={(e) => updateTheme('cardColor', e.target.value)}
-                className="w-7 h-7 rounded-lg border border-[#DDD6FE] cursor-pointer p-0 bg-transparent"
+                className="w-7 h-7 rounded-lg border border-[#E3E7F0] cursor-pointer p-0 bg-transparent"
               />
             </div>
           </div>
 
           {/* Color 4: Text Color */}
-          <div className="flex items-center justify-between bg-[#FAF9FF] p-2.5 rounded-xl border border-[#E3DCFF]">
+          <div className="flex items-center justify-between bg-[#F5F6FA] p-2.5 rounded-xl border border-[#E3E7F0]">
             <div>
-              <p className="font-semibold text-[#19164B] text-xs">Text &amp; Heading Color</p>
-              <p className="text-[10px] text-[#5E5B85]">Question labels &amp; headings</p>
+              <p className="font-semibold text-[#172033] text-xs">Text &amp; Heading Color</p>
+              <p className="text-[10px] text-[#68738A]">Question labels &amp; headings</p>
             </div>
             <div className="flex items-center space-x-2">
-              <span className="text-[11px] font-mono text-[#19164B] uppercase">
+              <span className="text-[11px] font-mono text-[#172033] uppercase">
                 {theme.textColor}
               </span>
               <input
                 type="color"
                 value={theme.textColor}
                 onChange={(e) => updateTheme('textColor', e.target.value)}
-                className="w-7 h-7 rounded-lg border border-[#DDD6FE] cursor-pointer p-0 bg-transparent"
+                className="w-7 h-7 rounded-lg border border-[#E3E7F0] cursor-pointer p-0 bg-transparent"
               />
             </div>
           </div>
         </section>
 
         {/* SECTION D: TYPOGRAPHY */}
-        <section className="space-y-3.5 pt-4 border-t border-[#F1EEFF]">
+        <section className="space-y-3.5 pt-4 border-t border-[#E3E7F0]">
           <div className="flex items-center justify-between">
-            <Label className="font-bold text-[#19164B] text-xs flex items-center gap-1.5 uppercase tracking-wider">
-              <Type className="w-3.5 h-3.5 text-[#16A36A]" />
+            <Label className="font-bold text-[#172033] text-xs flex items-center gap-1.5 uppercase tracking-wider">
+              <Type className="w-3.5 h-3.5 text-[#20B8C5]" />
               Typography
             </Label>
           </div>
 
           {/* Font Family Selection */}
           <div className="space-y-1.5">
-            <Label className="text-[11px] font-semibold text-[#19164B]">Font Family</Label>
+            <Label className="text-[11px] font-semibold text-[#172033]">Font Family</Label>
             <select
               value={theme.fontFamily}
               onChange={(e) => updateTheme('fontFamily', e.target.value)}
-              className="w-full h-10 rounded-xl border border-[#DDD6FE] bg-[#FAF9FF] px-3 text-xs text-[#19164B] focus:outline-none focus:ring-2 focus:ring-[#5428D8]/20 focus:border-[#5428D8] font-medium cursor-pointer"
+              className="w-full h-10 rounded-xl border border-[#E3E7F0] bg-[#F5F6FA] px-3 text-xs text-[#172033] focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20 focus:border-[#635BDB] font-medium cursor-pointer"
             >
               {FONT_FAMILIES.map((font) => (
                 <option key={font.value} value={font.value}>
@@ -442,8 +442,8 @@ const ThemeCustomizer = ({
           {/* Header Font Size */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <Label className="text-[11px] font-semibold text-[#19164B]">Header Size</Label>
-              <span className="text-[10px] font-mono text-[#5E5B85]">{theme.headerFontSize}</span>
+              <Label className="text-[11px] font-semibold text-[#172033]">Header Size</Label>
+              <span className="text-[10px] font-mono text-[#68738A]">{theme.headerFontSize}</span>
             </div>
             <div className="grid grid-cols-4 gap-1.5">
               {HEADER_FONT_SIZES.map((size) => (
@@ -453,8 +453,8 @@ const ThemeCustomizer = ({
                   onClick={() => updateTheme('headerFontSize', size.value)}
                   className={`py-1.5 rounded-lg border text-center transition font-semibold text-[11px] cursor-pointer ${
                     theme.headerFontSize === size.value
-                      ? 'border-[#5428D8] bg-[#F1EEFF] text-[#5428D8] ring-1 ring-[#5428D8]'
-                      : 'border-[#E3DCFF] bg-white hover:bg-[#FAF9FF] text-[#19164B]'
+                      ? 'border-[#635BDB] bg-[#EEEAFE] text-[#4B42B8] ring-1 ring-[#635BDB]'
+                      : 'border-[#E3E7F0] bg-white hover:bg-[#F5F6FA] text-[#172033]'
                   }`}
                 >
                   {size.label.split(' ')[0]}
@@ -466,8 +466,8 @@ const ThemeCustomizer = ({
           {/* Question Font Size */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <Label className="text-[11px] font-semibold text-[#19164B]">Question Size</Label>
-              <span className="text-[10px] font-mono text-[#5E5B85]">{theme.questionFontSize}</span>
+              <Label className="text-[11px] font-semibold text-[#172033]">Question Size</Label>
+              <span className="text-[10px] font-mono text-[#68738A]">{theme.questionFontSize}</span>
             </div>
             <div className="grid grid-cols-3 gap-1.5">
               {QUESTION_FONT_SIZES.map((size) => (
@@ -477,8 +477,8 @@ const ThemeCustomizer = ({
                   onClick={() => updateTheme('questionFontSize', size.value)}
                   className={`py-1.5 rounded-lg border text-center transition font-semibold text-[11px] cursor-pointer ${
                     theme.questionFontSize === size.value
-                      ? 'border-[#5428D8] bg-[#F1EEFF] text-[#5428D8] ring-1 ring-[#5428D8]'
-                      : 'border-[#E3DCFF] bg-white hover:bg-[#FAF9FF] text-[#19164B]'
+                      ? 'border-[#635BDB] bg-[#EEEAFE] text-[#4B42B8] ring-1 ring-[#635BDB]'
+                      : 'border-[#E3E7F0] bg-white hover:bg-[#F5F6FA] text-[#172033]'
                   }`}
                 >
                   {size.label.split(' ')[0]}
@@ -490,8 +490,8 @@ const ThemeCustomizer = ({
           {/* Description Font Size */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <Label className="text-[11px] font-semibold text-[#19164B]">Description Size</Label>
-              <span className="text-[10px] font-mono text-[#5E5B85]">{theme.descriptionFontSize}</span>
+              <Label className="text-[11px] font-semibold text-[#172033]">Description Size</Label>
+              <span className="text-[10px] font-mono text-[#68738A]">{theme.descriptionFontSize}</span>
             </div>
             <div className="grid grid-cols-3 gap-1.5">
               {DESCRIPTION_FONT_SIZES.map((size) => (
@@ -501,8 +501,8 @@ const ThemeCustomizer = ({
                   onClick={() => updateTheme('descriptionFontSize', size.value)}
                   className={`py-1.5 rounded-lg border text-center transition font-semibold text-[11px] cursor-pointer ${
                     theme.descriptionFontSize === size.value
-                      ? 'border-[#5428D8] bg-[#F1EEFF] text-[#5428D8] ring-1 ring-[#5428D8]'
-                      : 'border-[#E3DCFF] bg-white hover:bg-[#FAF9FF] text-[#19164B]'
+                      ? 'border-[#635BDB] bg-[#EEEAFE] text-[#4B42B8] ring-1 ring-[#635BDB]'
+                      : 'border-[#E3E7F0] bg-white hover:bg-[#F5F6FA] text-[#172033]'
                   }`}
                 >
                   {size.label.split(' ')[0]}
@@ -513,17 +513,17 @@ const ThemeCustomizer = ({
         </section>
 
         {/* SECTION E: FORM APPEARANCE */}
-        <section className="space-y-3.5 pt-4 border-t border-[#F1EEFF] pb-2">
+        <section className="space-y-3.5 pt-4 border-t border-[#E3E7F0] pb-2">
           <div className="flex items-center justify-between">
-            <Label className="font-bold text-[#19164B] text-xs flex items-center gap-1.5 uppercase tracking-wider">
-              <Layers className="w-3.5 h-3.5 text-[#5428D8]" />
+            <Label className="font-bold text-[#172033] text-xs flex items-center gap-1.5 uppercase tracking-wider">
+              <Layers className="w-3.5 h-3.5 text-[#635BDB]" />
               Form Appearance
             </Label>
           </div>
 
           {/* Card Corner Radius */}
           <div className="space-y-1.5">
-            <Label className="text-[11px] font-semibold text-[#19164B]">Card Corner Radius</Label>
+            <Label className="text-[11px] font-semibold text-[#172033]">Card Corner Radius</Label>
             <div className="grid grid-cols-4 gap-1.5">
               {CARD_RADII.map((r) => (
                 <button
@@ -532,8 +532,8 @@ const ThemeCustomizer = ({
                   onClick={() => updateTheme('cardRadius', r.value)}
                   className={`py-1.5 rounded-lg border text-center transition font-semibold text-[11px] cursor-pointer ${
                     currentRadius === r.value
-                      ? 'border-[#5428D8] bg-[#F1EEFF] text-[#5428D8] ring-1 ring-[#5428D8]'
-                      : 'border-[#E3DCFF] bg-white hover:bg-[#FAF9FF] text-[#19164B]'
+                      ? 'border-[#635BDB] bg-[#EEEAFE] text-[#4B42B8] ring-1 ring-[#635BDB]'
+                      : 'border-[#E3E7F0] bg-white hover:bg-[#F5F6FA] text-[#172033]'
                   }`}
                 >
                   {r.label.split(' ')[0]}
@@ -544,7 +544,7 @@ const ThemeCustomizer = ({
 
           {/* Card Shadow */}
           <div className="space-y-1.5">
-            <Label className="text-[11px] font-semibold text-[#19164B]">Card Shadow</Label>
+            <Label className="text-[11px] font-semibold text-[#172033]">Card Shadow</Label>
             <div className="grid grid-cols-4 gap-1.5">
               {CARD_SHADOWS.map((s) => (
                 <button
@@ -553,8 +553,8 @@ const ThemeCustomizer = ({
                   onClick={() => updateTheme('cardShadow', s.value)}
                   className={`py-1.5 rounded-lg border text-center transition font-semibold text-[11px] cursor-pointer ${
                     currentShadow === s.value
-                      ? 'border-[#5428D8] bg-[#F1EEFF] text-[#5428D8] ring-1 ring-[#5428D8]'
-                      : 'border-[#E3DCFF] bg-white hover:bg-[#FAF9FF] text-[#19164B]'
+                      ? 'border-[#635BDB] bg-[#EEEAFE] text-[#4B42B8] ring-1 ring-[#635BDB]'
+                      : 'border-[#E3E7F0] bg-white hover:bg-[#F5F6FA] text-[#172033]'
                   }`}
                 >
                   {s.label}
@@ -565,7 +565,7 @@ const ThemeCustomizer = ({
 
           {/* Submit Button Style */}
           <div className="space-y-1.5">
-            <Label className="text-[11px] font-semibold text-[#19164B]">Submit Button Style</Label>
+            <Label className="text-[11px] font-semibold text-[#172033]">Submit Button Style</Label>
             <div className="grid grid-cols-2 gap-2">
               {BUTTON_STYLES.map((btn) => (
                 <button
@@ -574,12 +574,12 @@ const ThemeCustomizer = ({
                   onClick={() => updateTheme('buttonStyle', btn.value)}
                   className={`p-2.5 rounded-xl border text-left transition cursor-pointer ${
                     theme.buttonStyle === btn.value
-                      ? 'border-[#5428D8] bg-[#F1EEFF] ring-1 ring-[#5428D8] shadow-2xs'
-                      : 'border-[#E3DCFF] bg-white hover:bg-[#FAF9FF]'
+                      ? 'border-[#635BDB] bg-[#EEEAFE] ring-1 ring-[#635BDB] shadow-2xs'
+                      : 'border-[#E3E7F0] bg-white hover:bg-[#F5F6FA]'
                   }`}
                 >
-                  <p className="font-bold text-xs text-[#19164B]">{btn.label}</p>
-                  <p className="text-[10px] text-[#5E5B85] mt-0.5">{btn.desc}</p>
+                  <p className="font-bold text-xs text-[#172033]">{btn.label}</p>
+                  <p className="text-[10px] text-[#68738A] mt-0.5">{btn.desc}</p>
                 </button>
               ))}
             </div>
@@ -589,17 +589,17 @@ const ThemeCustomizer = ({
 
       {/* Sticky Save Action Bar at the Bottom */}
       {onSave && (
-        <div className="p-4 border-t border-[#E3DCFF] bg-[#FAF9FF] shrink-0 space-y-2">
+        <div className="p-4 border-t border-[#E3E7F0] bg-[#F5F6FA] shrink-0 space-y-2">
           {saveStatus && (
             <div
               className={`p-2 rounded-lg text-xs flex items-center gap-1.5 animate-in fade-in ${
                 saveStatus.type === 'success'
-                  ? 'bg-[#ECFDF5] text-[#14532D] border border-[#16A36A]/30'
+                  ? 'bg-emerald-50 text-emerald-900 border border-emerald-200'
                   : 'bg-rose-50 text-rose-800 border border-rose-200'
               }`}
             >
               {saveStatus.type === 'success' ? (
-                <Check className="w-3.5 h-3.5 text-[#16A36A] shrink-0" />
+                <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
               ) : (
                 <AlertCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
               )}
@@ -613,8 +613,8 @@ const ThemeCustomizer = ({
             disabled={saving || !hasChanges}
             className={`w-full h-10 font-semibold text-xs shadow-xs transition-all flex items-center justify-center gap-2 ${
               hasChanges
-                ? 'bg-[#5428D8] hover:bg-[#461EC0] text-white'
-                : 'bg-[#F1EEFF] text-[#5E5B85] border border-[#E3DCFF] cursor-not-allowed hover:bg-[#F1EEFF]'
+                ? 'bg-[#635BDB] hover:bg-[#5249CC] text-white'
+                : 'bg-[#EEEAFE] text-[#68738A] border border-[#E3E7F0] cursor-not-allowed hover:bg-[#EEEAFE]'
             }`}
           >
             {saving ? (

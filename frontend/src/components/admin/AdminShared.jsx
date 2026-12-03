@@ -3,26 +3,54 @@ import { ChevronLeft, ChevronRight, AlertCircle, RefreshCw, Loader2, Inbox } fro
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
-export const AdminStatCard = ({ label, value, hint, icon: Icon, tone = 'blue' }) => {
+export const AdminStatCard = ({ label, value, hint, icon: Icon, tone = 'indigo' }) => {
   const toneClasses = {
-    indigo: 'bg-blue-50 text-blue-600 border-blue-200',
-    blue: 'bg-blue-50 text-blue-600 border-blue-200',
+    indigo: 'bg-gradient-to-br from-[#EEEAFE] to-[#E3DCFD] text-[#635BDB] border-[#DDD5FA]',
+    cyan: 'bg-gradient-to-br from-[#E7F8FA] to-[#D1F2F5] text-[#117A84] border-[#B9ECEF]',
+    blue: 'bg-gradient-to-br from-[#EEEAFE] to-[#E3DCFD] text-[#635BDB] border-[#DDD5FA]',
     emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     amber: 'bg-amber-50 text-amber-700 border-amber-200',
     rose: 'bg-rose-50 text-rose-600 border-rose-200',
-    slate: 'bg-slate-100 text-slate-700 border-slate-200',
+    slate: 'bg-[#F5F6FA] text-[#14213D] border-[#E3E7F0]',
+  };
+
+  const borderClasses = {
+    indigo: 'border-l-[#635BDB]',
+    cyan: 'border-l-[#20B8C5]',
+    blue: 'border-l-[#635BDB]',
+    emerald: 'border-l-emerald-500',
+    amber: 'border-l-amber-500',
+    rose: 'border-l-rose-500',
+    slate: 'border-l-[#14213D]',
+  };
+
+  const dotClasses = {
+    indigo: 'bg-[#635BDB]',
+    cyan: 'bg-[#20B8C5]',
+    blue: 'bg-[#635BDB]',
+    emerald: 'bg-emerald-500',
+    amber: 'bg-amber-500',
+    rose: 'bg-rose-500',
+    slate: 'bg-[#14213D]',
   };
 
   return (
-    <Card className="border-slate-200 bg-white shadow-sm rounded-xl">
+    <Card
+      className={`border-[#E3E7F0] border-l-4 ${
+        borderClasses[tone] || borderClasses.indigo
+      } bg-white shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-all duration-150 rounded-xl`}
+    >
       <CardContent className="p-5 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
-          <p className="text-2xl font-bold text-slate-900 mt-1 truncate">{value}</p>
-          {hint && <p className="text-xs text-slate-500 mt-1">{hint}</p>}
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#68738A] flex items-center gap-1.5">
+            <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${dotClasses[tone] || dotClasses.indigo}`} />
+            <span className="truncate">{label}</span>
+          </p>
+          <p className="text-2xl font-bold text-[#172033] mt-1.5 truncate tabular-nums">{value}</p>
+          {hint && <p className="text-xs text-[#68738A] mt-1">{hint}</p>}
         </div>
         {Icon && (
-          <div className={`h-10 w-10 rounded-lg border flex items-center justify-center shrink-0 ${toneClasses[tone] || toneClasses.blue}`}>
+          <div className={`h-10 w-10 rounded-xl border flex items-center justify-center shrink-0 shadow-2xs ${toneClasses[tone] || toneClasses.indigo}`}>
             <Icon className="h-5 w-5" />
           </div>
         )}
@@ -34,27 +62,28 @@ export const AdminStatCard = ({ label, value, hint, icon: Icon, tone = 'blue' })
 export const AdminStatusBadge = ({ status }) => {
   const s = String(status || '').toLowerCase();
   const map = {
-    active: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    published: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    captured: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    processed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    manual: 'bg-blue-50 text-blue-700 border-blue-200',
-    autopay: 'bg-sky-50 text-sky-700 border-sky-200',
-    draft: 'bg-slate-100 text-slate-700 border-slate-200',
-    pending: 'bg-amber-50 text-amber-700 border-amber-200',
-    created: 'bg-amber-50 text-amber-700 border-amber-200',
-    authorized: 'bg-blue-50 text-blue-700 border-blue-200',
-    past_due: 'bg-orange-50 text-orange-700 border-orange-200',
-    ignored: 'bg-slate-100 text-slate-700 border-slate-200',
-    cancelled: 'bg-rose-50 text-rose-700 border-rose-200',
-    failed: 'bg-rose-50 text-rose-700 border-rose-200',
-    expired: 'bg-slate-100 text-slate-600 border-slate-300',
-    refunded: 'bg-slate-100 text-slate-700 border-slate-300',
+    active: { cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'bg-emerald-500' },
+    published: { cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'bg-emerald-500' },
+    captured: { cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'bg-emerald-500' },
+    processed: { cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'bg-emerald-500' },
+    manual: { cls: 'bg-[#EEEAFE] text-[#4B42B8] border-[#DDD5FA]', dot: 'bg-[#635BDB]' },
+    autopay: { cls: 'bg-[#E7F8FA] text-[#117A84] border-[#B9ECEF]', dot: 'bg-[#20B8C5]' },
+    draft: { cls: 'bg-[#F5F6FA] text-[#68738A] border-[#E3E7F0]', dot: 'bg-[#68738A]' },
+    pending: { cls: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'bg-amber-500' },
+    created: { cls: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'bg-amber-500' },
+    authorized: { cls: 'bg-[#EEEAFE] text-[#4B42B8] border-[#DDD5FA]', dot: 'bg-[#635BDB]' },
+    past_due: { cls: 'bg-orange-50 text-orange-700 border-orange-200', dot: 'bg-orange-500' },
+    ignored: { cls: 'bg-[#F5F6FA] text-[#68738A] border-[#E3E7F0]', dot: 'bg-[#68738A]' },
+    cancelled: { cls: 'bg-rose-50 text-rose-700 border-rose-200', dot: 'bg-rose-500' },
+    failed: { cls: 'bg-rose-50 text-rose-700 border-rose-200', dot: 'bg-rose-500' },
+    expired: { cls: 'bg-[#F5F6FA] text-[#68738A] border-[#E3E7F0]', dot: 'bg-[#68738A]' },
+    refunded: { cls: 'bg-[#F5F6FA] text-[#172033] border-[#E3E7F0]', dot: 'bg-[#14213D]' },
   };
-  const cls = map[s] || 'bg-slate-100 text-slate-700 border-slate-200';
+  const entry = map[s] || { cls: 'bg-[#F5F6FA] text-[#68738A] border-[#E3E7F0]', dot: 'bg-[#68738A]' };
   return (
-    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold capitalize border ${cls}`}>
-      {String(status || '').replace(/_/g, ' ')}
+    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold capitalize border ${entry.cls}`}>
+      <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${entry.dot}`} />
+      <span>{String(status || '').replace(/_/g, ' ')}</span>
     </span>
   );
 };
@@ -64,8 +93,14 @@ export const AdminEnvironmentBadge = ({ gatewayMode }) => {
   const styles = {
     live: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     test: 'bg-amber-50 text-amber-800 border-amber-200',
-    synthetic: 'bg-slate-100 text-slate-700 border-slate-300',
-    unknown: 'bg-slate-100 text-slate-600 border-slate-300',
+    synthetic: 'bg-[#F5F6FA] text-[#68738A] border-[#E3E7F0]',
+    unknown: 'bg-[#F5F6FA] text-[#68738A] border-[#E3E7F0]',
+  };
+  const dots = {
+    live: 'bg-emerald-500',
+    test: 'bg-amber-500',
+    synthetic: 'bg-slate-400',
+    unknown: 'bg-slate-400',
   };
   const labels = {
     live: 'Live',
@@ -75,11 +110,12 @@ export const AdminEnvironmentBadge = ({ gatewayMode }) => {
   };
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
         styles[mode] || styles.unknown
       }`}
     >
-      {labels[mode] || 'Unclassified'}
+      <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${dots[mode] || dots.unknown}`} />
+      <span>{labels[mode] || 'Unclassified'}</span>
     </span>
   );
 };
@@ -87,10 +123,10 @@ export const AdminEnvironmentBadge = ({ gatewayMode }) => {
 export const AdminPagination = ({ pagination, onPageChange, loading = false }) => {
   if (!pagination || pagination.totalPages <= 1) return null;
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 text-xs text-slate-500">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 text-xs text-[#68738A]">
       <div>
-        Showing page <strong className="text-slate-900">{pagination.page}</strong> of{' '}
-        <strong className="text-slate-900">{pagination.totalPages}</strong> ({pagination.total} total records)
+        Showing page <strong className="text-[#172033]">{pagination.page}</strong> of{' '}
+        <strong className="text-[#172033]">{pagination.totalPages}</strong> ({pagination.total} total records)
       </div>
       <div className="flex items-center gap-2">
         <Button
@@ -119,9 +155,9 @@ export const AdminPagination = ({ pagination, onPageChange, loading = false }) =
 };
 
 export const AdminLoadingState = ({ label = 'Loading administrator data...' }) => (
-  <Card className="border-slate-200 bg-white shadow-sm rounded-xl">
-    <CardContent className="p-10 flex items-center justify-center gap-3 text-sm text-slate-500">
-      <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
+  <Card className="border-[#E3E7F0] bg-white shadow-card rounded-xl">
+    <CardContent className="p-10 flex items-center justify-center gap-3 text-sm text-[#68738A]">
+      <Loader2 className="h-5 w-5 animate-spin text-[#635BDB]" />
       <span>{label}</span>
     </CardContent>
   </Card>
@@ -145,11 +181,11 @@ export const AdminErrorState = ({ message, onRetry }) => (
 );
 
 export const AdminEmptyState = ({ icon: Icon = Inbox, title, description, action = null }) => (
-  <Card className="border-slate-200 bg-white shadow-sm rounded-xl">
+  <Card className="border-[#E3E7F0] bg-white shadow-card rounded-xl">
     <CardContent className="p-10 text-center space-y-2">
-      <Icon className="h-8 w-8 text-slate-400 mx-auto" />
-      <p className="text-sm font-semibold text-slate-900">{title}</p>
-      {description && <p className="text-xs text-slate-500 max-w-md mx-auto">{description}</p>}
+      <Icon className="h-8 w-8 text-[#68738A] mx-auto" />
+      <p className="text-sm font-semibold text-[#172033]">{title}</p>
+      {description && <p className="text-xs text-[#68738A] max-w-md mx-auto">{description}</p>}
       {action && <div className="pt-2">{action}</div>}
     </CardContent>
   </Card>

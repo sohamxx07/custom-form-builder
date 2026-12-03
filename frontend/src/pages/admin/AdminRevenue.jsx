@@ -81,7 +81,7 @@ const AdminRevenue = () => {
               value={r.formattedNetRevenue || '₹0.00'}
               hint="Gross captured minus recorded refunds"
               icon={TrendingUp}
-              tone="blue"
+              tone="indigo"
             />
           </div>
 
@@ -91,14 +91,14 @@ const AdminRevenue = () => {
               value={r.formattedMonthlyRevenue || '₹0.00'}
               hint="Captured Pro Monthly payments"
               icon={Calendar}
-              tone="blue"
+              tone="indigo"
             />
             <AdminStatCard
               label="Yearly Plan Revenue"
               value={r.formattedYearlyRevenue || '₹0.00'}
               hint="Captured Pro Yearly payments"
               icon={Calendar}
-              tone="blue"
+              tone="cyan"
             />
             <AdminStatCard
               label="Manual Renewal Revenue"
@@ -112,17 +112,17 @@ const AdminRevenue = () => {
               value={r.formattedAutopayRevenue || '₹0.00'}
               hint={`${p.autopayCapturedPayments ?? 0} captured recurring payments`}
               icon={Repeat}
-              tone="blue"
+              tone="cyan"
             />
           </div>
 
-          <Card className="border-slate-200 bg-white shadow-sm rounded-xl">
+          <Card className="border-[#E3E7F0] bg-white shadow-card rounded-xl">
             <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3">
               <div>
-                <CardTitle className="text-base font-bold text-slate-900">
+                <CardTitle className="text-base font-bold text-[#172033]">
                   Recent Transactions
                 </CardTitle>
-                <CardDescription className="text-xs text-slate-500">
+                <CardDescription className="text-xs text-[#68738A]">
                   Latest payments ordered chronologically. Pending and failed charges are never counted toward collected revenue.
                 </CardDescription>
               </div>
@@ -135,15 +135,15 @@ const AdminRevenue = () => {
             </CardHeader>
             <CardContent className="pt-0">
               {recentTransactions.length === 0 ? (
-                <p className="py-8 text-center text-xs text-slate-500">
+                <p className="py-8 text-center text-xs text-[#68738A]">
                   {scope === 'live'
                     ? 'No verified live production transactions recorded yet.'
                     : 'No transactions recorded in this scope yet.'}
                 </p>
               ) : (
-                <div className="overflow-x-auto rounded-lg border border-slate-200">
+                <div className="overflow-x-auto rounded-lg border border-[#E3E7F0]">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                    <thead className="bg-[#F5F6FA] text-[#68738A] border-b border-[#E3E7F0]">
                       <tr>
                         <th className="py-2.5 px-3 font-semibold">Receipt</th>
                         <th className="py-2.5 px-3 font-semibold">User</th>
@@ -155,20 +155,20 @@ const AdminRevenue = () => {
                         <th className="py-2.5 px-3 font-semibold">Date</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-[#E3E7F0]/70">
                       {recentTransactions.map((tx) => (
-                        <tr key={tx.id} className="hover:bg-slate-50/70">
-                          <td className="py-2.5 px-3 font-mono font-semibold text-slate-900">{tx.receiptNumber}</td>
+                        <tr key={tx.id} className="hover:bg-[#F5F6FA]/80">
+                          <td className="py-2.5 px-3 font-mono font-semibold text-[#172033]">{tx.receiptNumber}</td>
                           <td className="py-2.5 px-3">
-                            <div className="font-medium text-slate-900">{tx.user?.name || 'User'}</div>
-                            <div className="text-[11px] text-slate-500">{tx.user?.email || '—'}</div>
+                            <div className="font-medium text-[#172033]">{tx.user?.name || 'User'}</div>
+                            <div className="text-[11px] text-[#68738A]">{tx.user?.email || '—'}</div>
                           </td>
-                          <td className="py-2.5 px-3 text-slate-900">{tx.planName}</td>
+                          <td className="py-2.5 px-3 text-[#172033]">{tx.planName}</td>
                           <td className="py-2.5 px-3"><AdminStatusBadge status={tx.billingMethod} /></td>
                           <td className="py-2.5 px-3"><AdminEnvironmentBadge gatewayMode={tx.gatewayMode} /></td>
-                          <td className="py-2.5 px-3 font-bold text-slate-900">{tx.formattedAmount}</td>
+                          <td className="py-2.5 px-3 font-bold text-[#172033] tabular-nums">{tx.formattedAmount}</td>
                           <td className="py-2.5 px-3"><AdminStatusBadge status={tx.status} /></td>
-                          <td className="py-2.5 px-3 text-slate-500">{new Date(tx.createdAt).toLocaleDateString()}</td>
+                          <td className="py-2.5 px-3 text-[#68738A]">{new Date(tx.createdAt).toLocaleDateString()}</td>
                         </tr>
                       ))}
                     </tbody>

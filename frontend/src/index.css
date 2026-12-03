@@ -4,38 +4,50 @@
 
 @layer base {
   :root {
-    /* Unified CloudForms Light SaaS Tokens */
-    --background: 210 40% 98%;
-    --foreground: 222 47% 11%;
+    /* CloudForms Aurora Blue + Electric Indigo Design System */
+    --cf-midnight: #14213D;
+    --cf-indigo: #635BDB;
+    --cf-indigo-hover: #5249CC;
+    --cf-cyan: #20B8C5;
+    --cf-lavender: #EEEAFE;
+    --cf-canvas: #F5F6FA;
+    --cf-surface: #FFFFFF;
+    --cf-ink: #172033;
+    --cf-muted: #68738A;
+    --cf-border: #E3E7F0;
+
+    --background: 228 29% 97%;
+    --foreground: 220 38% 15%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 220 38% 15%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover-foreground: 220 38% 15%;
 
-    /* Primary Corporate Blue #2563EB */
-    --primary: 221 83% 53%;
+    /* Primary Electric Indigo #635BDB */
+    --primary: 244 63% 61%;
     --primary-foreground: 0 0% 100%;
 
-    /* Subtle Slate Secondary */
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 222 47% 11%;
+    /* Secondary Soft Lavender #EEEAFE */
+    --secondary: 253 86% 95%;
+    --secondary-foreground: 244 50% 44%;
 
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
+    --muted: 225 22% 94%;
+    --muted-foreground: 221 14% 47%;
 
-    --accent: 214 95% 93%;
-    --accent-foreground: 221 83% 48%;
+    /* Highlight Aurora Cyan #20B8C5 */
+    --accent: 185 72% 45%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 347 77% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 214 32% 91%;
-    --input: 214 32% 85%;
-    --ring: 221 83% 53%;
+    --border: 222 29% 91%;
+    --input: 222 24% 86%;
+    --ring: 244 63% 61%;
 
-    --radius: 0.5rem;
+    --radius: 0.625rem;
   }
 }
 
@@ -52,7 +64,7 @@ textarea[data-dark="true"] {
 
 select option {
   background-color: #ffffff;
-  color: #0f172a;
+  color: #172033;
 }
 
 select[data-dark="true"] option,
@@ -70,13 +82,22 @@ select.dark-mode option,
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-[#F8FAFC] text-[#0F172A] antialiased;
+    @apply bg-[#F5F6FA] text-[#172033] antialiased;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
   ::selection {
-    background-color: rgba(37, 99, 235, 0.14);
-    color: #1d4ed8;
+    background-color: rgba(99, 91, 219, 0.16);
+    color: #4b42b8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -84,7 +105,7 @@ select.dark-mode option,
 .cf-scrollbar,
 .cf-sidebar-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+  scrollbar-color: rgba(104, 115, 138, 0.4) transparent;
 }
 
 .cf-scrollbar::-webkit-scrollbar,
@@ -101,11 +122,38 @@ select.dark-mode option,
 
 .cf-scrollbar::-webkit-scrollbar-thumb,
 .cf-sidebar-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(148, 163, 184, 0.45);
+  background-color: rgba(104, 115, 138, 0.4);
   border-radius: 9999px;
 }
 
 .cf-scrollbar::-webkit-scrollbar-thumb:hover,
 .cf-sidebar-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(100, 116, 139, 0.65);
+  background-color: rgba(99, 91, 219, 0.55);
+}
+
+/* Subtle Landing Hero Floating Motion (disabled automatically under prefers-reduced-motion) */
+@keyframes cf-float-slow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes cf-float-delayed {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+.animate-cf-float {
+  animation: cf-float-slow 5.5s ease-in-out infinite;
+}
+
+.animate-cf-float-delayed {
+  animation: cf-float-delayed 6.5s ease-in-out 0.8s infinite;
 }

@@ -7,13 +7,13 @@ import { Card, CardContent } from './card';
  * Consistent page header for Creator Workspace & Super Admin sections.
  */
 export const PageHeader = ({ title, description, badge = null, actions = null }) => (
-  <div className="bg-white rounded-xl border border-slate-200 shadow-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+  <div className="bg-white rounded-xl border border-[#E3E7F0] shadow-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <div className="space-y-1 min-w-0">
       <div className="flex items-center gap-2.5 flex-wrap">
-        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">{title}</h1>
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#172033]">{title}</h1>
         {badge}
       </div>
-      {description && <p className="text-xs sm:text-sm text-slate-500">{description}</p>}
+      {description && <p className="text-xs sm:text-sm text-[#68738A]">{description}</p>}
     </div>
     {actions && <div className="flex items-center flex-wrap gap-2 shrink-0">{actions}</div>}
   </div>
@@ -24,10 +24,11 @@ export const PageHeader = ({ title, description, badge = null, actions = null })
  */
 export const AlertBanner = ({ variant = 'info', title, children, onDismiss, action = null }) => {
   const styles = {
-    info: { wrap: 'border-blue-200 bg-blue-50 text-blue-900', Icon: Info, iconCls: 'text-blue-600' },
-    success: { wrap: 'border-emerald-200 bg-emerald-50 text-emerald-900', Icon: CheckCircle2, iconCls: 'text-emerald-600' },
+    info: { wrap: 'border-[#DDD5FA] bg-[#EEEAFE]/75 text-[#172033]', Icon: Info, iconCls: 'text-[#635BDB]' },
+    cyan: { wrap: 'border-[#20B8C5]/30 bg-[#E7F8FA] text-[#172033]', Icon: Info, iconCls: 'text-[#117A84]' },
+    success: { wrap: 'border-emerald-200 bg-emerald-50 text-emerald-950', Icon: CheckCircle2, iconCls: 'text-emerald-600' },
     warning: { wrap: 'border-amber-200 bg-amber-50 text-amber-950', Icon: AlertTriangle, iconCls: 'text-amber-600' },
-    error: { wrap: 'border-rose-200 bg-rose-50 text-rose-900', Icon: AlertCircle, iconCls: 'text-rose-600' },
+    error: { wrap: 'border-rose-200 bg-rose-50 text-rose-950', Icon: AlertCircle, iconCls: 'text-rose-600' },
   };
   const cfg = styles[variant] || styles.info;
   const Icon = cfg.Icon;
@@ -41,7 +42,7 @@ export const AlertBanner = ({ variant = 'info', title, children, onDismiss, acti
         <Icon className={`h-4 w-4 shrink-0 mt-0.5 ${cfg.iconCls}`} />
         <div className="space-y-0.5 min-w-0">
           {title && <p className="font-semibold">{title}</p>}
-          {children && <div className="leading-relaxed">{children}</div>}
+          {children && <div className="leading-relaxed text-[#68738A]">{children}</div>}
         </div>
       </div>
       {(action || onDismiss) && (
@@ -65,8 +66,8 @@ export const AlertBanner = ({ variant = 'info', title, children, onDismiss, acti
 
 export const LoadingState = ({ label = 'Loading data...' }) => (
   <Card>
-    <CardContent className="p-10 flex items-center justify-center gap-3 text-sm text-slate-600">
-      <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
+    <CardContent className="p-10 flex items-center justify-center gap-3 text-sm text-[#68738A]">
+      <Loader2 className="h-5 w-5 animate-spin text-[#635BDB]" />
       <span>{label}</span>
     </CardContent>
   </Card>
@@ -96,13 +97,13 @@ export const EmptyState = ({ icon: Icon, title, description, action = null }) =>
   <Card>
     <CardContent className="p-10 text-center space-y-3">
       {Icon && (
-        <div className="h-12 w-12 rounded-xl bg-slate-100 border border-slate-200 text-blue-600 mx-auto flex items-center justify-center">
+        <div className="h-12 w-12 rounded-xl bg-[#EEEAFE] border border-[#DDD5FA] text-[#635BDB] mx-auto flex items-center justify-center">
           <Icon className="h-6 w-6" />
         </div>
       )}
-      <div className="max-w-md mx-auto space-y-1">
-        <p className="text-sm font-bold text-slate-900">{title}</p>
-        {description && <p className="text-xs text-slate-500 leading-relaxed">{description}</p>}
+      <div className="space-y-1 max-w-md mx-auto">
+        <p className="text-sm font-bold text-[#172033]">{title}</p>
+        {description && <p className="text-xs text-[#68738A] leading-relaxed">{description}</p>}
       </div>
       {action && <div className="pt-1">{action}</div>}
     </CardContent>

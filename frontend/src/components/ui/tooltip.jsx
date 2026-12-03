@@ -24,7 +24,7 @@ const Tooltip = ({ children, content, side = 'top', className }) => {
         <div
           role="tooltip"
           className={cn(
-            'absolute z-50 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1 text-xs text-white shadow-md animate-in fade-in duration-150 pointer-events-none',
+            'absolute z-50 whitespace-nowrap rounded-lg bg-[#14213D] border border-white/15 px-2.5 py-1 text-[11px] font-medium text-white shadow-lg animate-in fade-in duration-150 pointer-events-none',
             sideClasses[side],
             className
           )}

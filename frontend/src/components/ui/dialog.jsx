@@ -39,12 +39,12 @@ const DialogContent = ({ className, children, ...props }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
       <div
-        className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-[#14213D]/45 backdrop-blur-xs transition-opacity animate-in fade-in duration-150"
         onClick={() => setOpen(false)}
       />
       <div
         className={cn(
-          'relative z-50 w-full max-w-lg rounded-xl bg-white p-6 shadow-xl border border-slate-200 text-slate-900',
+          'relative z-50 w-full max-w-lg rounded-xl bg-white p-6 shadow-brand-lg border border-[#E3E7F0] text-[#172033] animate-in fade-in zoom-in-95 duration-150',
           className
         )}
         {...props}

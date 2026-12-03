@@ -4,28 +4,32 @@ import { Mail, ExternalLink } from 'lucide-react';
 
 const Footer = () => {
   return (
-    <footer className="bg-[#21145C] text-indigo-100/80 border-t border-white/10">
+    <footer className="relative bg-[#14213D] text-slate-300 border-t border-white/10">
+      <div
+        aria-hidden="true"
+        className="h-0.5 w-full bg-gradient-to-r from-[#635BDB] via-[#20B8C5] to-[#635BDB]/40"
+      />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
           {/* Brand Info */}
           <div className="lg:col-span-2 space-y-4">
             <Link to="/" className="inline-flex items-center space-x-2.5 group">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white shadow-md p-0.5 border border-white/15 group-hover:scale-105 transition-transform">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white shadow-sm p-1 border border-white/15 group-hover:scale-105 transition-transform">
                 <img src="/logo.png" alt="CloudForms Logo" className="h-full w-full object-contain" />
               </div>
-              <span className="text-xl font-extrabold tracking-tight text-white">
+              <span className="text-xl font-bold tracking-tight text-white">
                 CloudForms
               </span>
             </Link>
-            <p className="text-sm text-indigo-200/80 max-w-sm leading-relaxed">
-              Build custom forms, customize themes, publish shareable links, and manage every response in one organized workspace.
+            <p className="text-sm text-slate-300/85 max-w-sm leading-relaxed">
+              Build custom forms, customize themes, publish shareable links, and export structured responses to Excel in one workspace.
             </p>
             <div className="pt-1">
               <a
                 href="mailto:support@cloudforms.io"
-                className="inline-flex items-center gap-2 text-xs font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/15 px-3.5 py-2 rounded-xl transition"
+                className="inline-flex items-center gap-2 text-xs font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/15 px-3.5 py-2 rounded-lg transition"
               >
-                <Mail className="h-3.5 w-3.5 text-[#3978E8]" />
+                <Mail className="h-3.5 w-3.5 text-[#20B8C5]" />
                 support@cloudforms.io
               </a>
             </div>
@@ -33,19 +37,19 @@ const Footer = () => {
 
           {/* Product Links */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-white">
               Product
             </h4>
-            <ul className="space-y-2.5 text-sm text-indigo-200/80">
+            <ul className="space-y-2.5 text-sm text-slate-300/80">
               <li>
-                <a href="/#features" className="hover:text-white transition">
+                <Link to="/#features" className="hover:text-white transition">
                   Features
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="/#how-it-works" className="hover:text-white transition">
+                <Link to="/#how-it-works" className="hover:text-white transition">
                   How It Works
-                </a>
+                </Link>
               </li>
               <li>
                 <Link to="/pricing" className="hover:text-white transition">
@@ -53,19 +57,19 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
-                <a href="/#faq" className="hover:text-white transition">
+                <Link to="/#faq" className="hover:text-white transition">
                   FAQ
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
 
           {/* Platform Links */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-white">
               Platform
             </h4>
-            <ul className="space-y-2.5 text-sm text-indigo-200/80">
+            <ul className="space-y-2.5 text-sm text-slate-300/80">
               <li>
                 <Link to="/register" className="hover:text-white transition">
                   Get Started Free
@@ -91,7 +95,7 @@ const Footer = () => {
 
           {/* Company & Support */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-white">
               Company
             </h4>
             <div className="flex items-center gap-2.5 pt-0.5">
@@ -104,26 +108,26 @@ const Footer = () => {
                 CloudRegex Infotech Pvt Ltd
               </span>
             </div>
-            <p className="text-xs text-indigo-200/75 leading-relaxed">
+            <p className="text-xs text-slate-300/80 leading-relaxed">
               Baramati, Maharashtra, India
             </p>
-            <ul className="space-y-2 text-xs text-indigo-200/80 pt-1">
+            <ul className="space-y-2 text-xs text-slate-300/80 pt-1">
               <li>
-                <a href="/#about" className="hover:text-white transition">
+                <Link to="/#about" className="hover:text-white transition">
                   About CloudForms
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="/#contact" className="hover:text-white transition">
+                <Link to="/#contact" className="hover:text-white transition">
                   Contact Us
-                </a>
+                </Link>
               </li>
               <li>
                 <a
                   href="https://cloudregex.com/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-indigo-300 hover:text-white font-semibold transition"
+                  className="inline-flex items-center gap-1 text-[#20B8C5] hover:text-white font-semibold transition"
                 >
                   <span>cloudregex.com</span>
                   <ExternalLink className="h-3 w-3" />
@@ -133,18 +137,18 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="mt-12 pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between text-xs text-indigo-200/75 gap-4">
+        <div className="mt-12 pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between text-xs text-slate-400 gap-4">
           <p className="text-center md:text-left">
             &copy; {new Date().getFullYear()} CloudForms. All rights reserved.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-            <Link to="/privacy" className="text-indigo-200/90 hover:text-white transition font-medium">
+            <Link to="/privacy" className="text-slate-300 hover:text-white transition font-medium">
               Privacy Policy
             </Link>
-            <span className="text-white/25" aria-hidden="true">
+            <span className="text-slate-600" aria-hidden="true">
               &bull;
             </span>
-            <Link to="/terms" className="text-indigo-200/90 hover:text-white transition font-medium">
+            <Link to="/terms" className="text-slate-300 hover:text-white transition font-medium">
               Terms of Service
             </Link>
           </div>

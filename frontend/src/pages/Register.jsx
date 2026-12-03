@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { GoogleLogin } from '@react-oauth/google';
 import { useGoogleReCaptcha } from 'react-google-recaptcha-v3';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { AlertBanner } from '@/components/ui/page-states';
 import {
-  Cloud,
   Mail,
   Lock,
   User as UserIcon,
@@ -15,7 +16,7 @@ import {
   EyeOff,
   ArrowRight,
   CheckCircle2,
-  Star,
+  ShieldCheck,
 } from 'lucide-react';
 
 const Register = () => {
@@ -27,6 +28,7 @@ const Register = () => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const { register, loginWithGoogle, loading } = useAuth();
+  const { toast } = useToast();
   const { executeRecaptcha } = useGoogleReCaptcha();
   const navigate = useNavigate();
 
@@ -50,6 +52,7 @@ const Register = () => {
 
     const result = await loginWithGoogle(idToken, null, recaptchaToken);
     if (result.success) {
+      toast.success('Workspace ready!');
       navigate('/dashboard');
     } else {
       setError(result.message);
@@ -65,18 +68,18 @@ const Register = () => {
     setError('');
     setSuccess('');
 
-    if (!name || !email || !password) {
-      setError('Please fill in all required fields');
+    if (!name.trim() || !email.trim() || !password) {
+      setError('Please fill in all required fields.');
       return;
     }
 
     if (password.length < 6) {
-      setError('Password must be at least 6 characters long');
+      setError('Password must be at least 6 characters long.');
       return;
     }
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match');
+      setError('Passwords do not match.');
       return;
     }
 
@@ -89,9 +92,10 @@ const Register = () => {
       }
     }
 
-    const result = await register(name, email, password, recaptchaToken);
+    const result = await register(name.trim(), email.trim(), password, recaptchaToken);
     if (result.success) {
-      setSuccess('Account created successfully! Redirecting to login...');
+      setSuccess('Account created successfully! Redirecting to sign in...');
+      toast.success('Account created! Redirecting to login.');
       setTimeout(() => {
         navigate('/login');
       }, 1500);
@@ -101,92 +105,88 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 sm:p-6 lg:p-10 bg-[#F1EEFF]">
-      <div className="w-full max-w-4xl bg-white rounded-3xl border border-[#E3DCFF] shadow-brand-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-        {/* Left Side: Value Proposition Banner */}
+    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 sm:p-6 lg:p-10 bg-[#F5F6FA]">
+      <div className="w-full max-w-4xl bg-white rounded-2xl border border-[#E3E7F0] shadow-brand-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        {/* Left Side: Midnight Blue Brand Panel */}
         <div
           className="lg:col-span-5 p-8 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden"
           style={{
-            background: 'linear-gradient(155deg, #21145C 0%, #5428D8 65%, #3978E8 100%)',
+            background: 'linear-gradient(155deg, #14213D 0%, #1C2D56 68%, #263E70 100%)',
           }}
         >
-          <div className="absolute top-0 right-0 -mt-12 -mr-12 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none" />
+          <div className="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-[#635BDB]/25 blur-3xl pointer-events-none" />
+          <div className="absolute -left-10 -bottom-12 w-40 h-40 rounded-full bg-[#20B8C5]/15 blur-3xl pointer-events-none" />
 
           <div className="relative space-y-6">
             <Link to="/" className="inline-flex items-center space-x-2.5">
-              <div className="h-9 w-9 rounded-xl bg-white flex items-center justify-center font-bold shadow-md p-0.5">
+              <div className="h-9 w-9 rounded-xl bg-white flex items-center justify-center p-1 shadow-sm">
                 <img src="/logo.png" alt="CloudForms" className="h-full w-full object-contain" />
               </div>
-              <span className="text-xl font-bold tracking-tight text-white">CloudForms</span>
+              <span className="text-lg font-bold tracking-tight text-white">CloudForms</span>
             </Link>
 
-            <div className="pt-4 space-y-2">
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
-                Start your journey today.
-              </h2>
-              <p className="text-xs sm:text-sm text-indigo-100/80 leading-relaxed">
-                Join the fastest-growing form management platform. No credit card required, set up in under 60 seconds.
+            <div className="pt-2 space-y-2">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight leading-snug">
+                Start building forms for free.
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Launch your creator workspace with 5 free lifetime forms, 11 input field types, and structured Excel export.
               </p>
             </div>
 
-            <div className="space-y-3 pt-2 text-xs sm:text-sm text-indigo-100">
+            <div className="space-y-3 pt-2 text-xs sm:text-sm text-slate-200">
               <div className="flex items-center space-x-2.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-                <span>Unlimited form creation</span>
+                <CheckCircle2 className="h-4 w-4 text-[#20B8C5] shrink-0" />
+                <span>5 free lifetime form creations</span>
               </div>
               <div className="flex items-center space-x-2.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-                <span>9+ Interactive input field types</span>
+                <CheckCircle2 className="h-4 w-4 text-[#20B8C5] shrink-0" />
+                <span>11 field types including File, PAN &amp; Aadhaar</span>
               </div>
               <div className="flex items-center space-x-2.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-                <span>Instant response analytics & search</span>
+                <CheckCircle2 className="h-4 w-4 text-[#20B8C5] shrink-0" />
+                <span>Live preview, custom themes &amp; share links</span>
               </div>
               <div className="flex items-center space-x-2.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-                <span>Enterprise validation & security</span>
+                <CheckCircle2 className="h-4 w-4 text-[#20B8C5] shrink-0" />
+                <span>Upgrade to Pro anytime for unlimited access</span>
               </div>
             </div>
           </div>
 
-          {/* Social Proof / Rating */}
-          <div className="relative mt-8 pt-6 border-t border-white/10 space-y-2">
-            <div className="flex text-amber-400 space-x-0.5">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className="h-3.5 w-3.5 fill-amber-400" />
-              ))}
+          <div className="relative mt-8 pt-5 border-t border-white/10 space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#20B8C5]">
+              <ShieldCheck className="h-4 w-4" />
+              <span>CloudRegex Infotech Pvt Ltd</span>
             </div>
-            <p className="text-xs text-indigo-100 italic leading-relaxed">
-              "We replaced three different tools with CloudForms. Everything works seamlessly."
+            <p className="text-xs text-slate-300/85 leading-relaxed">
+              No credit card required to get started. Respondents never need an account to submit forms.
             </p>
-            <p className="text-[11px] text-indigo-300 font-semibold">— Marcus Chen, Ops Director</p>
           </div>
         </div>
 
         {/* Right Side: Registration Form */}
-        <div className="lg:col-span-7 p-8 sm:p-12 flex flex-col justify-center">
+        <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
           <div className="max-w-md w-full mx-auto space-y-5">
-            <div className="space-y-1.5">
-              <h3 className="text-2xl font-bold tracking-tight text-[#19164B]">
+            <div className="space-y-1">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#172033]">
                 Create your account
-              </h3>
-              <p className="text-xs sm:text-sm text-[#5E5B85]">
-                Get started free as a form creator today
+              </h2>
+              <p className="text-xs sm:text-sm text-[#68738A]">
+                Get started free as a form creator today.
               </p>
             </div>
 
             {error && (
-              <div className="p-3.5 bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-xl flex items-start space-x-2.5 animate-in fade-in duration-150">
-                <span className="text-sm font-bold">⚠️</span>
-                <span>{error}</span>
-              </div>
+              <AlertBanner variant="error" title="Registration error">
+                {error}
+              </AlertBanner>
             )}
 
             {success && (
-              <div className="p-3.5 bg-green-50 border border-green-200 text-green-700 text-xs font-medium rounded-xl flex items-start space-x-2.5 animate-in fade-in duration-150">
-                <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0 mt-0.5" />
-                <span>{success}</span>
-              </div>
+              <AlertBanner variant="success" title="Success">
+                {success}
+              </AlertBanner>
             )}
 
             {/* Google Sign In / Sign Up */}
@@ -205,9 +205,9 @@ const Register = () => {
 
               <div className="relative flex items-center justify-center my-3">
                 <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-[#E3DCFF]" />
+                  <div className="w-full border-t border-[#E3E7F0]" />
                 </div>
-                <div className="relative bg-white px-3 text-xs uppercase text-[#7C78A6] font-semibold tracking-wider">
+                <div className="relative bg-white px-3 text-[11px] uppercase text-[#68738A] font-semibold tracking-wider">
                   Or register with email
                 </div>
               </div>
@@ -215,94 +215,93 @@ const Register = () => {
 
             <form onSubmit={handleSubmit} className="space-y-3.5">
               <div className="space-y-1.5">
-                <Label htmlFor="name" className="text-xs font-semibold text-[#19164B]">
+                <Label htmlFor="name" className="text-xs font-semibold text-[#172033]">
                   Full Name
                 </Label>
                 <div className="relative">
-                  <UserIcon className="absolute left-3.5 top-3 h-4 w-4 text-[#7C78A6] pointer-events-none" />
+                  <UserIcon className="absolute left-3.5 top-3 h-4 w-4 text-[#68738A] pointer-events-none" />
                   <Input
                     id="name"
                     type="text"
+                    autoComplete="name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Alex Mercer"
                     required
-                    className="pl-10 h-10 rounded-xl"
+                    className="pl-10 h-10"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="email" className="text-xs font-semibold text-[#19164B]">
+                <Label htmlFor="email" className="text-xs font-semibold text-[#172033]">
                   Work / Personal Email
                 </Label>
                 <div className="relative">
-                  <Mail className="absolute left-3.5 top-3 h-4 w-4 text-[#7C78A6] pointer-events-none" />
+                  <Mail className="absolute left-3.5 top-3 h-4 w-4 text-[#68738A] pointer-events-none" />
                   <Input
                     id="email"
                     type="email"
+                    autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="alex@company.com"
                     required
-                    className="pl-10 h-10 rounded-xl"
+                    className="pl-10 h-10"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="password" className="text-xs font-semibold text-[#19164B]">
+                <Label htmlFor="password" className="text-xs font-semibold text-[#172033]">
                   Password (min. 6 characters)
                 </Label>
                 <div className="relative">
-                  <Lock className="absolute left-3.5 top-3 h-4 w-4 text-[#7C78A6] pointer-events-none" />
+                  <Lock className="absolute left-3.5 top-3 h-4 w-4 text-[#68738A] pointer-events-none" />
                   <Input
                     id="password"
                     type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
                     required
-                    className="pl-10 pr-10 h-10 rounded-xl"
+                    className="pl-10 pr-10 h-10"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-3 text-[#7C78A6] hover:text-[#5428D8] focus:outline-none cursor-pointer"
-                    aria-label="Toggle password visibility"
+                    className="absolute right-3.5 top-3 text-[#68738A] hover:text-[#635BDB] focus:outline-none cursor-pointer"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
-                    {showPassword ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="confirmPassword" className="text-xs font-semibold text-[#19164B]">
+                <Label htmlFor="confirmPassword" className="text-xs font-semibold text-[#172033]">
                   Confirm Password
                 </Label>
                 <div className="relative">
-                  <Lock className="absolute left-3.5 top-3 h-4 w-4 text-[#7C78A6] pointer-events-none" />
+                  <Lock className="absolute left-3.5 top-3 h-4 w-4 text-[#68738A] pointer-events-none" />
                   <Input
                     id="confirmPassword"
                     type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="••••••••"
                     required
-                    className="pl-10 h-10 rounded-xl"
+                    className="pl-10 h-10"
                   />
                 </div>
               </div>
 
               <Button
                 type="submit"
-                variant="brand"
                 disabled={loading}
-                className="w-full h-11 rounded-xl font-semibold mt-3 text-sm"
+                className="w-full h-11 font-semibold mt-3 text-sm"
               >
                 {loading ? (
                   <>
@@ -318,11 +317,11 @@ const Register = () => {
               </Button>
             </form>
 
-            <div className="pt-3 border-t border-[#F1EEFF] text-center text-xs text-[#5E5B85]">
+            <div className="pt-3 border-t border-[#E3E7F0] text-center text-xs text-[#68738A]">
               Already have an account?{' '}
               <Link
                 to="/login"
-                className="text-[#5428D8] hover:text-[#461EC0] font-bold hover:underline ml-1"
+                className="text-[#635BDB] hover:text-[#5249CC] font-semibold hover:underline ml-1"
               >
                 Sign In &rarr;
               </Link>

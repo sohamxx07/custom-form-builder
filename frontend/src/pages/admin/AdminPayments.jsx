@@ -92,12 +92,12 @@ const AdminPayments = () => {
       }
     >
       {/* Filters Bar */}
-      <Card className="border-slate-200 bg-white shadow-sm rounded-xl">
+      <Card className="border-[#E3E7F0] bg-white shadow-card rounded-xl">
         <CardContent className="p-4 space-y-3">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1 max-w-md">
               <div className="relative flex-1">
-                <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="h-4 w-4 text-[#68738A] absolute left-3 top-1/2 -translate-y-1/2" />
                 <Input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -114,7 +114,7 @@ const AdminPayments = () => {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                className="h-9 rounded-lg border border-[#E3E7F0] bg-white px-3 text-xs font-medium text-[#172033] focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
                 aria-label="Filter by payment status"
               >
                 <option value="all">All Statuses</option>
@@ -127,7 +127,7 @@ const AdminPayments = () => {
               <select
                 value={methodFilter}
                 onChange={(e) => setMethodFilter(e.target.value)}
-                className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                className="h-9 rounded-lg border border-[#E3E7F0] bg-white px-3 text-xs font-medium text-[#172033] focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
                 aria-label="Filter by billing method"
               >
                 <option value="all">All Methods</option>
@@ -138,7 +138,7 @@ const AdminPayments = () => {
               <select
                 value={intervalFilter}
                 onChange={(e) => setIntervalFilter(e.target.value)}
-                className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                className="h-9 rounded-lg border border-[#E3E7F0] bg-white px-3 text-xs font-medium text-[#172033] focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
                 aria-label="Filter by plan interval"
               >
                 <option value="all">Monthly &amp; Yearly</option>
@@ -148,28 +148,28 @@ const AdminPayments = () => {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E3E7F0] text-xs">
             <div className="flex flex-wrap items-center gap-2">
-              <label className="text-slate-600 font-medium flex items-center gap-1.5">
+              <label className="text-[#68738A] font-medium flex items-center gap-1.5">
                 <span>From:</span>
                 <input
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="h-8 rounded-lg border border-slate-200 px-2 text-xs text-slate-900"
+                  className="h-8 rounded-lg border border-[#E3E7F0] px-2 text-xs text-[#172033]"
                 />
               </label>
-              <label className="text-slate-600 font-medium flex items-center gap-1.5">
+              <label className="text-[#68738A] font-medium flex items-center gap-1.5">
                 <span>To:</span>
                 <input
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="h-8 rounded-lg border border-slate-200 px-2 text-xs text-slate-900"
+                  className="h-8 rounded-lg border border-[#E3E7F0] px-2 text-xs text-[#172033]"
                 />
               </label>
               {(statusFilter !== 'all' || methodFilter !== 'all' || intervalFilter !== 'all' || startDate || endDate || search) && (
-                <Button type="button" variant="ghost" size="sm" onClick={resetFilters} className="h-8 text-xs text-blue-600">
+                <Button type="button" variant="ghost" size="sm" onClick={resetFilters} className="h-8 text-xs text-[#635BDB]">
                   Reset Filters
                 </Button>
               )}
@@ -182,7 +182,7 @@ const AdminPayments = () => {
                   Captured Revenue: {summary.formattedCapturedRevenue} ({summary.capturedCount} successful)
                 </span>
                 {summary.refundedAmountPaise > 0 && (
-                  <span className="inline-flex items-center px-3 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 font-semibold">
+                  <span className="inline-flex items-center px-3 py-1 rounded-lg bg-[#F5F6FA] border border-[#E3E7F0] text-[#172033] font-semibold">
                     Refunds: {summary.formattedRefundedAmount}
                   </span>
                 )}
@@ -203,11 +203,11 @@ const AdminPayments = () => {
           description="Adjust your status, method, interval, or date range criteria."
         />
       ) : (
-        <Card className="border-slate-200 bg-white shadow-sm rounded-xl">
+        <Card className="border-[#E3E7F0] bg-white shadow-card rounded-xl">
           <CardContent className="p-4 sm:p-5 space-y-4">
-            <div className="overflow-x-auto rounded-lg border border-slate-200">
+            <div className="overflow-x-auto rounded-lg border border-[#E3E7F0]">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <thead className="bg-[#F5F6FA] text-[#68738A] border-b border-[#E3E7F0]">
                   <tr>
                     <th className="py-3 px-3 font-semibold">Receipt / Invoice Ref</th>
                     <th className="py-3 px-3 font-semibold">User</th>
@@ -220,9 +220,9 @@ const AdminPayments = () => {
                     <th className="py-3 px-3 font-semibold">Date</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#E3E7F0]/70">
                   {payments.map((p) => (
-                    <tr key={p.id} className="hover:bg-slate-50/70">
+                    <tr key={p.id} className="hover:bg-[#F5F6FA] transition-colors">
                       <td className="py-3 px-3 font-mono font-semibold text-slate-900">
                         {p.receiptNumber}
                       </td>

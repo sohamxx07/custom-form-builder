@@ -116,11 +116,11 @@ const AdminUsers = () => {
       }
     >
       {/* Filters & Search */}
-      <Card className="border-slate-200 bg-white shadow-sm rounded-xl">
+      <Card className="border-[#E3E7F0] bg-white shadow-card rounded-xl">
         <CardContent className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1 max-w-md">
             <div className="relative flex-1">
-              <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-4 w-4 text-[#68738A] absolute left-3 top-1/2 -translate-y-1/2" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -137,7 +137,7 @@ const AdminUsers = () => {
             <select
               value={planFilter}
               onChange={(e) => setPlanFilter(e.target.value)}
-              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+              className="h-9 rounded-lg border border-[#E3E7F0] bg-white px-3 text-xs font-medium text-[#172033] focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
               aria-label="Filter by plan"
             >
               <option value="all">All Plans</option>
@@ -148,7 +148,7 @@ const AdminUsers = () => {
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
-              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+              className="h-9 rounded-lg border border-[#E3E7F0] bg-white px-3 text-xs font-medium text-[#172033] focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
               aria-label="Filter by role"
             >
               <option value="all">All Roles</option>
@@ -170,11 +170,11 @@ const AdminUsers = () => {
           description="Try adjusting your search query, plan/role filter, or analytics scope."
         />
       ) : (
-        <Card className="border-slate-200 bg-white shadow-sm rounded-xl">
+        <Card className="border-[#E3E7F0] bg-white shadow-card rounded-xl">
           <CardContent className="p-4 sm:p-5 space-y-4">
-            <div className="overflow-x-auto rounded-lg border border-slate-200">
+            <div className="overflow-x-auto rounded-lg border border-[#E3E7F0]">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <thead className="bg-[#F5F6FA] text-[#68738A] border-b border-[#E3E7F0]">
                   <tr>
                     <th className="py-3 px-3 font-semibold">User</th>
                     <th className="py-3 px-3 font-semibold">Environment</th>
@@ -185,20 +185,20 @@ const AdminUsers = () => {
                     <th className="py-3 px-3 font-semibold text-right">Details</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#E3E7F0]/70">
                   {users.map((u) => (
-                    <tr key={u.id} className="hover:bg-slate-50/70">
+                    <tr key={u.id} className="hover:bg-[#F5F6FA]/80">
                       <td className="py-3 px-3">
-                        <div className="flex items-center gap-1.5 font-semibold text-slate-900">
+                        <div className="flex items-center gap-1.5 font-semibold text-[#172033]">
                           <span>{u.name}</span>
                           {u.role === 'superadmin' && (
-                            <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-600 text-white">
+                            <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#14213D] text-[#20B8C5] border border-[#14213D]">
                               <Shield className="h-2.5 w-2.5" />
                               Super Admin
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-slate-500">{u.email}</div>
+                        <div className="text-[11px] text-[#68738A]">{u.email}</div>
                       </td>
                       <td className="py-3 px-3">
                         <AdminEnvironmentBadge gatewayMode={u.gatewayMode} />
@@ -254,19 +254,19 @@ const AdminUsers = () => {
 
       {/* User Detail Modal (Sanitized - Zero Passwords / Zero PAN / Zero Aadhaar) */}
       <Dialog open={Boolean(selectedUserId)} onOpenChange={() => setSelectedUserId(null)}>
-        <DialogContent className="max-w-3xl max-h-[88vh] overflow-y-auto rounded-xl p-6 bg-white border-slate-200">
+        <DialogContent className="max-w-3xl max-h-[88vh] overflow-y-auto rounded-xl p-6 bg-white border-[#E3E7F0]">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold text-slate-900">
+            <DialogTitle className="text-lg font-bold text-[#172033]">
               User Account Details
             </DialogTitle>
-            <DialogDescription className="text-xs text-slate-500">
+            <DialogDescription className="text-xs text-[#68738A]">
               Read-only account overview, forms, response metadata, and scoped billing summary. Sensitive respondent answers and credentials are excluded.
             </DialogDescription>
           </DialogHeader>
 
           {detailLoading ? (
-            <div className="py-10 flex items-center justify-center gap-2 text-xs text-slate-500">
-              <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
+            <div className="py-10 flex items-center justify-center gap-2 text-xs text-[#68738A]">
+              <Loader2 className="h-4 w-4 animate-spin text-[#635BDB]" />
               <span>Loading user details...</span>
             </div>
           ) : detailError ? (
@@ -283,7 +283,7 @@ const AdminUsers = () => {
               )}
 
               <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className="w-full justify-start overflow-x-auto bg-slate-100 p-1 rounded-lg">
+                <TabsList className="w-full justify-start overflow-x-auto bg-[#F5F6FA] border border-[#E3E7F0] p-1 rounded-xl">
                   <TabsTrigger value="profile" className="text-xs">Profile</TabsTrigger>
                   <TabsTrigger value="forms" className="text-xs">
                     Forms ({detailData.forms?.length ?? 0})
@@ -300,33 +300,33 @@ const AdminUsers = () => {
                 </TabsList>
 
                 <TabsContent value="profile" className="pt-3 space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-[#F5F6FA] border border-[#E3E7F0]">
                     <div>
-                      <p className="text-[10px] font-semibold uppercase text-slate-500">Name &amp; Email</p>
-                      <p className="font-bold text-slate-900 mt-0.5">{detailData.user.name}</p>
-                      <p className="text-slate-600">{detailData.user.email}</p>
+                      <p className="text-[10px] font-semibold uppercase text-[#68738A]">Name &amp; Email</p>
+                      <p className="font-bold text-[#172033] mt-0.5">{detailData.user.name}</p>
+                      <p className="text-[#68738A]">{detailData.user.email}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-semibold uppercase text-slate-500">Effective Plan &amp; Auth</p>
-                      <p className="font-bold text-slate-900 mt-0.5">
+                      <p className="text-[10px] font-semibold uppercase text-[#68738A]">Effective Plan &amp; Auth</p>
+                      <p className="font-bold text-[#172033] mt-0.5">
                         {detailData.effectivePlan.planName} ({detailData.user.role})
                       </p>
-                      <p className="text-slate-600">
+                      <p className="text-[#68738A]">
                         Provider: {detailData.user.authProvider} · Joined{' '}
                         {new Date(detailData.user.createdAt).toLocaleDateString()}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-semibold uppercase text-slate-500">Workspace Forms &amp; Responses</p>
-                      <p className="font-semibold text-slate-900 mt-0.5">
+                      <p className="text-[10px] font-semibold uppercase text-[#68738A]">Workspace Forms &amp; Responses</p>
+                      <p className="font-semibold text-[#172033] mt-0.5 tabular-nums">
                         {detailData.usage.currentFormsInDb} active ({detailData.usage.publishedFormsCount ?? 0} published · {detailData.usage.draftFormsCount ?? 0} draft)
                       </p>
-                      <p className="text-slate-600 mt-0.5">
+                      <p className="text-[#68738A] mt-0.5 tabular-nums">
                         {detailData.usage.lifetimeFormsCreated} lifetime created · {detailData.usage.totalResponsesReceived ?? 0} total responses
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-semibold uppercase text-slate-500">Subscription Status</p>
+                      <p className="text-[10px] font-semibold uppercase text-[#68738A]">Subscription Status</p>
                       <div className="mt-1 flex items-center flex-wrap gap-2">
                         <AdminStatusBadge status={detailData.effectivePlan.subscriptionStatus} />
                         <AdminStatusBadge status={detailData.effectivePlan.billingMethod} />
@@ -338,14 +338,14 @@ const AdminUsers = () => {
 
                 <TabsContent value="forms" className="pt-3">
                   {(!detailData.forms || detailData.forms.length === 0) ? (
-                    <div className="py-8 text-center text-slate-500 border border-slate-200 rounded-lg bg-slate-50">
-                      <FileText className="h-6 w-6 text-slate-400 mx-auto mb-1.5" />
+                    <div className="py-8 text-center text-[#68738A] border border-[#E3E7F0] rounded-xl bg-[#F5F6FA]">
+                      <FileText className="h-6 w-6 text-[#635BDB] mx-auto mb-1.5" />
                       <p>No forms recorded for this user in the current scope.</p>
                     </div>
                   ) : (
-                    <div className="overflow-x-auto rounded-lg border border-slate-200">
+                    <div className="overflow-x-auto rounded-xl border border-[#E3E7F0]">
                       <table className="w-full text-left text-[11px]">
-                        <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                        <thead className="bg-[#F5F6FA] text-[#68738A] border-b border-[#E3E7F0]">
                           <tr>
                             <th className="py-2 px-3 font-semibold">Form Title</th>
                             <th className="py-2 px-3 font-semibold">Status</th>
@@ -354,20 +354,20 @@ const AdminUsers = () => {
                             <th className="py-2 px-3 font-semibold text-right">Explorer</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-[#E3E7F0]/70">
                           {detailData.forms.map((frm) => (
-                            <tr key={frm.id}>
-                              <td className="py-2 px-3 font-semibold text-slate-900">{frm.title}</td>
+                            <tr key={frm.id} className="hover:bg-[#F5F6FA] transition-colors">
+                              <td className="py-2 px-3 font-semibold text-[#172033]">{frm.title}</td>
                               <td className="py-2 px-3"><AdminStatusBadge status={frm.status} /></td>
-                              <td className="py-2 px-3 font-semibold text-slate-900">{frm.responseCount}</td>
-                              <td className="py-2 px-3 text-slate-500">
+                              <td className="py-2 px-3 font-semibold text-[#172033] tabular-nums">{frm.responseCount}</td>
+                              <td className="py-2 px-3 text-[#68738A]">
                                 {new Date(frm.createdAt).toLocaleDateString()}
                               </td>
                               <td className="py-2 px-3 text-right">
                                 <Link
                                   to={`/admin/responses?formId=${frm.id}`}
                                   onClick={() => setSelectedUserId(null)}
-                                  className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-700 font-semibold"
+                                  className="inline-flex items-center gap-1 text-[#635BDB] hover:text-[#4B42B8] font-semibold"
                                 >
                                   <span>Responses</span>
                                   <ArrowUpRight className="h-3 w-3" />
@@ -383,14 +383,14 @@ const AdminUsers = () => {
 
                 <TabsContent value="responses" className="pt-3">
                   {(!detailData.recentResponses || detailData.recentResponses.length === 0) ? (
-                    <div className="py-8 text-center text-slate-500 border border-slate-200 rounded-lg bg-slate-50">
-                      <Inbox className="h-6 w-6 text-slate-400 mx-auto mb-1.5" />
+                    <div className="py-8 text-center text-[#68738A] border border-[#E3E7F0] rounded-xl bg-[#F5F6FA]">
+                      <Inbox className="h-6 w-6 text-[#20B8C5] mx-auto mb-1.5" />
                       <p>No submissions received for this user&apos;s scoped forms yet.</p>
                     </div>
                   ) : (
-                    <div className="overflow-x-auto rounded-lg border border-slate-200">
+                    <div className="overflow-x-auto rounded-xl border border-[#E3E7F0]">
                       <table className="w-full text-left text-[11px]">
-                        <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                        <thead className="bg-[#F5F6FA] text-[#68738A] border-b border-[#E3E7F0]">
                           <tr>
                             <th className="py-2 px-3 font-semibold">Response ID</th>
                             <th className="py-2 px-3 font-semibold">Form</th>
@@ -398,19 +398,19 @@ const AdminUsers = () => {
                             <th className="py-2 px-3 font-semibold text-right">Inspect</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-[#E3E7F0]/70">
                           {detailData.recentResponses.map((resp) => (
-                            <tr key={resp.id}>
-                              <td className="py-2 px-3 font-mono font-semibold text-slate-900">#{resp.id}</td>
-                              <td className="py-2 px-3 font-medium text-slate-900">{resp.formTitle}</td>
-                              <td className="py-2 px-3 text-slate-500">
+                            <tr key={resp.id} className="hover:bg-[#F5F6FA] transition-colors">
+                              <td className="py-2 px-3 font-mono font-semibold text-[#172033]">#{resp.id}</td>
+                              <td className="py-2 px-3 font-medium text-[#172033]">{resp.formTitle}</td>
+                              <td className="py-2 px-3 text-[#68738A]">
                                 {new Date(resp.submittedAt).toLocaleString()}
                               </td>
                               <td className="py-2 px-3 text-right">
                                 <Link
                                   to={`/admin/responses?formId=${resp.formId}`}
                                   onClick={() => setSelectedUserId(null)}
-                                  className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-700 font-semibold"
+                                  className="inline-flex items-center gap-1 text-[#635BDB] hover:text-[#4B42B8] font-semibold"
                                 >
                                   <span>Open</span>
                                   <ArrowUpRight className="h-3 w-3" />
@@ -426,13 +426,13 @@ const AdminUsers = () => {
 
                 <TabsContent value="subscriptions" className="pt-3">
                   {detailData.subscriptions.length === 0 ? (
-                    <p className="py-6 text-center text-slate-500 border border-slate-200 rounded-lg bg-slate-50">
+                    <p className="py-6 text-center text-[#68738A] border border-[#E3E7F0] rounded-xl bg-[#F5F6FA]">
                       No subscription records in this scope.
                     </p>
                   ) : (
-                    <div className="overflow-x-auto rounded-lg border border-slate-200">
+                    <div className="overflow-x-auto rounded-xl border border-[#E3E7F0]">
                       <table className="w-full text-left text-[11px]">
-                        <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                        <thead className="bg-[#F5F6FA] text-[#68738A] border-b border-[#E3E7F0]">
                           <tr>
                             <th className="py-2 px-3 font-semibold">Plan</th>
                             <th className="py-2 px-3 font-semibold">Method</th>
@@ -440,13 +440,13 @@ const AdminUsers = () => {
                             <th className="py-2 px-3 font-semibold">Period End</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-[#E3E7F0]/70">
                           {detailData.subscriptions.map((sub) => (
-                            <tr key={sub.id}>
-                              <td className="py-2 px-3 font-semibold text-slate-900">{sub.planName}</td>
+                            <tr key={sub.id} className="hover:bg-[#F5F6FA] transition-colors">
+                              <td className="py-2 px-3 font-semibold text-[#172033]">{sub.planName}</td>
                               <td className="py-2 px-3"><AdminStatusBadge status={sub.billingMethod} /></td>
                               <td className="py-2 px-3"><AdminStatusBadge status={sub.effectiveStatus} /></td>
-                              <td className="py-2 px-3 text-slate-500">
+                              <td className="py-2 px-3 text-[#68738A]">
                                 {sub.currentPeriodEnd ? new Date(sub.currentPeriodEnd).toLocaleDateString() : 'Lifetime'}
                               </td>
                             </tr>
@@ -459,13 +459,13 @@ const AdminUsers = () => {
 
                 <TabsContent value="payments" className="pt-3">
                   {detailData.payments.length === 0 ? (
-                    <p className="py-6 text-center text-slate-500 border border-slate-200 rounded-lg bg-slate-50">
+                    <p className="py-6 text-center text-[#68738A] border border-[#E3E7F0] rounded-xl bg-[#F5F6FA]">
                       No payment records in this scope.
                     </p>
                   ) : (
-                    <div className="overflow-x-auto rounded-lg border border-slate-200">
+                    <div className="overflow-x-auto rounded-xl border border-[#E3E7F0]">
                       <table className="w-full text-left text-[11px]">
-                        <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                        <thead className="bg-[#F5F6FA] text-[#68738A] border-b border-[#E3E7F0]">
                           <tr>
                             <th className="py-2 px-3 font-semibold">Receipt</th>
                             <th className="py-2 px-3 font-semibold">Plan</th>
@@ -474,14 +474,14 @@ const AdminUsers = () => {
                             <th className="py-2 px-3 font-semibold">Date</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-[#E3E7F0]/70">
                           {detailData.payments.map((pay) => (
-                            <tr key={pay.id}>
-                              <td className="py-2 px-3 font-mono text-slate-900">{pay.receiptNumber}</td>
-                              <td className="py-2 px-3 text-slate-900">{pay.planName}</td>
-                              <td className="py-2 px-3 font-bold text-slate-900">{pay.formattedAmount}</td>
+                            <tr key={pay.id} className="hover:bg-[#F5F6FA] transition-colors">
+                              <td className="py-2 px-3 font-mono text-[#172033]">{pay.receiptNumber}</td>
+                              <td className="py-2 px-3 text-[#172033]">{pay.planName}</td>
+                              <td className="py-2 px-3 font-bold text-[#172033] tabular-nums">{pay.formattedAmount}</td>
                               <td className="py-2 px-3"><AdminStatusBadge status={pay.status} /></td>
-                              <td className="py-2 px-3 text-slate-500">
+                              <td className="py-2 px-3 text-[#68738A]">
                                 {new Date(pay.createdAt).toLocaleDateString()}
                               </td>
                             </tr>

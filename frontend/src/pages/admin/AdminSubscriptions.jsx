@@ -75,11 +75,11 @@ const AdminSubscriptions = () => {
         </Button>
       }
     >
-      <Card className="border-slate-200 bg-white shadow-sm rounded-xl">
+      <Card className="border-[#E3E7F0] bg-white shadow-card rounded-xl">
         <CardContent className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1 max-w-md">
             <div className="relative flex-1">
-              <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-4 w-4 text-[#68738A] absolute left-3 top-1/2 -translate-y-1/2" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -96,7 +96,7 @@ const AdminSubscriptions = () => {
             <select
               value={planFilter}
               onChange={(e) => setPlanFilter(e.target.value)}
-              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+              className="h-9 rounded-lg border border-[#E3E7F0] bg-white px-3 text-xs font-medium text-[#172033] focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
               aria-label="Filter by plan"
             >
               <option value="pro_only">Pro Subscriptions Only</option>
@@ -108,7 +108,7 @@ const AdminSubscriptions = () => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+              className="h-9 rounded-lg border border-[#E3E7F0] bg-white px-3 text-xs font-medium text-[#172033] focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
               aria-label="Filter by status"
             >
               <option value="all">All Statuses</option>
@@ -122,7 +122,7 @@ const AdminSubscriptions = () => {
             <select
               value={methodFilter}
               onChange={(e) => setMethodFilter(e.target.value)}
-              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+              className="h-9 rounded-lg border border-[#E3E7F0] bg-white px-3 text-xs font-medium text-[#172033] focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
               aria-label="Filter by billing method"
             >
               <option value="all">All Methods</option>
@@ -144,11 +144,11 @@ const AdminSubscriptions = () => {
           description="Clear or broaden your status and plan filters to view more records."
         />
       ) : (
-        <Card className="border-slate-200 bg-white shadow-sm rounded-xl">
+        <Card className="border-[#E3E7F0] bg-white shadow-card rounded-xl">
           <CardContent className="p-4 sm:p-5 space-y-4">
-            <div className="overflow-x-auto rounded-lg border border-slate-200">
+            <div className="overflow-x-auto rounded-lg border border-[#E3E7F0]">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <thead className="bg-[#F5F6FA] text-[#68738A] border-b border-[#E3E7F0]">
                   <tr>
                     <th className="py-3 px-3 font-semibold">User</th>
                     <th className="py-3 px-3 font-semibold">Plan &amp; Interval</th>
@@ -163,7 +163,7 @@ const AdminSubscriptions = () => {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {subscriptions.map((sub) => (
-                    <tr key={sub.id} className="hover:bg-slate-50/70">
+                    <tr key={sub.id} className="hover:bg-[#F5F6FA] transition-colors">
                       <td className="py-3 px-3">
                         <div className="font-semibold text-slate-900">{sub.user?.name || 'User'}</div>
                         <div className="text-[11px] text-slate-500">{sub.user?.email || '—'}</div>

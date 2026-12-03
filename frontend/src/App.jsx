@@ -2,7 +2,9 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { AdminScopeProvider } from './context/AdminScopeContext';
+import { ToastProvider } from './context/ToastContext';
 import Navbar from './components/Navbar';
+import ScrollManager from './components/ScrollManager';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
 import Landing from './pages/Landing';
@@ -15,6 +17,7 @@ import FormBuilder from './pages/FormBuilder';
 import FormPreview from './pages/FormPreview';
 import PublicForm from './pages/PublicForm';
 import Responses from './pages/Responses';
+import ResponsesOverview from './pages/ResponsesOverview';
 import PricingPage from './pages/PricingPage';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService';
@@ -49,9 +52,11 @@ function App() {
         }}
       >
         <Router>
+          <ScrollManager />
           <AuthProvider>
             <AdminScopeProvider>
-              <div className="min-h-screen bg-[#F1EEFF] flex flex-col">
+              <ToastProvider>
+                <div className="min-h-screen bg-[#F5F6FA] flex flex-col">
               <Navbar />
               <main className="flex-1 flex flex-col min-h-0">
                 <Routes>
@@ -122,6 +127,14 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <FormPreview />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/responses"
+                element={
+                  <ProtectedRoute>
+                    <ResponsesOverview />
                   </ProtectedRoute>
                 }
               />
@@ -211,8 +224,9 @@ function App() {
               {/* Catch-all route */}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
-          </main>
-        </div>
+              </main>
+            </div>
+              </ToastProvider>
             </AdminScopeProvider>
           </AuthProvider>
         </Router>

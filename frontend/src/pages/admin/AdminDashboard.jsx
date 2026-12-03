@@ -87,7 +87,7 @@ const AdminDashboard = () => {
         <>
           {/* User Metrics */}
           <section className="space-y-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#68738A]">
               Accounts &amp; Plans
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -96,7 +96,7 @@ const AdminDashboard = () => {
                 value={u.totalUsers ?? 0}
                 hint={`${u.superAdminCount ?? 0} super admin account(s)`}
                 icon={Users}
-                tone="blue"
+                tone="indigo"
               />
               <AdminStatCard
                 label="Total Free Users"
@@ -117,14 +117,14 @@ const AdminDashboard = () => {
                 value={w.total ?? 0}
                 hint={`${w.processed ?? 0} processed · ${w.failed ?? 0} failed`}
                 icon={Webhook}
-                tone="blue"
+                tone="cyan"
               />
             </div>
           </section>
 
           {/* Platform Form & Response Activity */}
           <section className="space-y-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#68738A]">
               Platform Forms &amp; Response Activity
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -133,7 +133,7 @@ const AdminDashboard = () => {
                 value={f.totalFormsCreated ?? 0}
                 hint="Forms matching current scope"
                 icon={FileText}
-                tone="blue"
+                tone="indigo"
               />
               <AdminStatCard
                 label="Published Forms"
@@ -154,7 +154,7 @@ const AdminDashboard = () => {
                 value={f.totalResponses ?? 0}
                 hint="Across all scoped forms"
                 icon={Inbox}
-                tone="blue"
+                tone="cyan"
               />
               <AdminStatCard
                 label="Active Form Creators"
@@ -168,7 +168,7 @@ const AdminDashboard = () => {
 
           {/* Subscription Lifecycle Metrics */}
           <section className="space-y-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#68738A]">
               Pro Subscription Lifecycle
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -198,21 +198,21 @@ const AdminDashboard = () => {
                 value={p.manualRenewalPurchases ?? 0}
                 hint="Verified captured Manual checkouts"
                 icon={CreditCard}
-                tone="blue"
+                tone="indigo"
               />
               <AdminStatCard
                 label="AutoPay Subscriptions"
                 value={s.autopaySubscriptions ?? 0}
                 hint="Recurring mandate records"
                 icon={Repeat}
-                tone="blue"
+                tone="cyan"
               />
             </div>
           </section>
 
           {/* Payments & Verified Revenue Summary */}
           <section className="space-y-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#68738A]">
               Verified Payments &amp; Revenue
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -242,7 +242,7 @@ const AdminDashboard = () => {
                 value={r.formattedNetRevenue || '₹0.00'}
                 hint={`Manual ${r.formattedManualRevenue || '₹0.00'} · AutoPay ${r.formattedAutopayRevenue || '₹0.00'}`}
                 icon={IndianRupee}
-                tone="blue"
+                tone="indigo"
               />
             </div>
           </section>
@@ -250,11 +250,11 @@ const AdminDashboard = () => {
           {/* Recent Activity Feeds: Users, Forms, and Successful Payments */}
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
             {/* Recent Users */}
-            <Card className="border-slate-200 bg-white shadow-sm rounded-xl flex flex-col">
+            <Card className="border-[#E3E7F0] bg-white shadow-card rounded-xl flex flex-col">
               <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
                 <div>
-                  <CardTitle className="text-sm font-bold text-slate-900">Recent Users</CardTitle>
-                  <CardDescription className="text-xs text-slate-500">Newest registered accounts</CardDescription>
+                  <CardTitle className="text-sm font-bold text-[#172033]">Recent Users</CardTitle>
+                  <CardDescription className="text-xs text-[#68738A]">Newest registered accounts</CardDescription>
                 </div>
                 <Button asChild variant="outline" size="sm" className="h-8 text-xs">
                   <Link to="/admin/users">
@@ -265,18 +265,18 @@ const AdminDashboard = () => {
               </CardHeader>
               <CardContent className="pt-0 flex-1">
                 {recentUsers.length === 0 ? (
-                  <p className="py-8 text-center text-xs text-slate-500">No users recorded in this scope yet.</p>
+                  <p className="py-8 text-center text-xs text-[#68738A]">No users recorded in this scope yet.</p>
                 ) : (
-                  <div className="divide-y divide-slate-100">
+                  <div className="divide-y divide-[#E3E7F0]/70">
                     {recentUsers.map((usr) => (
                       <div key={usr.id} className="py-2.5 flex items-center justify-between gap-2 text-xs">
                         <div className="min-w-0">
-                          <p className="font-semibold text-slate-900 truncate">{usr.name}</p>
-                          <p className="text-[11px] text-slate-500 truncate">{usr.email}</p>
+                          <p className="font-semibold text-[#172033] truncate">{usr.name}</p>
+                          <p className="text-[11px] text-[#68738A] truncate">{usr.email}</p>
                         </div>
                         <div className="text-right shrink-0 space-y-1">
                           <AdminEnvironmentBadge gatewayMode={usr.gatewayMode} />
-                          <p className="text-[10px] text-slate-400">
+                          <p className="text-[10px] text-[#68738A]">
                             {new Date(usr.createdAt).toLocaleDateString()}
                           </p>
                         </div>
@@ -288,11 +288,11 @@ const AdminDashboard = () => {
             </Card>
 
             {/* Recent Form Creations */}
-            <Card className="border-slate-200 bg-white shadow-sm rounded-xl flex flex-col">
+            <Card className="border-[#E3E7F0] bg-white shadow-card rounded-xl flex flex-col">
               <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
                 <div>
-                  <CardTitle className="text-sm font-bold text-slate-900">Recent Form Creations</CardTitle>
-                  <CardDescription className="text-xs text-slate-500">Latest created forms platform-wide</CardDescription>
+                  <CardTitle className="text-sm font-bold text-[#172033]">Recent Form Creations</CardTitle>
+                  <CardDescription className="text-xs text-[#68738A]">Latest created forms platform-wide</CardDescription>
                 </div>
                 <Button asChild variant="outline" size="sm" className="h-8 text-xs">
                   <Link to="/admin/forms">
@@ -303,20 +303,20 @@ const AdminDashboard = () => {
               </CardHeader>
               <CardContent className="pt-0 flex-1">
                 {recentForms.length === 0 ? (
-                  <p className="py-8 text-center text-xs text-slate-500">No forms created in this scope yet.</p>
+                  <p className="py-8 text-center text-xs text-[#68738A]">No forms created in this scope yet.</p>
                 ) : (
-                  <div className="divide-y divide-slate-100">
+                  <div className="divide-y divide-[#E3E7F0]/70">
                     {recentForms.map((frm) => (
                       <div key={frm.id} className="py-2.5 flex items-center justify-between gap-2 text-xs">
                         <div className="min-w-0">
-                          <p className="font-semibold text-slate-900 truncate">{frm.title}</p>
-                          <p className="text-[11px] text-slate-500 truncate">
+                          <p className="font-semibold text-[#172033] truncate">{frm.title}</p>
+                          <p className="text-[11px] text-[#68738A] truncate">
                             By {frm.creator?.name || 'User'} · {frm.responseCount ?? 0} responses
                           </p>
                         </div>
                         <div className="text-right shrink-0 space-y-1">
                           <AdminStatusBadge status={frm.status} />
-                          <p className="text-[10px] text-slate-400">
+                          <p className="text-[10px] text-[#68738A]">
                             {new Date(frm.createdAt).toLocaleDateString()}
                           </p>
                         </div>
@@ -328,11 +328,11 @@ const AdminDashboard = () => {
             </Card>
 
             {/* Recent Successful Payments */}
-            <Card className="border-slate-200 bg-white shadow-sm rounded-xl flex flex-col">
+            <Card className="border-[#E3E7F0] bg-white shadow-card rounded-xl flex flex-col">
               <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
                 <div>
-                  <CardTitle className="text-sm font-bold text-slate-900">Recent Successful Payments</CardTitle>
-                  <CardDescription className="text-xs text-slate-500">Verified captured Pro checkouts</CardDescription>
+                  <CardTitle className="text-sm font-bold text-[#172033]">Recent Successful Payments</CardTitle>
+                  <CardDescription className="text-xs text-[#68738A]">Verified captured Pro checkouts</CardDescription>
                 </div>
                 <Button asChild variant="outline" size="sm" className="h-8 text-xs">
                   <Link to="/admin/payments">
@@ -343,20 +343,20 @@ const AdminDashboard = () => {
               </CardHeader>
               <CardContent className="pt-0 flex-1">
                 {recentSuccessfulPayments.length === 0 ? (
-                  <p className="py-8 text-center text-xs text-slate-500">No successful payments in this scope yet.</p>
+                  <p className="py-8 text-center text-xs text-[#68738A]">No successful payments in this scope yet.</p>
                 ) : (
-                  <div className="divide-y divide-slate-100">
+                  <div className="divide-y divide-[#E3E7F0]/70">
                     {recentSuccessfulPayments.map((pay) => (
                       <div key={pay.id} className="py-2.5 flex items-center justify-between gap-2 text-xs">
                         <div className="min-w-0">
-                          <p className="font-semibold text-slate-900 truncate">{pay.user?.name || 'User'}</p>
-                          <p className="text-[11px] text-slate-500 truncate">
+                          <p className="font-semibold text-[#172033] truncate">{pay.user?.name || 'User'}</p>
+                          <p className="text-[11px] text-[#68738A] truncate">
                             {pay.planName} · {pay.receiptNumber}
                           </p>
                         </div>
                         <div className="text-right shrink-0">
                           <p className="font-bold text-emerald-700">{pay.formattedAmount}</p>
-                          <p className="text-[10px] text-slate-400">
+                          <p className="text-[10px] text-[#68738A]">
                             {new Date(pay.capturedAt || pay.createdAt).toLocaleDateString()}
                           </p>
                         </div>
@@ -369,13 +369,13 @@ const AdminDashboard = () => {
           </div>
 
           {/* Recent Verified Transactions Table */}
-          <Card className="border-slate-200 bg-white shadow-sm rounded-xl">
+          <Card className="border-[#E3E7F0] bg-white shadow-card rounded-xl">
             <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3">
               <div>
-                <CardTitle className="text-base font-bold text-slate-900">
+                <CardTitle className="text-base font-bold text-[#172033]">
                   Recent Transactions
                 </CardTitle>
-                <CardDescription className="text-xs text-slate-500">
+                <CardDescription className="text-xs text-[#68738A]">
                   Latest recorded subscription payments across Manual and AutoPay channels.
                 </CardDescription>
               </div>
@@ -388,15 +388,15 @@ const AdminDashboard = () => {
             </CardHeader>
             <CardContent className="pt-0">
               {recentTransactions.length === 0 ? (
-                <div className="py-8 text-center text-xs text-slate-500">
+                <div className="py-8 text-center text-xs text-[#68738A]">
                   {scope === 'live'
                     ? 'No verified live production transactions recorded yet.'
                     : 'No transactions recorded in this scope yet.'}
                 </div>
               ) : (
-                <div className="overflow-x-auto rounded-lg border border-slate-200">
+                <div className="overflow-x-auto rounded-lg border border-[#E3E7F0]">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                    <thead className="bg-[#F5F6FA] text-[#68738A] border-b border-[#E3E7F0]">
                       <tr>
                         <th className="py-2.5 px-3 font-semibold">Receipt / Gateway ID</th>
                         <th className="py-2.5 px-3 font-semibold">User</th>
@@ -408,31 +408,31 @@ const AdminDashboard = () => {
                         <th className="py-2.5 px-3 font-semibold">Date</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-[#E3E7F0]/70">
                       {recentTransactions.map((tx) => (
-                        <tr key={tx.id} className="hover:bg-slate-50/70">
+                        <tr key={tx.id} className="hover:bg-[#F5F6FA]/80">
                           <td className="py-2.5 px-3">
-                            <div className="font-semibold text-slate-900">{tx.receiptNumber}</div>
-                            <div className="text-[10px] font-mono text-slate-500">
+                            <div className="font-semibold text-[#172033]">{tx.receiptNumber}</div>
+                            <div className="text-[10px] font-mono text-[#68738A]">
                               {tx.razorpayPaymentId || `REF-${tx.id}`}
                             </div>
                           </td>
                           <td className="py-2.5 px-3">
-                            <div className="font-medium text-slate-900">{tx.user?.name || 'User'}</div>
-                            <div className="text-[11px] text-slate-500">{tx.user?.email || '—'}</div>
+                            <div className="font-medium text-[#172033]">{tx.user?.name || 'User'}</div>
+                            <div className="text-[11px] text-[#68738A]">{tx.user?.email || '—'}</div>
                           </td>
-                          <td className="py-2.5 px-3 font-medium text-slate-900">{tx.planName}</td>
+                          <td className="py-2.5 px-3 font-medium text-[#172033]">{tx.planName}</td>
                           <td className="py-2.5 px-3">
                             <AdminStatusBadge status={tx.billingMethod} />
                           </td>
                           <td className="py-2.5 px-3">
                             <AdminEnvironmentBadge gatewayMode={tx.gatewayMode} />
                           </td>
-                          <td className="py-2.5 px-3 font-bold text-slate-900">{tx.formattedAmount}</td>
+                          <td className="py-2.5 px-3 font-bold text-[#172033] tabular-nums">{tx.formattedAmount}</td>
                           <td className="py-2.5 px-3">
                             <AdminStatusBadge status={tx.status} />
                           </td>
-                          <td className="py-2.5 px-3 text-slate-500">
+                          <td className="py-2.5 px-3 text-[#68738A]">
                             {new Date(tx.createdAt).toLocaleDateString()}
                           </td>
                         </tr>

@@ -57,7 +57,7 @@ const DropdownMenuContent = ({ className, align = 'right', children, ...props })
   return (
     <div
       className={cn(
-        'absolute z-50 mt-2 min-w-[10rem] overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 text-slate-900 shadow-lg',
+        'absolute z-50 mt-2 min-w-[10.5rem] overflow-hidden rounded-xl border border-[#E3E7F0] bg-white p-1.5 text-[#172033] shadow-brand-lg animate-in fade-in zoom-in-95 duration-150',
         alignClasses[align] || alignClasses.right,
         className
       )}
@@ -75,7 +75,7 @@ const DropdownMenuItem = ({ className, children, onClick, ...props }) => {
     <button
       type="button"
       className={cn(
-        'relative flex w-full cursor-pointer select-none items-center rounded-lg px-3 py-2 text-xs font-medium text-slate-700 outline-none transition-colors hover:bg-slate-100 hover:text-slate-900 focus:bg-slate-100 focus:text-slate-900',
+        'relative flex w-full cursor-pointer select-none items-center rounded-lg px-3 py-2 text-xs font-medium text-[#172033] outline-none transition-colors hover:bg-[#EEEAFE]/70 hover:text-[#4B42B8] focus-visible:bg-[#EEEAFE] focus-visible:text-[#4B42B8]',
         className
       )}
       onClick={(e) => {
@@ -90,7 +90,7 @@ const DropdownMenuItem = ({ className, children, onClick, ...props }) => {
 };
 
 const DropdownMenuSeparator = ({ className, ...props }) => (
-  <div className={cn('-mx-1 my-1 h-px bg-slate-100', className)} {...props} />
+  <div className={cn('-mx-1 my-1 h-px bg-[#E3E7F0]', className)} {...props} />
 );
 
 export {
