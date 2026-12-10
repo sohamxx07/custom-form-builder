@@ -154,8 +154,8 @@ const Login = () => {
         </div>
       </div>
 
-      {/* Right Side: Dark Premium Sign In Stage */}
-      <div className="lg:col-span-7 bg-[#F1EFE9] p-6 sm:p-10 lg:p-14 flex flex-col justify-center">
+      {/* Right Side: Crisp White Sign In Stage */}
+      <div className="lg:col-span-7 bg-white p-6 sm:p-10 lg:p-14 flex flex-col justify-center">
         <div className="max-w-[420px] w-full mx-auto space-y-6">
           <div className="space-y-1.5">
             <h2 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-[#292720]">
@@ -190,7 +190,7 @@ const Login = () => {
                 <div className="absolute inset-0 flex items-center">
                   <div className="w-full border-t border-[#E7E3DA]" />
                 </div>
-                <div className="relative bg-[#F1EFE9] px-3 text-[11px] uppercase text-[#68665F] font-semibold tracking-wider">
+                <div className="relative bg-white px-3 text-[11px] uppercase text-[#68665F] font-semibold tracking-wider">
                   Or sign in with email
                 </div>
               </div>

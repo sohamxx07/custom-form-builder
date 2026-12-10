@@ -931,7 +931,7 @@ const FormBuilder = () => {
                           onDrop={() => canReorder && handleDrop(idx)}
                           onDragEnd={handleDragEnd}
                           onClick={() => startEditingField(field)}
-                          className={`group relative px-5 py-4 sm:px-6 transition-colors duration-micro cursor-pointer ${
+                          className={`cf-card-studio group relative px-5 py-4 sm:px-6 cursor-pointer ${
                             isCurrentEditing
                               ? 'bg-[#D97757]/8 ring-2 ring-inset ring-[#D97757]'
                               : isDragTarget

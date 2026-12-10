@@ -2,17 +2,31 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 
 const cardVariants = {
-  default: 'rounded-2xl border border-[#E7E3DA] bg-white text-[#292720] shadow-card',
-  hairline: 'rounded-2xl border border-[#E7E3DA] bg-white text-[#292720]',
-  sunken: 'rounded-2xl border border-[#E7E3DA] bg-[#F1EFE9] text-[#292720]',
-  elevated: 'rounded-2xl border border-[#D8D2C7] bg-white text-[#292720] shadow-elevated',
-  flush: 'rounded-none border-0 bg-white text-[#292720]',
+  default: 'rounded-2xl border border-[#E2E8F0] bg-white text-[#0F172A] shadow-card',
+  hairline: 'rounded-2xl border border-[#E2E8F0] bg-white text-[#0F172A]',
+  sunken: 'rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A]',
+  elevated: 'rounded-2xl border border-[#CBD5E1] bg-white text-[#0F172A] shadow-elevated',
+  flush: 'rounded-none border-0 bg-white text-[#0F172A]',
 };
 
-const Card = React.forwardRef(({ className, variant = 'default', ...props }, ref) => (
+const cardInteractions = {
+  none: '',
+  feature: 'cf-card-feature',
+  metric: 'cf-card-metric relative overflow-hidden',
+  showcase: 'cf-card-showcase',
+  pricing: 'cf-card-pricing',
+  studio: 'cf-card-studio',
+  admin: 'cf-card-admin',
+};
+
+const Card = React.forwardRef(({ className, variant = 'default', interaction = 'none', ...props }, ref) => (
   <div
     ref={ref}
-    className={cn(cardVariants[variant] || cardVariants.default, className)}
+    className={cn(
+      cardVariants[variant] || cardVariants.default,
+      cardInteractions[interaction] || '',
+      className
+    )}
     {...props}
   />
 ));
@@ -39,7 +53,7 @@ CardHeader.displayName = 'CardHeader';
 const CardTitle = React.forwardRef(({ className, ...props }, ref) => (
   <h3
     ref={ref}
-    className={cn('font-display text-lg font-bold leading-snug tracking-tight text-[#292720]', className)}
+    className={cn('font-display text-lg font-bold leading-snug tracking-tight text-[#0F172A]', className)}
     {...props}
   />
 ));
@@ -48,7 +62,7 @@ CardTitle.displayName = 'CardTitle';
 const CardDescription = React.forwardRef(({ className, ...props }, ref) => (
   <p
     ref={ref}
-    className={cn('text-sm text-[#68665F]', className)}
+    className={cn('text-sm text-[#475569]', className)}
     {...props}
   />
 ));

@@ -141,7 +141,7 @@ export const AdminStatCard = ({
   const t = TONE_MAP[tone] || TONE_MAP.blue;
 
   return (
-    <div className="group relative overflow-hidden rounded-xl border border-[#E7E3DA] bg-[#FFFFFF] p-5 transition-colors duration-micro hover:border-[#E7E3DA]">
+    <div className="cf-card-admin group relative overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-5">
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${t.topAccent} opacity-80 group-hover:opacity-100 transition-opacity duration-micro`}
@@ -201,7 +201,7 @@ export const AdminPanel = ({
   contentClassName = 'p-5',
 }) => (
   <section
-    className={`rounded-xl border border-[#E7E3DA] bg-[#FFFFFF] overflow-hidden flex flex-col ${className}`}
+    className={`cf-card-admin rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] overflow-hidden flex flex-col ${className}`}
   >
     {(title || description || actions) && (
       <div className="px-5 py-4 border-b border-[#E7E3DA] bg-[#F1EFE9] flex flex-col sm:flex-row sm:items-center justify-between gap-3">

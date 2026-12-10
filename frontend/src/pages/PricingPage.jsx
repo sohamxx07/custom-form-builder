@@ -415,7 +415,7 @@ const PricingPage = () => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto items-stretch">
             {/* 1. Free Plan Card */}
-            <Card className="min-w-0 flex flex-col justify-between bg-white border-[#E7E3DA] rounded-2xl transition-all duration-panel relative">
+            <Card interaction="pricing" className="min-w-0 flex flex-col justify-between bg-white border-[#E2E8F0] rounded-2xl relative">
               <CardHeader className="p-8 pb-4">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-xl font-bold text-[#292720]">Free</CardTitle>
@@ -493,7 +493,7 @@ const PricingPage = () => {
             </Card>
 
             {/* 2. Pro Monthly Card */}
-            <Card className="min-w-0 flex flex-col justify-between bg-white border-[#E7E3DA] border-t-2 border-t-[#4D766B] rounded-2xl transition-all duration-panel relative">
+            <Card interaction="pricing" className="min-w-0 flex flex-col justify-between bg-white border-[#E2E8F0] border-t-2 border-t-[#4F46E5] rounded-2xl relative">
               <CardHeader className="p-8 pb-4">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-xl font-bold text-[#292720]">Pro Monthly</CardTitle>
@@ -643,7 +643,7 @@ const PricingPage = () => {
             </Card>
 
             {/* 3. Pro Yearly Card (Featured) */}
-            <Card className="min-w-0 flex flex-col justify-between bg-white border-2 border-[#D97757] rounded-2xl shadow-[0_16px_44px_rgba(217,119,87,0.14)] transition-all duration-panel relative overflow-hidden">
+            <Card interaction="pricing" className="min-w-0 flex flex-col justify-between bg-white border-2 border-[#4F46E5] rounded-2xl shadow-[0_16px_44px_rgba(79,70,229,0.12)] relative overflow-hidden">
               {/* Highlight ribbon */}
               <div className="bg-[#F1EFE9] border-b border-[#E7E3DA] text-[#292720] text-[11px] font-bold uppercase tracking-wider text-center py-2.5 px-4 flex items-center justify-center gap-1.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#D97757]" />

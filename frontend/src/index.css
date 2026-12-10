@@ -29,7 +29,7 @@
     --cf-dur-micro: 180ms;
     --cf-dur-panel: 280ms;
 
-    --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+    --font-display: 'Outfit', 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
@@ -169,4 +169,90 @@ select option {
 
 .animate-cf-float-delayed {
   animation: cf-float-delayed 6.5s ease-in-out 0.8s infinite;
+}
+
+@keyframes cf-enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cf-enter {
+  animation: cf-enter-up 520ms var(--cf-ease-standard) both;
+}
+
+.cf-enter-delay-1 {
+  animation: cf-enter-up 520ms var(--cf-ease-standard) 90ms both;
+}
+
+.cf-enter-delay-2 {
+  animation: cf-enter-up 520ms var(--cf-ease-standard) 180ms both;
+}
+
+.cf-enter-delay-3 {
+  animation: cf-enter-up 560ms var(--cf-ease-standard) 260ms both;
+}
+
+.cf-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 520ms var(--cf-ease-standard), transform 520ms var(--cf-ease-standard);
+}
+
+.cf-reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Purpose-Specific Card Interaction System (CloudRegex #4F46E5 + #0F172A) */
+.cf-card-feature,
+.cf-card-metric,
+.cf-card-showcase,
+.cf-card-pricing,
+.cf-card-admin {
+  transition: transform 220ms var(--cf-ease-standard), box-shadow 220ms var(--cf-ease-standard), border-color 180ms var(--cf-ease-standard), background-color 180ms var(--cf-ease-standard);
+}
+
+.cf-card-studio {
+  transition: border-color 160ms var(--cf-ease-standard), background-color 160ms var(--cf-ease-standard), box-shadow 180ms var(--cf-ease-standard);
+}
+
+.cf-metric-accent {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 240ms var(--cf-ease-standard), opacity 180ms var(--cf-ease-standard);
+  opacity: 0;
+}
+
+@media (hover: hover) {
+  .cf-card-feature:hover {
+    transform: translateY(-3px);
+    border-color: rgba(79, 70, 229, 0.35);
+    box-shadow: 0 14px 32px -10px rgba(15, 23, 42, 0.12), 0 4px 12px -4px rgba(79, 70, 229, 0.08);
+  }
+  .cf-card-metric:hover {
+    transform: translateY(-1px);
+    background-color: rgba(248, 250, 252, 0.9);
+  }
+  .cf-card-metric:hover .cf-metric-accent {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  .cf-card-showcase:hover {
+    box-shadow: 0 28px 64px -16px rgba(15, 23, 42, 0.22);
+  }
+  .cf-card-pricing:hover {
+    transform: translateY(-2px);
+    border-color: rgba(79, 70, 229, 0.45);
+    box-shadow: 0 16px 36px -12px rgba(15, 23, 42, 0.12);
+  }
+  .cf-card-admin:hover {
+    border-color: #CBD5E1;
+    box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.08);
+  }
 }
