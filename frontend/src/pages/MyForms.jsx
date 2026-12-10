@@ -431,7 +431,7 @@ const MyForms = () => {
                 </Badge>
               )}
             </div>
-            <p className="text-xs sm:text-sm text-[#94A3B8]">
+            <p className="text-xs sm:text-sm text-[#9AA9BC]">
               Create, customize, publish, and track responses across all forms in your workspace.
             </p>
           </div>
@@ -987,7 +987,7 @@ const MyForms = () => {
                                 type="button"
                                 variant="ghost"
                                 size="sm"
-                                className="h-8 w-8 p-0 rounded-lg text-[#94A3B8] hover:text-white"
+                                className="h-8 w-8 p-0 rounded-lg text-[#9AA9BC] hover:text-[#F4F7FB]"
                                 aria-label={`More actions for ${form.title}`}
                               >
                                 <MoreHorizontal className="h-4 w-4" />
@@ -995,18 +995,18 @@ const MyForms = () => {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="right">
                               <DropdownMenuItem onClick={() => navigate(`/forms/${form.id}/preview`)}>
-                                <Eye className="h-3.5 w-3.5 text-[#94A3B8]" />
+                                <Eye className="h-3.5 w-3.5 text-[#9AA9BC]" />
                                 <span>Preview Form</span>
                               </DropdownMenuItem>
                               <DropdownMenuItem onClick={() => navigate(`/forms/${form.id}/edit`)}>
-                                <Edit className="h-3.5 w-3.5 text-[#94A3B8]" />
+                                <Edit className="h-3.5 w-3.5 text-[#9AA9BC]" />
                                 <span>Edit Form Info</span>
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 disabled={duplicatingId === form.id}
                                 onClick={() => handleDuplicateForm(form)}
                               >
-                                <CopyPlus className="h-3.5 w-3.5 text-[#94A3B8]" />
+                                <CopyPlus className="h-3.5 w-3.5 text-[#9AA9BC]" />
                                 <span>
                                   {duplicatingId === form.id ? 'Duplicating...' : 'Duplicate Form'}
                                 </span>

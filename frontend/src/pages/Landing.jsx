@@ -65,25 +65,25 @@ const Landing = () => {
       title: '5 Free Lifetime Forms',
       sub: 'No expiry on starter quota',
       icon: Layers,
-      tone: 'bg-[#20B8C5]/15 text-[#20B8C5]',
+      tone: 'bg-[#45CDBB]/15 text-[#45CDBB]',
     },
     {
       title: '11 Validated Field Types',
       sub: 'Text, choice, file & KYC',
       icon: Sliders,
-      tone: 'bg-white/[0.08] text-slate-200',
+      tone: 'bg-[#6D9EFF]/15 text-[#6D9EFF]',
     },
     {
       title: 'AES-256-GCM Protection',
       sub: 'PAN & Aadhaar encrypted',
       icon: ShieldCheck,
-      tone: 'bg-emerald-500/15 text-emerald-400',
+      tone: 'bg-[#35C98A]/15 text-[#35C98A]',
     },
     {
       title: 'Excel Export',
       sub: 'Clean .xlsx workbooks',
       icon: FileSpreadsheet,
-      tone: 'bg-amber-500/15 text-amber-300',
+      tone: 'bg-[#E9B45B]/15 text-[#E9B45B]',
     },
   ];
 
@@ -257,44 +257,44 @@ const Landing = () => {
   ];
 
   const themePalettes = {
-    cyan: { label: 'Aurora Cyan', primary: '#20B8C5', soft: 'rgba(32,184,197,0.16)' },
-    emerald: { label: 'Emerald Mint', primary: '#10B981', soft: 'rgba(16,185,129,0.16)' },
-    slate: { label: 'Midnight Slate', primary: '#38BDF8', soft: 'rgba(56,189,248,0.16)' },
-    amber: { label: 'Warm Amber', primary: '#F59E0B', soft: 'rgba(245,158,11,0.16)' },
+    cyan: { label: 'Brand Teal', primary: '#45CDBB', soft: 'rgba(69,205,187,0.16)' },
+    emerald: { label: 'Emerald Mint', primary: '#35C98A', soft: 'rgba(53,201,138,0.16)' },
+    slate: { label: 'Electric Blue', primary: '#6D9EFF', soft: 'rgba(109,158,255,0.16)' },
+    amber: { label: 'Warm Amber', primary: '#E9B45B', soft: 'rgba(233,180,91,0.16)' },
   };
   const currentTheme = themePalettes[themeDemo];
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#0A0F1E] text-[#F1F5F9] overflow-x-clip">
+    <div className="flex flex-col min-h-screen bg-[#0B1220] text-[#F4F7FB] overflow-x-clip">
       {/* 1. DARK PREMIUM EDITORIAL HERO */}
-      <section className="relative overflow-hidden pt-16 pb-24 lg:pt-24 lg:pb-28 border-b border-white/[0.06]">
+      <section className="relative overflow-hidden pt-16 pb-24 lg:pt-24 lg:pb-28 border-b border-[#29374A]">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-32 right-0 h-[460px] w-[460px] rounded-full blur-3xl opacity-20"
-          style={{ background: 'radial-gradient(circle, #20B8C5 0%, transparent 70%)' }}
+          style={{ background: 'radial-gradient(circle, #45CDBB 0%, transparent 70%)' }}
         />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -bottom-32 left-10 h-[360px] w-[360px] rounded-full blur-3xl opacity-15"
-          style={{ background: 'radial-gradient(circle, #38BDF8 0%, transparent 70%)' }}
+          style={{ background: 'radial-gradient(circle, #6D9EFF 0%, transparent 70%)' }}
         />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-6 space-y-6 text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#20B8C5]/30 bg-[#20B8C5]/10 px-3.5 py-1.5 text-xs font-semibold text-[#7CE5EE]">
-              <Sparkles className="w-3.5 h-3.5 text-[#20B8C5]" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#45CDBB]/30 bg-[#45CDBB]/10 px-3.5 py-1.5 text-xs font-semibold text-[#45CDBB]">
+              <Sparkles className="w-3.5 h-3.5 text-[#45CDBB]" />
               <span>CloudForms by CloudRegex Infotech Pvt Ltd</span>
             </div>
 
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-bold tracking-tight leading-[1.06] text-white">
-              Build Forms That Look{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F8FAFC] via-[#7CE5EE] to-[#20B8C5]">
-                Precision-Crafted.
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-bold tracking-tight leading-[1.06] text-[#F4F7FB]">
+              Create Forms.{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F4F7FB] via-[#45CDBB] to-[#6D9EFF]">
+                Collect Responses.
               </span>{' '}
-              Collect Responses Effortlessly.
+              Manage Everything.
             </h1>
 
-            <p className="text-base sm:text-lg text-[#94A3B8] leading-relaxed max-w-xl mx-auto lg:mx-0">
+            <p className="text-base sm:text-lg text-[#9AA9BC] leading-relaxed max-w-xl mx-auto lg:mx-0">
               Design validated forms in a flush 3-pane studio, protect KYC data with AES-256-GCM encryption, publish instant share links, and export clean Excel workbooks.
             </p>
 
@@ -315,72 +315,72 @@ const Landing = () => {
               </Button>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 pt-2 text-xs text-[#94A3B8]">
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 pt-2 text-xs text-[#9AA9BC]">
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#20B8C5]" />5 free lifetime forms
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#45CDBB]" />5 free lifetime forms
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#20B8C5]" />No respondent login required
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#45CDBB]" />No respondent login required
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#20B8C5]" />Genuine .xlsx Excel export
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#45CDBB]" />Genuine .xlsx Excel export
               </span>
             </div>
           </div>
 
           {/* Right Architectural Dark Studio Preview */}
           <div className="lg:col-span-6">
-            <div className="rounded-2xl border border-white/12 bg-[#0E1526] shadow-[0_24px_60px_rgba(0,0,0,0.6)] overflow-hidden">
-              <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.08] bg-[#080D1A]">
+            <div className="rounded-2xl border border-[#29374A] bg-[#101A2B] shadow-[0_24px_60px_rgba(0,0,0,0.6)] overflow-hidden">
+              <div className="flex items-center justify-between px-4 py-3 border-b border-[#29374A] bg-[#0B1220]">
                 <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-rose-400/80" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
-                  <span className="ml-2 text-[11px] font-mono text-slate-400">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#EF747B]/80" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#E9B45B]/80" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#35C98A]/80" />
+                  <span className="ml-2 text-[11px] font-mono text-[#9AA9BC]">
                     studio / client-intake-kyc
                   </span>
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#35C98A]/15 border border-[#35C98A]/30 px-2.5 py-0.5 text-[10px] font-semibold text-[#35C98A]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#35C98A]" />
                   Published
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-12 cf-dot-grid">
                 <div className="sm:col-span-8 p-5">
-                  <div className="rounded-xl bg-[#141D33] border border-white/10 shadow-lg overflow-hidden">
-                    <div className="h-1 w-full bg-[#20B8C5]" />
+                  <div className="rounded-xl bg-[#151F30] border border-[#29374A] shadow-lg overflow-hidden">
+                    <div className="h-1 w-full bg-[#45CDBB]" />
                     <div className="p-4 space-y-3">
                       <div>
-                        <p className="font-display text-sm font-bold text-white">
+                        <p className="font-display text-sm font-bold text-[#F4F7FB]">
                           Client Onboarding &amp; KYC
                         </p>
-                        <p className="text-[11px] text-[#94A3B8]">
+                        <p className="text-[11px] text-[#9AA9BC]">
                           Verified intake with encrypted PAN validation
                         </p>
                       </div>
 
-                      <div className="rounded-lg border border-white/10 bg-[#0B1120] px-3 py-2">
-                        <p className="text-[10px] font-semibold text-[#94A3B8]">Full Name *</p>
-                        <p className="text-xs text-white mt-0.5">Aarav Deshmukh</p>
+                      <div className="rounded-lg border border-[#29374A] bg-[#0B1220] px-3 py-2">
+                        <p className="text-[10px] font-semibold text-[#9AA9BC]">Full Name *</p>
+                        <p className="text-xs text-[#F4F7FB] mt-0.5">Aarav Deshmukh</p>
                       </div>
 
-                      <div className="rounded-lg border border-[#20B8C5]/60 bg-[#20B8C5]/10 px-3 py-2">
+                      <div className="rounded-lg border border-[#45CDBB]/60 bg-[#45CDBB]/10 px-3 py-2">
                         <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-semibold text-[#7CE5EE]">
+                          <span className="text-[10px] font-semibold text-[#45CDBB]">
                             PAN Card Number *
                           </span>
-                          <span className="inline-flex items-center gap-1 text-[9px] font-mono font-semibold text-emerald-300 bg-[#0B1120] px-1.5 py-0.5 rounded border border-white/10">
-                            <Lock className="w-2.5 h-2.5 text-[#20B8C5]" />
+                          <span className="inline-flex items-center gap-1 text-[9px] font-mono font-semibold text-[#35C98A] bg-[#0B1220] px-1.5 py-0.5 rounded border border-[#29374A]">
+                            <Lock className="w-2.5 h-2.5 text-[#45CDBB]" />
                             AES-256
                           </span>
                         </div>
-                        <p className="text-xs font-mono text-white mt-1">ABCDE1234F</p>
+                        <p className="text-xs font-mono text-[#F4F7FB] mt-1">ABCDE1234F</p>
                       </div>
 
                       <div className="flex items-center justify-between pt-1">
-                        <span className="text-[10px] text-[#94A3B8]">3 fields · reCAPTCHA v3</span>
-                        <span className="inline-flex items-center rounded-lg bg-[#20B8C5] px-3 py-1 text-[11px] font-semibold text-[#07101D]">
+                        <span className="text-[10px] text-[#9AA9BC]">3 fields · reCAPTCHA v3</span>
+                        <span className="inline-flex items-center rounded-lg bg-[#45CDBB] px-3 py-1 text-[11px] font-semibold text-[#0B1220]">
                           Submit Form
                         </span>
                       </div>
@@ -388,23 +388,23 @@ const Landing = () => {
                   </div>
                 </div>
 
-                <div className="sm:col-span-4 bg-[#0E1526] border-t sm:border-t-0 sm:border-l border-white/[0.08] p-4 space-y-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <div className="sm:col-span-4 bg-[#101A2B] border-t sm:border-t-0 sm:border-l border-[#29374A] p-4 space-y-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#9AA9BC]">
                     Field Inspector
                   </p>
                   <div className="space-y-2 text-[11px]">
-                    <div className="rounded-md bg-[#141D33] border border-white/[0.08] px-2.5 py-1.5">
-                      <span className="text-[9px] uppercase text-slate-400 block">Type</span>
-                      <span className="font-semibold text-white">PAN Card (KYC)</span>
+                    <div className="rounded-md bg-[#151F30] border border-[#29374A] px-2.5 py-1.5">
+                      <span className="text-[9px] uppercase text-[#9AA9BC] block">Type</span>
+                      <span className="font-semibold text-[#F4F7FB]">PAN Card (KYC)</span>
                     </div>
-                    <div className="rounded-md bg-[#141D33] border border-white/[0.08] px-2.5 py-1.5">
-                      <span className="text-[9px] uppercase text-slate-400 block">Storage</span>
-                      <span className="font-mono text-[#7CE5EE] font-semibold">Encrypted + Masked</span>
+                    <div className="rounded-md bg-[#151F30] border border-[#29374A] px-2.5 py-1.5">
+                      <span className="text-[9px] uppercase text-[#9AA9BC] block">Storage</span>
+                      <span className="font-mono text-[#45CDBB] font-semibold">Encrypted + Masked</span>
                     </div>
                     <div className="flex items-center justify-between pt-1">
-                      <span className="text-slate-400">Required</span>
-                      <span className="inline-block w-7 h-4 rounded-full bg-[#20B8C5] relative">
-                        <span className="absolute right-0.5 top-0.5 w-3 h-3 rounded-full bg-[#07101D]" />
+                      <span className="text-[#9AA9BC]">Required</span>
+                      <span className="inline-block w-7 h-4 rounded-full bg-[#45CDBB] relative">
+                        <span className="absolute right-0.5 top-0.5 w-3 h-3 rounded-full bg-[#0B1220]" />
                       </span>
                     </div>
                   </div>
@@ -416,9 +416,9 @@ const Landing = () => {
       </section>
 
       {/* 2. HAIRLINE TRUST STRIP */}
-      <section className="bg-[#0E1526] border-b border-white/[0.08]">
+      <section className="bg-[#101A2B] border-b border-[#29374A]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#29374A]">
             {trustHighlights.map((item) => {
               const Icon = item.icon;
               return (
@@ -427,8 +427,8 @@ const Landing = () => {
                     <Icon className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-white">{item.title}</p>
-                    <p className="text-xs text-[#94A3B8]">{item.sub}</p>
+                    <p className="text-sm font-bold text-[#F4F7FB]">{item.title}</p>
+                    <p className="text-xs text-[#9AA9BC]">{item.sub}</p>
                   </div>
                 </div>
               );
@@ -438,19 +438,19 @@ const Landing = () => {
       </section>
 
       {/* 3. INTERACTIVE TABBED PRODUCT SHOWCASE */}
-      <section id="responses-export" className="scroll-mt-20 py-20 bg-[#0A0F1E]">
+      <section id="responses-export" className="scroll-mt-20 py-20 bg-[#0B1220]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="max-w-2xl space-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#20B8C5]">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#45CDBB]">
                 Product Walkthrough
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#F4F7FB] tracking-tight">
                 One cohesive workspace from build to Response Management &amp; Excel Export
               </h2>
             </div>
 
-            <div className="inline-flex flex-wrap gap-1.5 rounded-xl bg-[#141D33] p-1.5 border border-white/10">
+            <div className="inline-flex flex-wrap gap-1.5 rounded-xl bg-[#151F30] p-1.5 border border-[#29374A]">
               {[
                 { id: 'studio', label: 'Form Studio' },
                 { id: 'themes', label: 'Custom Themes' },
@@ -461,10 +461,10 @@ const Landing = () => {
                   key={tab.id}
                   type="button"
                   onClick={() => setShowcaseTab(tab.id)}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-all duration-micro cursor-pointer ${
                     showcaseTab === tab.id
-                      ? 'bg-[#20B8C5] text-[#07101D]'
-                      : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
+                      ? 'bg-[#45CDBB] text-[#0B1220]'
+                      : 'text-[#9AA9BC] hover:text-[#F4F7FB] hover:bg-[#1B293B]'
                   }`}
                 >
                   {tab.label}
@@ -473,59 +473,59 @@ const Landing = () => {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-[#0E1526] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
+          <div className="rounded-2xl border border-[#29374A] bg-[#101A2B] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
             {showcaseTab === 'studio' && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.08]">
-                <div className="lg:col-span-3 p-5 bg-[#0A0F1E] space-y-2.5">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#29374A]">
+                <div className="lg:col-span-3 p-5 bg-[#0B1220] space-y-2.5">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#9AA9BC]">
                     Field Library
                   </p>
                   {['Short Text', 'Email', 'Dropdown', 'File Upload', 'PAN Card', 'Aadhaar'].map((f) => (
                     <div
                       key={f}
-                      className="flex items-center justify-between rounded-lg border border-white/[0.08] bg-[#141D33] px-3 py-2 text-xs font-medium text-slate-200"
+                      className="flex items-center justify-between rounded-lg border border-[#29374A] bg-[#151F30] px-3 py-2 text-xs font-medium text-[#F4F7FB]"
                     >
                       <span>{f}</span>
-                      <Plus className="w-3.5 h-3.5 text-[#20B8C5]" />
+                      <Plus className="w-3.5 h-3.5 text-[#45CDBB]" />
                     </div>
                   ))}
                 </div>
                 <div className="lg:col-span-6 p-6 sm:p-8 cf-dot-grid flex items-center justify-center">
-                  <div className="w-full max-w-md rounded-xl border border-white/12 bg-[#141D33] shadow-lg overflow-hidden">
-                    <div className="h-1 bg-[#20B8C5]" />
+                  <div className="w-full max-w-md rounded-xl border border-[#29374A] bg-[#151F30] shadow-lg overflow-hidden">
+                    <div className="h-1 bg-[#45CDBB]" />
                     <div className="p-5 space-y-3">
-                      <h3 className="font-display text-base font-bold text-white">
+                      <h3 className="font-display text-base font-bold text-[#F4F7FB]">
                         Campus Placement Registration
                       </h3>
-                      <div className="rounded-lg border border-white/10 bg-[#0B1120] p-3 flex items-center justify-between">
+                      <div className="rounded-lg border border-[#29374A] bg-[#0B1220] p-3 flex items-center justify-between">
                         <div>
-                          <p className="text-xs font-semibold text-white">Student Email *</p>
-                          <p className="text-[11px] text-[#94A3B8]">you@college.edu</p>
+                          <p className="text-xs font-semibold text-[#F4F7FB]">Student Email *</p>
+                          <p className="text-[11px] text-[#9AA9BC]">you@college.edu</p>
                         </div>
-                        <GripVertical className="w-4 h-4 text-slate-500" />
+                        <GripVertical className="w-4 h-4 text-[#9AA9BC]/60" />
                       </div>
-                      <div className="rounded-lg border border-[#20B8C5]/50 bg-[#20B8C5]/10 p-3 flex items-center justify-between">
+                      <div className="rounded-lg border border-[#45CDBB]/50 bg-[#45CDBB]/10 p-3 flex items-center justify-between">
                         <div>
-                          <p className="text-xs font-semibold text-[#7CE5EE]">Resume Upload (PDF) *</p>
-                          <p className="text-[11px] text-[#94A3B8]">Max 5 MB · Server-validated</p>
+                          <p className="text-xs font-semibold text-[#45CDBB]">Resume Upload (PDF) *</p>
+                          <p className="text-[11px] text-[#9AA9BC]">Max 5 MB · Server-validated</p>
                         </div>
-                        <FileUp className="w-4 h-4 text-[#20B8C5]" />
+                        <FileUp className="w-4 h-4 text-[#45CDBB]" />
                       </div>
                     </div>
                   </div>
                 </div>
                 <div className="lg:col-span-3 p-5 space-y-3">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#9AA9BC]">
                     Properties
                   </p>
                   <div className="space-y-2 text-xs">
-                    <div className="rounded-lg bg-[#141D33] border border-white/[0.08] p-2.5">
-                      <span className="text-[10px] text-slate-400 block">Label</span>
-                      <span className="font-semibold text-white">Resume Upload (PDF)</span>
+                    <div className="rounded-lg bg-[#151F30] border border-[#29374A] p-2.5">
+                      <span className="text-[10px] text-[#9AA9BC] block">Label</span>
+                      <span className="font-semibold text-[#F4F7FB]">Resume Upload (PDF)</span>
                     </div>
-                    <div className="rounded-lg bg-[#141D33] border border-white/[0.08] p-2.5">
-                      <span className="text-[10px] text-slate-400 block">Validation</span>
-                      <span className="font-mono text-[#7CE5EE] font-semibold">PDF / PNG / JPG</span>
+                    <div className="rounded-lg bg-[#151F30] border border-[#29374A] p-2.5">
+                      <span className="text-[10px] text-[#9AA9BC] block">Validation</span>
+                      <span className="font-mono text-[#45CDBB] font-semibold">PDF / PNG / JPG</span>
                     </div>
                   </div>
                 </div>
@@ -535,10 +535,10 @@ const Landing = () => {
             {showcaseTab === 'themes' && (
               <div className="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div className="lg:col-span-5 space-y-4">
-                  <h3 className="font-display text-xl font-bold text-white">
+                  <h3 className="font-display text-xl font-bold text-[#F4F7FB]">
                     Instant Theme &amp; Accent Switching
                   </h3>
-                  <p className="text-sm text-[#94A3B8] leading-relaxed">
+                  <p className="text-sm text-[#9AA9BC] leading-relaxed">
                     Match your organization&apos;s identity with live preset previews across the public form canvas, headers, and submit buttons.
                   </p>
                   <div className="grid grid-cols-2 gap-2.5 pt-2">
@@ -547,10 +547,10 @@ const Landing = () => {
                         key={key}
                         type="button"
                         onClick={() => setThemeDemo(key)}
-                        className={`flex items-center gap-2.5 rounded-xl border p-3 text-left text-xs font-semibold transition-all cursor-pointer ${
+                        className={`flex items-center gap-2.5 rounded-xl border p-3 text-left text-xs font-semibold transition-all duration-micro cursor-pointer ${
                           themeDemo === key
-                            ? 'border-[#20B8C5] bg-[#141D33] text-white'
-                            : 'border-white/10 bg-[#0A0F1E] text-slate-400 hover:border-white/25 hover:text-white'
+                            ? 'border-[#45CDBB] bg-[#151F30] text-[#F4F7FB]'
+                            : 'border-[#29374A] bg-[#0B1220] text-[#9AA9BC] hover:border-[#45CDBB]/40 hover:text-[#F4F7FB]'
                         }`}
                       >
                         <span
@@ -562,12 +562,12 @@ const Landing = () => {
                     ))}
                   </div>
                 </div>
-                <div className="lg:col-span-7 cf-dot-grid rounded-xl border border-white/10 p-6 flex justify-center">
-                  <div className="w-full max-w-md rounded-xl bg-[#141D33] border border-white/12 shadow-lg overflow-hidden">
+                <div className="lg:col-span-7 cf-dot-grid rounded-xl border border-[#29374A] p-6 flex justify-center">
+                  <div className="w-full max-w-md rounded-xl bg-[#151F30] border border-[#29374A] shadow-lg overflow-hidden">
                     <div className="h-1.5 w-full" style={{ backgroundColor: currentTheme.primary }} />
                     <div className="p-5 space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="font-display text-sm font-bold text-white">
+                        <span className="font-display text-sm font-bold text-[#F4F7FB]">
                           Workshop RSVP Form
                         </span>
                         <span
@@ -577,12 +577,12 @@ const Landing = () => {
                           {currentTheme.label}
                         </span>
                       </div>
-                      <div className="h-9 rounded-lg border border-white/10 bg-[#0B1120] px-3 flex items-center text-xs text-slate-400">
+                      <div className="h-9 rounded-lg border border-[#29374A] bg-[#0B1220] px-3 flex items-center text-xs text-[#9AA9BC]">
                         Full Name
                       </div>
                       <button
                         type="button"
-                        className="w-full h-9 rounded-lg text-xs font-semibold text-[#07101D]"
+                        className="w-full h-9 rounded-lg text-xs font-semibold text-[#0B1220]"
                         style={{ backgroundColor: currentTheme.primary }}
                       >
                         Confirm Registration
@@ -596,29 +596,29 @@ const Landing = () => {
             {showcaseTab === 'sharing' && (
               <div className="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div className="lg:col-span-5 space-y-4">
-                  <h3 className="font-display text-xl font-bold text-white">
+                  <h3 className="font-display text-xl font-bold text-[#F4F7FB]">
                     Shareable Public URLs Without Login Friction
                   </h3>
-                  <p className="text-sm text-[#94A3B8] leading-relaxed">
+                  <p className="text-sm text-[#9AA9BC] leading-relaxed">
                     Publish any form in one click. Respondents open a clean, responsive form directly in their browser with Google reCAPTCHA v3 bot defense.
                   </p>
-                  <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#0A0F1E] px-3.5 py-2.5">
-                    <span className="font-mono text-xs text-[#7CE5EE] truncate">
-                      https://cloudforms.app/f/client-onboarding-2026
+                  <div className="flex items-center justify-between rounded-xl border border-[#29374A] bg-[#0B1220] px-3.5 py-2.5">
+                    <span className="font-mono text-xs text-[#45CDBB] truncate">
+                      https://cloudforms.app/public/forms/client-onboarding
                     </span>
-                    <ExternalLink className="w-4 h-4 text-[#20B8C5] shrink-0 ml-2" />
+                    <ExternalLink className="w-4 h-4 text-[#45CDBB] shrink-0 ml-2" />
                   </div>
                 </div>
-                <div className="lg:col-span-7 rounded-xl border border-white/10 bg-[#0A0F1E] p-5 flex items-center justify-center">
-                  <div className="w-full max-w-sm rounded-xl border border-white/12 bg-[#141D33] p-4 space-y-2.5">
+                <div className="lg:col-span-7 rounded-xl border border-[#29374A] bg-[#0B1220] p-5 flex items-center justify-center">
+                  <div className="w-full max-w-sm rounded-xl border border-[#29374A] bg-[#151F30] p-4 space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-white">Public Form View</span>
+                      <span className="text-xs font-bold text-[#F4F7FB]">Public Form View</span>
                       <Badge variant="success" className="text-[10px]">Live</Badge>
                     </div>
-                    <div className="h-2 w-2/3 rounded bg-white/15" />
-                    <div className="h-8 rounded-lg border border-white/10 bg-[#0B1120]" />
-                    <div className="h-8 rounded-lg border border-white/10 bg-[#0B1120]" />
-                    <div className="h-8 rounded-lg bg-[#20B8C5] text-[#07101D] text-xs font-semibold flex items-center justify-center">
+                    <div className="h-2 w-2/3 rounded bg-[#1B293B]" />
+                    <div className="h-8 rounded-lg border border-[#29374A] bg-[#0B1220]" />
+                    <div className="h-8 rounded-lg border border-[#29374A] bg-[#0B1220]" />
+                    <div className="h-8 rounded-lg bg-[#45CDBB] text-[#0B1220] text-xs font-semibold flex items-center justify-center">
                       Submit Response
                     </div>
                   </div>
@@ -630,20 +630,20 @@ const Landing = () => {
               <div className="p-6 sm:p-8 space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <h3 className="font-display text-lg font-bold text-white">
+                    <h3 className="font-display text-lg font-bold text-[#F4F7FB]">
                       Response Management &amp; Excel Export
                     </h3>
-                    <p className="text-xs text-[#94A3B8]">
+                    <p className="text-xs text-[#9AA9BC]">
                       PAN and Aadhaar remain masked by default; .xlsx exports neutralize spreadsheet formulas.
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="inline-flex rounded-lg border border-white/10 bg-[#0A0F1E] p-0.5 text-xs">
+                    <div className="inline-flex rounded-lg border border-[#29374A] bg-[#0B1220] p-0.5 text-xs">
                       <button
                         type="button"
                         onClick={() => setResponseDemoScope('all')}
                         className={`px-2.5 py-1 rounded-md font-semibold cursor-pointer ${
-                          responseDemoScope === 'all' ? 'bg-[#141D33] text-white' : 'text-slate-400'
+                          responseDemoScope === 'all' ? 'bg-[#151F30] text-[#F4F7FB]' : 'text-[#9AA9BC]'
                         }`}
                       >
                         All Rows (3)
@@ -652,22 +652,22 @@ const Landing = () => {
                         type="button"
                         onClick={() => setResponseDemoScope('filtered')}
                         className={`px-2.5 py-1 rounded-md font-semibold cursor-pointer ${
-                          responseDemoScope === 'filtered' ? 'bg-[#141D33] text-white' : 'text-slate-400'
+                          responseDemoScope === 'filtered' ? 'bg-[#151F30] text-[#F4F7FB]' : 'text-[#9AA9BC]'
                         }`}
                       >
                         Verified Only (2)
                       </button>
                     </div>
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#20B8C5] px-3 py-1.5 text-xs font-semibold text-[#07101D]">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#45CDBB] px-3 py-1.5 text-xs font-semibold text-[#0B1220]">
                       <Download className="w-3.5 h-3.5" />
                       Export .xlsx
                     </span>
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-white/10 overflow-x-auto">
+                <div className="rounded-xl border border-[#29374A] overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#0A0F1E] border-b border-white/10 text-slate-400">
+                    <thead className="bg-[#0B1220] border-b border-[#29374A] text-[#9AA9BC]">
                       <tr>
                         <th className="py-2.5 px-4 font-semibold">Respondent</th>
                         <th className="py-2.5 px-4 font-semibold">Email</th>
@@ -676,28 +676,28 @@ const Landing = () => {
                         <th className="py-2.5 px-4 font-semibold">Submitted</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/[0.06]">
+                    <tbody className="divide-y divide-[#29374A]">
                       <tr>
-                        <td className="py-2.5 px-4 font-medium text-white">Riya Kulkarni</td>
-                        <td className="py-2.5 px-4 text-[#94A3B8]">riya@cloudregex.in</td>
-                        <td className="py-2.5 px-4 font-mono text-[#7CE5EE]">ABCDE****F</td>
-                        <td className="py-2.5 px-4 font-mono text-[#7CE5EE]">XXXX-XXXX-4821</td>
-                        <td className="py-2.5 px-4 text-[#94A3B8]">Today, 10:14 AM</td>
+                        <td className="py-2.5 px-4 font-medium text-[#F4F7FB]">Riya Kulkarni</td>
+                        <td className="py-2.5 px-4 text-[#9AA9BC]">riya@cloudregex.in</td>
+                        <td className="py-2.5 px-4 font-mono text-[#45CDBB]">ABCDE****F</td>
+                        <td className="py-2.5 px-4 font-mono text-[#45CDBB]">XXXX-XXXX-4821</td>
+                        <td className="py-2.5 px-4 text-[#9AA9BC]">Today, 10:14 AM</td>
                       </tr>
                       <tr>
-                        <td className="py-2.5 px-4 font-medium text-white">Karan Mehta</td>
-                        <td className="py-2.5 px-4 text-[#94A3B8]">karan@acme.co</td>
-                        <td className="py-2.5 px-4 font-mono text-[#7CE5EE]">PQRSX****K</td>
-                        <td className="py-2.5 px-4 font-mono text-[#7CE5EE]">XXXX-XXXX-9012</td>
-                        <td className="py-2.5 px-4 text-[#94A3B8]">Yesterday</td>
+                        <td className="py-2.5 px-4 font-medium text-[#F4F7FB]">Karan Mehta</td>
+                        <td className="py-2.5 px-4 text-[#9AA9BC]">karan@acme.co</td>
+                        <td className="py-2.5 px-4 font-mono text-[#45CDBB]">PQRSX****K</td>
+                        <td className="py-2.5 px-4 font-mono text-[#45CDBB]">XXXX-XXXX-9012</td>
+                        <td className="py-2.5 px-4 text-[#9AA9BC]">Yesterday</td>
                       </tr>
                       {responseDemoScope === 'all' && (
                         <tr>
-                          <td className="py-2.5 px-4 font-medium text-white">Neha Joshi</td>
-                          <td className="py-2.5 px-4 text-[#94A3B8]">neha@studio.dev</td>
-                          <td className="py-2.5 px-4 font-mono text-slate-500">—</td>
-                          <td className="py-2.5 px-4 font-mono text-slate-500">—</td>
-                          <td className="py-2.5 px-4 text-[#94A3B8]">2 days ago</td>
+                          <td className="py-2.5 px-4 font-medium text-[#F4F7FB]">Neha Joshi</td>
+                          <td className="py-2.5 px-4 text-[#9AA9BC]">neha@studio.dev</td>
+                          <td className="py-2.5 px-4 font-mono text-[#9AA9BC]/60">—</td>
+                          <td className="py-2.5 px-4 font-mono text-[#9AA9BC]/60">—</td>
+                          <td className="py-2.5 px-4 text-[#9AA9BC]">2 days ago</td>
                         </tr>
                       )}
                     </tbody>
@@ -710,37 +710,37 @@ const Landing = () => {
       </section>
 
       {/* 4. FLUSH HAIRLINE-GRID FEATURE MATRIX */}
-      <section id="features" className="scroll-mt-20 py-20 bg-[#0E1526] border-y border-white/[0.08]">
+      <section id="features" className="scroll-mt-20 py-20 bg-[#101A2B] border-y border-[#29374A]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="max-w-2xl space-y-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#20B8C5]">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#45CDBB]">
               Core Architecture
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#F4F7FB] tracking-tight">
               Built like a modern SaaS studio, not a generic template
             </h2>
           </div>
 
-          <div className="rounded-2xl border border-white/10 grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-white/[0.08] overflow-hidden bg-[#141D33]">
+          <div className="rounded-2xl border border-[#29374A] grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#29374A] overflow-hidden bg-[#151F30]">
             {featureMatrix.map((item, idx) => {
               const Icon = item.icon;
               return (
                 <div
                   key={item.title}
                   className={`p-7 sm:p-8 space-y-3 ${
-                    idx >= 2 ? 'md:border-t md:border-white/[0.08]' : ''
+                    idx >= 2 ? 'md:border-t md:border-[#29374A]' : ''
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <div className="w-10 h-10 rounded-xl bg-[#20B8C5]/15 text-[#20B8C5] flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-xl bg-[#45CDBB]/15 text-[#45CDBB] flex items-center justify-center">
                       <Icon className="w-5 h-5" />
                     </div>
-                    <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400">
+                    <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#9AA9BC]">
                       {item.tag}
                     </span>
                   </div>
-                  <h3 className="font-display text-lg font-bold text-white">{item.title}</h3>
-                  <p className="text-sm text-[#94A3B8] leading-relaxed">{item.desc}</p>
+                  <h3 className="font-display text-lg font-bold text-[#F4F7FB]">{item.title}</h3>
+                  <p className="text-sm text-[#9AA9BC] leading-relaxed">{item.desc}</p>
                 </div>
               );
             })}
@@ -749,29 +749,29 @@ const Landing = () => {
       </section>
 
       {/* 5. WORKFLOW & 11-FIELD GALLERY */}
-      <section id="how-it-works" className="scroll-mt-20 py-20 bg-[#0A0F1E]">
+      <section id="how-it-works" className="scroll-mt-20 py-20 bg-[#0B1220]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
           <div className="space-y-8">
             <div className="max-w-2xl space-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#20B8C5]">Workflow</p>
-              <h2 className="font-display text-3xl font-bold text-white tracking-tight">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#45CDBB]">Workflow</p>
+              <h2 className="font-display text-3xl font-bold text-[#F4F7FB] tracking-tight">
                 How CloudForms Works
               </h2>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-[#141D33] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08]">
+            <div className="rounded-2xl border border-[#29374A] bg-[#151F30] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#29374A]">
               {steps.map((step) => {
                 const Icon = step.icon;
                 return (
                   <div key={step.num} className="p-6 space-y-3">
                     <div className="flex items-center justify-between">
-                      <div className="w-9 h-9 rounded-lg bg-[#20B8C5]/15 text-[#20B8C5] flex items-center justify-center">
+                      <div className="w-9 h-9 rounded-lg bg-[#45CDBB]/15 text-[#45CDBB] flex items-center justify-center">
                         <Icon className="w-4 h-4" />
                       </div>
-                      <span className="font-mono text-xs font-bold text-slate-500">{step.num}</span>
+                      <span className="font-mono text-xs font-bold text-[#9AA9BC]/70">{step.num}</span>
                     </div>
-                    <h3 className="font-display text-base font-bold text-white">{step.title}</h3>
-                    <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">{step.desc}</p>
+                    <h3 className="font-display text-base font-bold text-[#F4F7FB]">{step.title}</h3>
+                    <p className="text-xs sm:text-sm text-[#9AA9BC] leading-relaxed">{step.desc}</p>
                   </div>
                 );
               })}
@@ -781,15 +781,15 @@ const Landing = () => {
           <div id="field-types" className="scroll-mt-20 space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="space-y-1.5">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#20B8C5]">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#45CDBB]">
                   11 Validated Field Types
                 </p>
-                <h2 className="font-display text-3xl font-bold text-white tracking-tight">
+                <h2 className="font-display text-3xl font-bold text-[#F4F7FB] tracking-tight">
                   Form Builder Capabilities
                 </h2>
               </div>
 
-              <div className="inline-flex flex-wrap gap-1.5 rounded-xl bg-[#141D33] p-1 border border-white/10">
+              <div className="inline-flex flex-wrap gap-1.5 rounded-xl bg-[#151F30] p-1 border border-[#29374A]">
                 {[
                   { id: 'all', label: 'All (11)' },
                   { id: 'text', label: 'Text & Contact' },
@@ -800,10 +800,10 @@ const Landing = () => {
                     key={cat.id}
                     type="button"
                     onClick={() => setFieldCategory(cat.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-micro cursor-pointer ${
                       fieldCategory === cat.id
-                        ? 'bg-[#20B8C5] text-[#07101D]'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-[#45CDBB] text-[#0B1220]'
+                        : 'text-[#9AA9BC] hover:text-[#F4F7FB]'
                     }`}
                   >
                     {cat.label}
@@ -818,25 +818,25 @@ const Landing = () => {
                 return (
                   <div
                     key={field.name}
-                    className={`rounded-xl border p-4 flex items-start gap-3 transition-colors ${
+                    className={`rounded-xl border p-4 flex items-start gap-3 transition-colors duration-micro ${
                       field.protectedField
-                        ? 'bg-[#19243E] border-[#20B8C5]/40 text-white'
-                        : 'bg-[#141D33] border-white/[0.08] text-slate-100'
+                        ? 'bg-[#1B293B] border-[#45CDBB]/40 text-[#F4F7FB]'
+                        : 'bg-[#151F30] border-[#29374A] text-[#F4F7FB]'
                     }`}
                   >
-                    <div className="w-8 h-8 rounded-lg bg-[#0A0F1E] border border-white/10 text-[#20B8C5] flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-lg bg-[#0B1220] border border-[#29374A] text-[#45CDBB] flex items-center justify-center shrink-0">
                       <Icon className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
                         <p className="text-xs font-bold truncate">{field.name}</p>
                         {field.protectedField && (
-                          <span className="rounded bg-[#20B8C5]/20 px-1.5 py-0.5 text-[9px] font-mono font-semibold text-[#7CE5EE]">
+                          <span className="rounded bg-[#45CDBB]/15 px-1.5 py-0.5 text-[9px] font-mono font-semibold text-[#45CDBB]">
                             AES-256
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] mt-0.5 leading-snug text-[#94A3B8]">
+                      <p className="text-[11px] mt-0.5 leading-snug text-[#9AA9BC]">
                         {field.desc}
                       </p>
                     </div>
@@ -849,19 +849,19 @@ const Landing = () => {
       </section>
 
       {/* 6. USE CASES & PRICING PREVIEW */}
-      <section className="py-20 bg-[#0E1526] border-t border-white/[0.08]">
+      <section className="py-20 bg-[#101A2B] border-t border-[#29374A]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
           <div
             id="use-cases"
-            className="scroll-mt-20 rounded-2xl border border-white/10 bg-[#141D33] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08]"
+            className="scroll-mt-20 rounded-2xl border border-[#29374A] bg-[#151F30] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[#29374A]"
           >
             {useCases.map((uc) => {
               const Icon = uc.icon;
               return (
                 <div key={uc.title} className="p-5 space-y-2">
-                  <Icon className="w-4 h-4 text-[#20B8C5]" />
-                  <p className="text-xs font-bold text-white">{uc.title}</p>
-                  <p className="text-[11px] text-[#94A3B8] leading-relaxed">{uc.desc}</p>
+                  <Icon className="w-4 h-4 text-[#45CDBB]" />
+                  <p className="text-xs font-bold text-[#F4F7FB]">{uc.title}</p>
+                  <p className="text-[11px] text-[#9AA9BC] leading-relaxed">{uc.desc}</p>
                 </div>
               );
             })}
@@ -869,34 +869,34 @@ const Landing = () => {
 
           <div id="pricing" className="scroll-mt-20 space-y-8">
             <div className="text-center max-w-2xl mx-auto space-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#20B8C5]">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#45CDBB]">
                 Transparent Pricing
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#F4F7FB] tracking-tight">
                 Start free, upgrade when you need unlimited scale
               </h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-              <div className="rounded-2xl border border-white/10 bg-[#141D33] p-7 flex flex-col justify-between space-y-6">
+              <div className="rounded-2xl border border-[#29374A] bg-[#151F30] p-7 flex flex-col justify-between space-y-6">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="font-display text-xl font-bold text-white">Free</h3>
+                    <h3 className="font-display text-xl font-bold text-[#F4F7FB]">Free</h3>
                     <Badge variant="secondary">Starter</Badge>
                   </div>
                   <div className="flex items-baseline gap-1.5">
-                    <span className="font-display text-4xl font-bold text-white">₹0</span>
-                    <span className="text-xs text-[#94A3B8]">/ forever</span>
+                    <span className="font-display text-4xl font-bold text-[#F4F7FB]">₹0</span>
+                    <span className="text-xs text-[#9AA9BC]">/ forever</span>
                   </div>
-                  <ul className="space-y-2.5 text-xs sm:text-sm text-[#94A3B8]">
+                  <ul className="space-y-2.5 text-xs sm:text-sm text-[#9AA9BC]">
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-[#20B8C5] shrink-0" />5 lifetime form creations
+                      <Check className="w-4 h-4 text-[#45CDBB] shrink-0" />5 lifetime form creations
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-[#20B8C5] shrink-0" />All 11 validated field types
+                      <Check className="w-4 h-4 text-[#45CDBB] shrink-0" />All 11 validated field types
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-[#20B8C5] shrink-0" />AES-256-GCM KYC encryption &amp; .xlsx export
+                      <Check className="w-4 h-4 text-[#45CDBB] shrink-0" />AES-256-GCM KYC encryption &amp; .xlsx export
                     </li>
                   </ul>
                 </div>
@@ -905,32 +905,32 @@ const Landing = () => {
                 </Button>
               </div>
 
-              <div className="rounded-2xl border border-[#20B8C5]/60 bg-[#141D33] p-7 flex flex-col justify-between space-y-6 shadow-[0_12px_36px_rgba(32,184,197,0.12)]">
+              <div className="rounded-2xl border border-[#45CDBB]/60 bg-[#151F30] p-7 flex flex-col justify-between space-y-6 shadow-[0_12px_36px_rgba(69,205,187,0.12)]">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="font-display text-xl font-bold text-white">Pro</h3>
+                    <h3 className="font-display text-xl font-bold text-[#F4F7FB]">Pro</h3>
                     <Badge variant="cyan">Unlimited</Badge>
                   </div>
                   <div className="flex flex-wrap items-baseline gap-2">
-                    <span className="font-display text-4xl font-bold text-white">₹299</span>
-                    <span className="text-xs text-[#94A3B8]">/ month</span>
-                    <span className="text-xs text-[#94A3B8]">or</span>
-                    <span className="font-display text-2xl font-bold text-[#7CE5EE]">₹2,999</span>
-                    <span className="text-xs text-[#94A3B8]">/ year</span>
+                    <span className="font-display text-4xl font-bold text-[#F4F7FB]">₹299</span>
+                    <span className="text-xs text-[#9AA9BC]">/ month</span>
+                    <span className="text-xs text-[#9AA9BC]">or</span>
+                    <span className="font-display text-2xl font-bold text-[#45CDBB]">₹2,999</span>
+                    <span className="text-xs text-[#9AA9BC]">/ year</span>
                   </div>
-                  <ul className="space-y-2.5 text-xs sm:text-sm text-slate-200">
+                  <ul className="space-y-2.5 text-xs sm:text-sm text-[#F4F7FB]/90">
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-[#20B8C5] shrink-0" />Unlimited form creations &amp; responses
+                      <Check className="w-4 h-4 text-[#45CDBB] shrink-0" />Unlimited form creations &amp; responses
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-[#20B8C5] shrink-0" />Full custom branding &amp; theme presets
+                      <Check className="w-4 h-4 text-[#45CDBB] shrink-0" />Full custom branding &amp; theme presets
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-[#20B8C5] shrink-0" />Priority email support
+                      <Check className="w-4 h-4 text-[#45CDBB] shrink-0" />Priority email support
                     </li>
                   </ul>
-                  <p className="text-[11px] text-[#94A3B8] bg-[#0A0F1E] border border-white/10 rounded-lg px-3 py-2 flex items-start gap-2">
-                    <Info className="w-3.5 h-3.5 text-[#20B8C5] shrink-0 mt-0.5" />
+                  <p className="text-[11px] text-[#9AA9BC] bg-[#0B1220] border border-[#29374A] rounded-lg px-3 py-2 flex items-start gap-2">
+                    <Info className="w-3.5 h-3.5 text-[#45CDBB] shrink-0 mt-0.5" />
                     <span>
                       One-time Razorpay Manual Payment is active now; AutoPay mandates remain pending merchant activation.
                     </span>
@@ -946,34 +946,34 @@ const Landing = () => {
       </section>
 
       {/* 7. SECURITY ARCHITECTURE BAND */}
-      <section id="security" className="scroll-mt-20 py-20 bg-[#0A0F1E] border-t border-white/[0.08]">
+      <section id="security" className="scroll-mt-20 py-20 bg-[#0B1220] border-t border-[#29374A]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <div className="max-w-2xl space-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#20B8C5]">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#45CDBB]">
                 Security Architecture
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#F4F7FB]">
                 Engineered for sensitive data from input to Excel export
               </h2>
             </div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#141D33] px-3.5 py-1.5 text-xs text-slate-300">
-              <ShieldCheck className="w-4 h-4 text-[#20B8C5]" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#29374A] bg-[#151F30] px-3.5 py-1.5 text-xs text-[#9AA9BC]">
+              <ShieldCheck className="w-4 h-4 text-[#45CDBB]" />
               <span>Public Submission → Server Validation → Encrypted Storage</span>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 rounded-2xl border border-white/10 divide-y md:divide-y-0 md:divide-x divide-white/[0.08] overflow-hidden bg-[#141D33]">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 rounded-2xl border border-[#29374A] divide-y md:divide-y-0 md:divide-x divide-[#29374A] overflow-hidden bg-[#151F30]">
             {securityItems.map((sec, idx) => {
               const Icon = sec.icon;
               return (
                 <div
                   key={sec.title}
-                  className={`p-6 space-y-2.5 ${idx >= 3 ? 'lg:border-t lg:border-white/[0.08]' : ''}`}
+                  className={`p-6 space-y-2.5 ${idx >= 3 ? 'lg:border-t lg:border-[#29374A]' : ''}`}
                 >
-                  <Icon className="w-5 h-5 text-[#20B8C5]" />
-                  <h3 className="font-display text-sm font-bold text-white">{sec.title}</h3>
-                  <p className="text-xs text-[#94A3B8] leading-relaxed">{sec.detail}</p>
+                  <Icon className="w-5 h-5 text-[#45CDBB]" />
+                  <h3 className="font-display text-sm font-bold text-[#F4F7FB]">{sec.title}</h3>
+                  <p className="text-xs text-[#9AA9BC] leading-relaxed">{sec.detail}</p>
                 </div>
               );
             })}
@@ -982,17 +982,17 @@ const Landing = () => {
       </section>
 
       {/* 8. FAQ ACCORDION + ABOUT + FINAL CTA */}
-      <section id="faq" className="scroll-mt-20 py-20 bg-[#0E1526] border-t border-white/[0.08]">
+      <section id="faq" className="scroll-mt-20 py-20 bg-[#101A2B] border-t border-[#29374A]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
           <div className="space-y-6">
             <div className="text-center space-y-1.5">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#20B8C5]">FAQ</p>
-              <h2 className="font-display text-3xl font-bold text-white">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#45CDBB]">FAQ</p>
+              <h2 className="font-display text-3xl font-bold text-[#F4F7FB]">
                 Frequently Asked Questions
               </h2>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-[#141D33] divide-y divide-white/[0.08] overflow-hidden">
+            <div className="rounded-2xl border border-[#29374A] bg-[#151F30] divide-y divide-[#29374A] overflow-hidden">
               {faqs.map((faq, idx) => {
                 const isOpen = activeFaq === idx;
                 return (
@@ -1000,17 +1000,17 @@ const Landing = () => {
                     <button
                       type="button"
                       onClick={() => toggleFaq(idx)}
-                      className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-white/[0.03] transition-colors cursor-pointer"
+                      className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-[#1B293B]/60 transition-colors duration-micro cursor-pointer"
                     >
-                      <span className="text-sm font-semibold text-white">{faq.q}</span>
+                      <span className="text-sm font-semibold text-[#F4F7FB]">{faq.q}</span>
                       <ChevronDown
-                        className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${
-                          isOpen ? 'rotate-180 text-[#20B8C5]' : ''
+                        className={`w-4 h-4 text-[#9AA9BC] shrink-0 transition-transform duration-micro ${
+                          isOpen ? 'rotate-180 text-[#45CDBB]' : ''
                         }`}
                       />
                     </button>
                     {isOpen && (
-                      <div className="px-6 pb-4 text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
+                      <div className="px-6 pb-4 text-xs sm:text-sm text-[#9AA9BC] leading-relaxed">
                         {faq.a}
                       </div>
                     )}
@@ -1022,16 +1022,16 @@ const Landing = () => {
 
           <div
             id="about"
-            className="scroll-mt-20 rounded-2xl border border-white/12 bg-gradient-to-br from-[#141D33] to-[#0A0F1E] text-white p-8 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+            className="scroll-mt-20 rounded-2xl border border-[#29374A] bg-gradient-to-br from-[#151F30] to-[#0B1220] text-[#F4F7FB] p-8 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
           >
             <div className="space-y-2 max-w-xl">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#20B8C5]">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#45CDBB]">
                 CloudRegex Infotech Pvt Ltd
               </span>
               <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
                 Your Next Form Starts Here.
               </h2>
-              <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#9AA9BC] leading-relaxed">
                 Launch your first encrypted form in minutes with 5 free lifetime forms and instant Excel export.
               </p>
             </div>

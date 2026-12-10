@@ -73,7 +73,7 @@ const DashboardSubscriptionSection = ({
           <h2 className="font-display text-lg font-bold text-white tracking-tight">
             Subscription &amp; Pro Workspace
           </h2>
-          <p className="text-xs text-[#94A3B8]">
+          <p className="text-xs text-[#9AA9BC]">
             Plan status, form creation limits, billing schedule, and payment receipts.
           </p>
         </div>

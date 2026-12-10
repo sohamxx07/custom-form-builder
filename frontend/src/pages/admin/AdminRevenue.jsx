@@ -1,9 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { IndianRupee, TrendingUp, Calendar, CreditCard, Repeat, RefreshCw, ArrowRight, RotateCcw } from 'lucide-react';
+import {
+  IndianRupee,
+  TrendingUp,
+  Calendar,
+  CreditCard,
+  Repeat,
+  RefreshCw,
+  ArrowRight,
+  RotateCcw,
+  AlertTriangle,
+} from 'lucide-react';
 import AdminShell from '../../components/AdminShell';
 import {
+  AdminPageHeader,
   AdminStatCard,
+  AdminPanel,
   AdminStatusBadge,
   AdminEnvironmentBadge,
   AdminLoadingState,
@@ -12,7 +24,6 @@ import {
 import { adminService } from '../../services/adminService';
 import { useAdminScope } from '../../context/AdminScopeContext';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
 const AdminRevenue = () => {
   const { scope, setAnalyticsMeta } = useAdminScope();
@@ -44,10 +55,24 @@ const AdminRevenue = () => {
   const p = overview?.payments || {};
   const recentTransactions = overview?.recentTransactions || [];
 
+  const scopeLabel =
+    scope === 'live'
+      ? 'Live Production Only'
+      : scope === 'test'
+      ? 'Test & Synthetic'
+      : 'All Combined Audit';
+
+  const scopeBadgeColor =
+    scope === 'live'
+      ? 'bg-[#35C98A]/12 text-[#35C98A] border-[#35C98A]/30'
+      : scope === 'test'
+      ? 'bg-[#E9B45B]/12 text-[#E9B45B] border-[#E9B45B]/30'
+      : 'bg-[#6D9EFF]/12 text-[#6D9EFF] border-[#6D9EFF]/30';
+
   return (
     <AdminShell
       title="Revenue Overview"
-      subtitle={`Scoped captured vs refunded collections (${scope === 'live' ? 'Live Production Only' : scope === 'test' ? 'Test & Synthetic' : 'All Combined Audit'}).`}
+      subtitle={`Scoped captured vs refunded collections (${scopeLabel}).`}
       actions={
         <Button variant="outline" size="sm" onClick={() => loadData(scope)} disabled={loading} className="h-9 text-xs">
           <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${loading ? 'animate-spin' : ''}`} />
@@ -60,124 +85,182 @@ const AdminRevenue = () => {
       ) : error ? (
         <AdminErrorState message={error} onRetry={() => loadData(scope)} />
       ) : (
-        <>
+        <div className="space-y-6">
+          <AdminPageHeader
+            badge="Admin Console · Financial Ledger"
+            title="Revenue Analytics &amp; Reconciliation"
+            description="Verified financial totals separating Gross Collected Revenue, Refunds, Net Revenue, and billing channels."
+            scopeNotice={
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-semibold ${scopeBadgeColor}`}
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                Scope: {scopeLabel}
+              </span>
+            }
+            actions={
+              <Button asChild variant="outline" size="sm" className="h-9 text-xs">
+                <Link to="/admin/payments">
+                  <span>Filter Full Payment Ledger</span>
+                  <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
+                </Link>
+              </Button>
+            }
+          />
+
+          {scope !== 'live' && (
+            <div className="rounded-xl border border-[#E9B45B]/30 bg-[#E9B45B]/10 px-4 py-3 flex items-start gap-3 text-xs text-[#F4F7FB]">
+              <AlertTriangle className="h-4 w-4 text-[#E9B45B] shrink-0 mt-0.5" />
+              <p className="text-[#9AA9BC] leading-relaxed">
+                <strong className="text-[#E9B45B]">
+                  {scope === 'test'
+                    ? 'Test & Synthetic Revenue View:'
+                    : 'Combined Audit View (Non-Production Included):'}
+                </strong>{' '}
+                {scope === 'test'
+                  ? 'These totals reflect Razorpay Test Mode and synthetic records only. They are strictly isolated from Live Production revenue.'
+                  : 'All Data mode is an audit view combining Live, Test/Synthetic, and Unclassified records. Do not report this view as live customer revenue.'}
+              </p>
+            </div>
+          )}
+
+          {/* Primary Financial Row */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <AdminStatCard
               label="Total Gross Collected Revenue"
-              value={r.formattedGrossCollected || 'Ã¢â€šÂ¹0.00'}
+              value={r.formattedGrossCollected || '₹0.00'}
               hint={`${p.totalSuccessfulPayments ?? 0} verified captured payments`}
               icon={IndianRupee}
               tone="emerald"
             />
             <AdminStatCard
               label="Refunded Payments (Adjustment)"
-              value={r.formattedRefundedAmount || 'Ã¢â€šÂ¹0.00'}
+              value={r.formattedRefundedAmount || '₹0.00'}
               hint={`${p.totalRefundedPayments ?? 0} refunded transactions excluded from gross`}
               icon={RotateCcw}
               tone="rose"
             />
             <AdminStatCard
               label="Net Collected Revenue"
-              value={r.formattedNetRevenue || 'Ã¢â€šÂ¹0.00'}
+              value={r.formattedNetRevenue || '₹0.00'}
               hint="Gross captured minus recorded refunds"
               icon={TrendingUp}
-              tone="indigo"
+              tone="blue"
             />
           </div>
 
+          {/* Breakdown by Interval & Billing Method */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <AdminStatCard
               label="Monthly Plan Revenue"
-              value={r.formattedMonthlyRevenue || 'Ã¢â€šÂ¹0.00'}
+              value={r.formattedMonthlyRevenue || '₹0.00'}
               hint="Captured Pro Monthly payments"
               icon={Calendar}
-              tone="indigo"
+              tone="blue"
             />
             <AdminStatCard
               label="Yearly Plan Revenue"
-              value={r.formattedYearlyRevenue || 'Ã¢â€šÂ¹0.00'}
+              value={r.formattedYearlyRevenue || '₹0.00'}
               hint="Captured Pro Yearly payments"
               icon={Calendar}
               tone="cyan"
             />
             <AdminStatCard
               label="Manual Renewal Revenue"
-              value={r.formattedManualRevenue || 'Ã¢â€šÂ¹0.00'}
+              value={r.formattedManualRevenue || '₹0.00'}
               hint={`${p.manualRenewalPurchases ?? 0} verified manual orders`}
               icon={CreditCard}
               tone="emerald"
             />
             <AdminStatCard
               label="AutoPay Revenue"
-              value={r.formattedAutopayRevenue || 'Ã¢â€šÂ¹0.00'}
+              value={r.formattedAutopayRevenue || '₹0.00'}
               hint={`${p.autopayCapturedPayments ?? 0} captured recurring payments`}
               icon={Repeat}
               tone="cyan"
             />
           </div>
 
-          <Card className="border-white/[0.08] bg-[#141D33] shadow-[0_1px_3px_rgba(16,24,40,0.04)] rounded-2xl">
-            <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3">
-              <div>
-                <CardTitle className="text-base font-bold text-white">
-                  Recent Transactions
-                </CardTitle>
-                <CardDescription className="text-xs text-[#94A3B8]">
-                  Latest payments ordered chronologically. Pending and failed charges are never counted toward collected revenue.
-                </CardDescription>
-              </div>
-              <Button asChild variant="outline" size="sm" className="h-8 text-xs self-start sm:self-auto">
+          <AdminPanel
+            title="Recent Transactions"
+            description="Latest payments ordered chronologically. Pending and failed charges are never counted toward collected revenue."
+            actions={
+              <Button asChild variant="outline" size="sm" className="h-8 text-xs">
                 <Link to="/admin/payments">
                   <span>Filter Full Payment Ledger</span>
                   <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
                 </Link>
               </Button>
-            </CardHeader>
-            <CardContent className="pt-0">
-              {recentTransactions.length === 0 ? (
-                <p className="py-8 text-center text-xs text-[#94A3B8]">
-                  {scope === 'live'
-                    ? 'No verified live production transactions recorded yet.'
-                    : 'No transactions recorded in this scope yet.'}
-                </p>
-              ) : (
-                <div className="overflow-x-auto rounded-lg border border-white/[0.08]">
+            }
+          >
+            {recentTransactions.length === 0 ? (
+              <p className="py-8 text-center text-xs text-[#9AA9BC]">
+                {scope === 'live'
+                  ? 'No verified live production transactions recorded yet.'
+                  : 'No transactions recorded in this scope yet.'}
+              </p>
+            ) : (
+              <>
+                <div className="hidden md:block overflow-x-auto rounded-xl border border-[#29374A]">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#0B1120] text-[#94A3B8] border-b border-white/[0.08]">
+                    <thead className="bg-[#0B1220] text-[#9AA9BC] border-b border-[#29374A]">
                       <tr>
-                        <th className="py-2.5 px-3 font-semibold">Receipt</th>
-                        <th className="py-2.5 px-3 font-semibold">User</th>
-                        <th className="py-2.5 px-3 font-semibold">Plan</th>
-                        <th className="py-2.5 px-3 font-semibold">Method</th>
-                        <th className="py-2.5 px-3 font-semibold">Environment</th>
-                        <th className="py-2.5 px-3 font-semibold">Amount</th>
-                        <th className="py-2.5 px-3 font-semibold">Status</th>
-                        <th className="py-2.5 px-3 font-semibold">Date</th>
+                        <th className="py-2.5 px-3.5 font-semibold">Receipt</th>
+                        <th className="py-2.5 px-3.5 font-semibold">User</th>
+                        <th className="py-2.5 px-3.5 font-semibold">Plan</th>
+                        <th className="py-2.5 px-3.5 font-semibold">Method</th>
+                        <th className="py-2.5 px-3.5 font-semibold">Environment</th>
+                        <th className="py-2.5 px-3.5 font-semibold">Amount</th>
+                        <th className="py-2.5 px-3.5 font-semibold">Status</th>
+                        <th className="py-2.5 px-3.5 font-semibold">Date</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/[0.08]/70">
+                    <tbody className="divide-y divide-[#29374A]">
                       {recentTransactions.map((tx) => (
-                        <tr key={tx.id} className="hover:bg-[#0B1120]/80">
-                          <td className="py-2.5 px-3 font-mono font-semibold text-white">{tx.receiptNumber}</td>
-                          <td className="py-2.5 px-3">
-                            <div className="font-medium text-white">{tx.user?.name || 'User'}</div>
-                            <div className="text-[11px] text-[#94A3B8]">{tx.user?.email || 'Ã¢â‚¬â€'}</div>
+                        <tr key={tx.id} className="hover:bg-[#1B293B]/60 transition-colors duration-micro">
+                          <td className="py-2.5 px-3.5 font-mono font-semibold text-[#F4F7FB]">{tx.receiptNumber}</td>
+                          <td className="py-2.5 px-3.5">
+                            <div className="font-medium text-[#F4F7FB]">{tx.user?.name || 'User'}</div>
+                            <div className="text-[11px] text-[#9AA9BC]">{tx.user?.email || '—'}</div>
                           </td>
-                          <td className="py-2.5 px-3 text-white">{tx.planName}</td>
-                          <td className="py-2.5 px-3"><AdminStatusBadge status={tx.billingMethod} /></td>
-                          <td className="py-2.5 px-3"><AdminEnvironmentBadge gatewayMode={tx.gatewayMode} /></td>
-                          <td className="py-2.5 px-3 font-bold text-white tabular-nums">{tx.formattedAmount}</td>
-                          <td className="py-2.5 px-3"><AdminStatusBadge status={tx.status} /></td>
-                          <td className="py-2.5 px-3 text-[#94A3B8]">{new Date(tx.createdAt).toLocaleDateString()}</td>
+                          <td className="py-2.5 px-3.5 text-[#F4F7FB]">{tx.planName}</td>
+                          <td className="py-2.5 px-3.5"><AdminStatusBadge status={tx.billingMethod} /></td>
+                          <td className="py-2.5 px-3.5"><AdminEnvironmentBadge gatewayMode={tx.gatewayMode} /></td>
+                          <td className="py-2.5 px-3.5 font-mono font-bold text-[#F4F7FB] tabular-nums">{tx.formattedAmount}</td>
+                          <td className="py-2.5 px-3.5"><AdminStatusBadge status={tx.status} /></td>
+                          <td className="py-2.5 px-3.5 text-[#9AA9BC]">{new Date(tx.createdAt).toLocaleDateString()}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
-              )}
-            </CardContent>
-          </Card>
-        </>
+
+                {/* Mobile Cards */}
+                <div className="md:hidden space-y-3">
+                  {recentTransactions.map((tx) => (
+                    <div
+                      key={tx.id}
+                      className="rounded-xl border border-[#29374A] bg-[#0B1220]/70 p-4 space-y-2.5 text-xs"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="font-mono font-semibold text-[#F4F7FB] truncate">{tx.receiptNumber}</p>
+                          <p className="text-[11px] text-[#9AA9BC] truncate">{tx.user?.name || 'User'} · {tx.planName}</p>
+                        </div>
+                        <span className="font-mono font-bold text-[#F4F7FB] shrink-0">{tx.formattedAmount}</span>
+                      </div>
+                      <div className="flex items-center flex-wrap gap-1.5">
+                        <AdminStatusBadge status={tx.status} />
+                        <AdminStatusBadge status={tx.billingMethod} />
+                        <AdminEnvironmentBadge gatewayMode={tx.gatewayMode} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+          </AdminPanel>
+        </div>
       )}
     </AdminShell>
   );

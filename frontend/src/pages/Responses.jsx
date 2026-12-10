@@ -274,14 +274,14 @@ const Responses = () => {
   // Helper to format an answer for display in the table
   const renderTableAnswerValue = (field, answer) => {
     if (answer === undefined || answer === null || answer === '') {
-      return <span className="text-muted-foreground/60 italic text-xs">â€” (No answer)</span>;
+      return <span className="text-[#9AA9BC]/60 italic text-xs">— (No answer)</span>;
     }
 
     if (field.type === 'pan') {
       const masked = maskPan(answer);
       return (
-        <span className="inline-flex items-center text-xs font-mono font-medium text-white bg-[#0B1120] border border-white/[0.08] px-2.5 py-0.5 rounded-lg">
-          <CreditCard className="w-3 h-3 mr-1 text-[#20B8C5] shrink-0" />
+        <span className="inline-flex items-center text-xs font-mono font-medium text-[#F4F7FB] bg-[#0B1220] border border-[#29374A] px-2.5 py-0.5 rounded-lg">
+          <CreditCard className="w-3 h-3 mr-1 text-[#45CDBB] shrink-0" />
           <span>{masked}</span>
         </span>
       );
@@ -290,8 +290,8 @@ const Responses = () => {
     if (field.type === 'aadhaar') {
       const masked = maskAadhaar(answer);
       return (
-        <span className="inline-flex items-center text-xs font-mono font-medium text-white bg-[#0B1120] border border-white/[0.08] px-2.5 py-0.5 rounded-lg">
-          <Fingerprint className="w-3 h-3 mr-1 text-[#20B8C5] shrink-0" />
+        <span className="inline-flex items-center text-xs font-mono font-medium text-[#F4F7FB] bg-[#0B1220] border border-[#29374A] px-2.5 py-0.5 rounded-lg">
+          <Fingerprint className="w-3 h-3 mr-1 text-[#45CDBB] shrink-0" />
           <span>{masked}</span>
         </span>
       );
@@ -300,7 +300,7 @@ const Responses = () => {
     if (field.type === 'checkbox') {
       const items = Array.isArray(answer) ? answer : [answer];
       if (items.length === 0) {
-        return <span className="text-muted-foreground/60 italic text-xs">â€” (No answer)</span>;
+        return <span className="text-[#9AA9BC]/60 italic text-xs">— (No answer)</span>;
       }
       return (
         <div className="flex flex-wrap gap-1">
@@ -323,8 +323,8 @@ const Responses = () => {
         ? dateObj.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
         : String(answer);
       return (
-        <span className="inline-flex items-center text-xs text-[#4B42B8] bg-[#EEEAFE] border border-[#DDD5FA] px-2.5 py-0.5 rounded-lg font-mono">
-          <Calendar className="w-3 h-3 mr-1 text-[#635BDB] shrink-0" />
+        <span className="inline-flex items-center text-xs text-[#6D9EFF] bg-[#6D9EFF]/10 border border-[#6D9EFF]/25 px-2.5 py-0.5 rounded-lg font-mono">
+          <Calendar className="w-3 h-3 mr-1 text-[#6D9EFF] shrink-0" />
           <span>{formatted}</span>
         </span>
       );
@@ -344,7 +344,7 @@ const Responses = () => {
     if (field.type === 'file') {
       const fileMeta = getFileMeta(answer);
       if (!fileMeta) {
-        return <span className="text-muted-foreground/60 italic text-xs">â€” (No answer)</span>;
+        return <span className="text-[#9AA9BC]/60 italic text-xs">— (No answer)</span>;
       }
 
       if (fileMeta.isImage && fileMeta.url) {
@@ -353,16 +353,16 @@ const Responses = () => {
             <img
               src={fileMeta.url}
               alt={fileMeta.fileName}
-              className="w-8 h-8 rounded-lg object-cover border border-white/10 bg-[#141D33] shrink-0 shadow-xs"
+              className="w-8 h-8 rounded-lg object-cover border border-[#29374A] bg-[#151F30] shrink-0 shadow-xs"
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
               }}
             />
             <div className="min-w-0">
-              <span className="text-xs font-semibold text-slate-100 truncate block max-w-[130px]">
+              <span className="text-xs font-semibold text-[#F4F7FB] truncate block max-w-[130px]">
                 {fileMeta.fileName}
               </span>
-              <span className="text-[10px] text-indigo-600 font-medium block leading-none">
+              <span className="text-[10px] text-[#45CDBB] font-medium block leading-none">
                 Image
               </span>
             </div>
@@ -371,8 +371,8 @@ const Responses = () => {
       }
 
       return (
-        <span className="inline-flex items-center text-xs text-slate-200 bg-white/[0.06] border border-white/10 px-2 py-0.5 rounded font-mono truncate max-w-[180px]">
-          <FileText className="w-3 h-3 mr-1 text-[#94A3B8] shrink-0" />
+        <span className="inline-flex items-center text-xs text-[#F4F7FB] bg-[#1B293B] border border-[#29374A] px-2 py-0.5 rounded font-mono truncate max-w-[180px]">
+          <FileText className="w-3 h-3 mr-1 text-[#9AA9BC] shrink-0" />
           <span className="truncate">{fileMeta.fileName}</span>
         </span>
       );
@@ -390,10 +390,10 @@ const Responses = () => {
     return (
       <WorkspaceShell activeFormId={formId}>
         <div className="min-h-[65vh] flex flex-col justify-center items-center px-4">
-          <div className="h-12 w-12 rounded-2xl bg-[#141D33] border border-white/[0.08] shadow-card flex items-center justify-center mb-3">
-            <Loader2 className="w-6 h-6 animate-spin text-[#635BDB]" />
+          <div className="h-12 w-12 rounded-2xl bg-[#151F30] border border-[#29374A] shadow-card flex items-center justify-center mb-3">
+            <Loader2 className="w-6 h-6 animate-spin text-[#45CDBB]" />
           </div>
-          <p className="text-sm font-semibold text-white">Loading responses...</p>
+          <p className="text-sm font-semibold text-[#F4F7FB]">Loading responses...</p>
         </div>
       </WorkspaceShell>
     );
@@ -405,15 +405,15 @@ const Responses = () => {
     return (
       <WorkspaceShell activeFormId={formId}>
         <div className="max-w-xl mx-auto my-12 px-4">
-          <Card className="border-rose-200 text-center p-6 bg-[#141D33] shadow-card">
+          <Card className="border-[#EF747B]/30 text-center p-6 bg-[#151F30] shadow-card">
             <CardHeader>
-              <div className="w-12 h-12 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-2">
+              <div className="w-12 h-12 bg-[#EF747B]/15 text-[#EF747B] border border-[#EF747B]/25 rounded-full flex items-center justify-center mx-auto mb-2">
                 <AlertCircle className="w-6 h-6" />
               </div>
-              <CardTitle className="text-lg text-white">
+              <CardTitle className="text-lg text-[#F4F7FB]">
                 {isAccessOrNotFound ? 'Form Not Found or Access Denied' : 'Error Loading Responses'}
               </CardTitle>
-              <CardDescription className="text-rose-600 font-medium">
+              <CardDescription className="text-[#EF747B] font-medium">
                 {error}
               </CardDescription>
             </CardHeader>
@@ -450,12 +450,12 @@ const Responses = () => {
         {/* Top Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
-          className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#94A3B8]"
+          className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#9AA9BC]"
         >
           <div className="flex items-center flex-wrap gap-1.5 sm:gap-2 min-w-0">
             <Link
               to="/forms"
-              className="hover:text-[#635BDB] flex items-center gap-1 font-semibold transition shrink-0"
+              className="hover:text-[#45CDBB] flex items-center gap-1 font-semibold transition-colors duration-micro shrink-0"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               My Forms
@@ -463,29 +463,29 @@ const Responses = () => {
             <span className="shrink-0">/</span>
             <Link
               to={`/forms/${formId}/builder`}
-              className="hover:text-[#635BDB] font-medium truncate max-w-[150px] sm:max-w-xs transition"
+              className="hover:text-[#45CDBB] font-medium truncate max-w-[150px] sm:max-w-xs transition-colors duration-micro"
               title={form?.title}
             >
               {form?.title}
             </Link>
             <span className="shrink-0">/</span>
-            <span className="text-white font-bold shrink-0">Responses</span>
+            <span className="text-[#F4F7FB] font-bold shrink-0">Responses</span>
           </div>
 
           <Link
             to="/responses"
-            className="text-xs font-semibold text-[#635BDB] hover:text-[#4B42B8] hover:underline shrink-0"
+            className="text-xs font-semibold text-[#45CDBB] hover:text-[#6D9EFF] hover:underline shrink-0 transition-colors duration-micro"
           >
-            All Forms Overview â†’
+            All Forms Overview →
           </Link>
         </nav>
 
         {/* Editorial Header Strip */}
-        <div className="pb-5 border-b border-white/[0.08] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="pb-5 border-b border-[#29374A] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1 min-w-0">
             <div className="flex items-center flex-wrap gap-2">
-              <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-white truncate">
-                {form?.title} â€” Responses
+              <h1 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-[#F4F7FB] truncate">
+                {form?.title} — Responses
               </h1>
               <Badge variant={form?.status === 'published' ? 'success' : 'warning'} className="text-[11px]">
                 {form?.status === 'published' ? 'Published' : 'Draft'}
@@ -494,7 +494,7 @@ const Responses = () => {
                 {totalCount} {totalCount === 1 ? 'Response' : 'Responses'}
               </Badge>
             </div>
-            <p className="text-xs sm:text-sm text-[#94A3B8]">
+            <p className="text-xs sm:text-sm text-[#9AA9BC]">
               Inspect, search, filter, and export all respondent submissions for this form.
             </p>
           </div>
@@ -508,13 +508,13 @@ const Responses = () => {
             </Link>
             <Link to={`/forms/${formId}/builder`}>
               <Button variant="outline" size="sm" className="h-9 text-xs">
-                <Sliders className="w-3.5 h-3.5 text-[#635BDB]" />
+                <Sliders className="w-3.5 h-3.5 text-[#6D9EFF]" />
                 <span>Edit Form</span>
               </Button>
             </Link>
             <Link to={`/forms/${formId}/preview`}>
               <Button variant="outline" size="sm" className="h-9 text-xs">
-                <Palette className="w-3.5 h-3.5 text-[#94A3B8]" />
+                <Palette className="w-3.5 h-3.5 text-[#9AA9BC]" />
                 <span>Preview</span>
               </Button>
             </Link>
@@ -534,41 +534,41 @@ const Responses = () => {
         </div>
 
         {/* Unified 4-Column Overview Metric Bar */}
-        <div className="bg-[#141D33] rounded-xl border border-white/[0.08] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08]">
+        <div className="bg-[#151F30] rounded-xl border border-[#29374A] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#29374A]">
           <div className="p-4 sm:p-5 flex items-center justify-between gap-3">
             <div>
-              <p className="text-[11px] font-semibold text-[#94A3B8] uppercase tracking-wider flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#635BDB]" />
+              <p className="text-[11px] font-semibold text-[#9AA9BC] uppercase tracking-wider flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#45CDBB]" />
                 Total Submissions
               </p>
-              <h3 className="font-display text-2xl font-bold tracking-tight text-white mt-1 tabular-nums">
+              <h3 className="font-display text-2xl font-bold tracking-tight text-[#F4F7FB] mt-1 tabular-nums">
                 {totalCount}
               </h3>
             </div>
-            <div className="w-9 h-9 rounded-lg bg-[#EEEAFE] text-[#635BDB] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-lg bg-[#45CDBB]/12 border border-[#45CDBB]/25 text-[#45CDBB] flex items-center justify-center shrink-0">
               <Inbox className="w-4 h-4" />
             </div>
           </div>
 
           <div className="p-4 sm:p-5 flex items-center justify-between gap-3">
             <div>
-              <p className="text-[11px] font-semibold text-[#94A3B8] uppercase tracking-wider flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#20B8C5]" />
+              <p className="text-[11px] font-semibold text-[#9AA9BC] uppercase tracking-wider flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#6D9EFF]" />
                 Configured Fields
               </p>
-              <h3 className="font-display text-2xl font-bold tracking-tight text-white mt-1 tabular-nums">
+              <h3 className="font-display text-2xl font-bold tracking-tight text-[#F4F7FB] mt-1 tabular-nums">
                 {fields.length}
               </h3>
             </div>
-            <div className="w-9 h-9 rounded-lg bg-[#E7F8FA] text-[#117A84] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-lg bg-[#6D9EFF]/12 border border-[#6D9EFF]/25 text-[#6D9EFF] flex items-center justify-center shrink-0">
               <Layers className="w-4 h-4" />
             </div>
           </div>
 
           <div className="p-4 sm:p-5 flex items-center justify-between gap-3">
             <div>
-              <p className="text-[11px] font-semibold text-[#94A3B8] uppercase tracking-wider flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              <p className="text-[11px] font-semibold text-[#9AA9BC] uppercase tracking-wider flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#35C98A]" />
                 Publication Status
               </p>
               <div className="mt-1.5">
@@ -583,22 +583,22 @@ const Responses = () => {
                 )}
               </div>
             </div>
-            <div className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-lg bg-[#35C98A]/12 border border-[#35C98A]/25 text-[#35C98A] flex items-center justify-center shrink-0">
               <FileCheck2 className="w-4 h-4" />
             </div>
           </div>
 
           <div className="p-4 sm:p-5 flex items-center justify-between gap-3">
             <div>
-              <p className="text-[11px] font-semibold text-[#94A3B8] uppercase tracking-wider flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#14213D]" />
+              <p className="text-[11px] font-semibold text-[#9AA9BC] uppercase tracking-wider flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#E9B45B]" />
                 Latest Response
               </p>
-              <p className="text-sm font-bold text-white mt-1.5 truncate">
+              <p className="text-sm font-bold text-[#F4F7FB] mt-1.5 truncate">
                 {latestSubmission ? new Date(latestSubmission).toLocaleDateString() : 'None yet'}
               </p>
             </div>
-            <div className="w-9 h-9 rounded-lg bg-[#0B1120] text-white flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-lg bg-[#1B293B] border border-[#29374A] text-[#F4F7FB] flex items-center justify-center shrink-0">
               <CalendarDays className="w-4 h-4" />
             </div>
           </div>
@@ -606,14 +606,14 @@ const Responses = () => {
 
         {/* Responses Table Card or Empty State */}
         {totalCount === 0 ? (
-          <Card className="border-dashed border-[#DDD5FA] shadow-card text-center py-10 px-6 bg-[#141D33] rounded-2xl">
+          <Card className="border-dashed border-[#29374A] shadow-card text-center py-10 px-6 bg-[#151F30] rounded-2xl">
             <CardContent className="max-w-md mx-auto space-y-3.5 p-0">
-              <div className="w-12 h-12 bg-[#EEEAFE] text-[#635BDB] border border-[#DDD5FA] rounded-2xl flex items-center justify-center mx-auto">
+              <div className="w-12 h-12 bg-[#45CDBB]/12 text-[#45CDBB] border border-[#45CDBB]/25 rounded-2xl flex items-center justify-center mx-auto">
                 <Inbox className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-white">No Responses Yet</h3>
-                <p className="text-sm text-[#94A3B8] mt-1 leading-relaxed">
+                <h3 className="text-lg font-bold text-[#F4F7FB]">No Responses Yet</h3>
+                <p className="text-sm text-[#9AA9BC] mt-1 leading-relaxed">
                   This form has not received any submissions yet. Once respondents submit answers through your public link, their data will appear here in real time.
                 </p>
               </div>
@@ -623,7 +623,7 @@ const Responses = () => {
                   <Button onClick={copyPublicLink} size="sm">
                     {copiedLink ? (
                       <>
-                        <Check className="w-4 h-4 mr-1.5 text-emerald-300" />
+                        <Check className="w-4 h-4 mr-1.5 text-[#35C98A]" />
                         Link Copied!
                       </>
                     ) : (
@@ -633,7 +633,7 @@ const Responses = () => {
                       </>
                     )}
                   </Button>
-                  <Button asChild variant="outline" size="sm" className="bg-[#141D33]">
+                  <Button asChild variant="outline" size="sm" className="bg-[#151F30]">
                     <a
                       href={`/public/forms/${form.slug}`}
                       target="_blank"
@@ -654,28 +654,28 @@ const Responses = () => {
             </CardContent>
           </Card>
         ) : (
-          <Card className="shadow-card bg-[#141D33] border-white/[0.08]">
+          <Card className="shadow-card bg-[#151F30] border-[#29374A]">
             {/* Card Header with Search, Filter & Excel Export */}
-            <CardHeader className="p-4 sm:p-5 border-b border-white/[0.08] bg-[#0B1120] rounded-t-2xl">
+            <CardHeader className="p-4 sm:p-5 border-b border-[#29374A] bg-[#101A2B] rounded-t-2xl">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div>
-                  <CardTitle className="text-base font-bold text-white">
+                  <CardTitle className="text-base font-bold text-[#F4F7FB]">
                     Submitted Answers ({filteredResponses.length} of {totalCount})
                   </CardTitle>
-                  <CardDescription className="text-xs text-[#94A3B8]">
-                    Showing submissions ordered newest first Â· Sensitive IDs masked for security
+                  <CardDescription className="text-xs text-[#9AA9BC]">
+                    Showing submissions ordered newest first · Sensitive IDs masked for security
                   </CardDescription>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="relative flex-1 sm:flex-initial sm:w-64 min-w-[200px]">
-                    <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+                    <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#9AA9BC]" />
                     <Input
                       type="search"
                       placeholder="Search submissions..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-9 h-9 text-xs rounded-xl bg-[#141D33]"
+                      className="pl-9 h-9 text-xs rounded-xl bg-[#0B1220] border-[#29374A]"
                     />
                   </div>
 
@@ -686,19 +686,19 @@ const Responses = () => {
                         variant="outline"
                         size="sm"
                         disabled={Boolean(exportingScope) || totalCount === 0}
-                        className="h-9 px-3.5 text-xs font-semibold rounded-xl bg-[#141D33] border-white/[0.08] text-white hover:bg-[#EEEAFE] hover:text-[#4B42B8] hover:border-[#DDD5FA] shrink-0"
+                        className="h-9 px-3.5 text-xs font-semibold rounded-xl bg-[#151F30] border-[#29374A] text-[#F4F7FB] hover:bg-[#1B293B] hover:text-[#45CDBB] hover:border-[#45CDBB]/40 shrink-0"
                         aria-label="Export responses to Excel"
                       >
                         {exportingScope ? (
                           <>
-                            <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin text-[#635BDB]" />
+                            <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin text-[#45CDBB]" />
                             <span>Exporting...</span>
                           </>
                         ) : (
                           <>
-                            <FileSpreadsheet className="w-3.5 h-3.5 mr-1.5 text-emerald-600" />
+                            <FileSpreadsheet className="w-3.5 h-3.5 mr-1.5 text-[#35C98A]" />
                             <span>Export Excel (.xlsx)</span>
-                            <ChevronDown className="w-3.5 h-3.5 ml-1.5 text-[#94A3B8]" />
+                            <ChevronDown className="w-3.5 h-3.5 ml-1.5 text-[#9AA9BC]" />
                           </>
                         )}
                       </Button>
@@ -714,7 +714,7 @@ const Responses = () => {
                               : ''
                           }
                         >
-                          <Download className="w-3.5 h-3.5 mr-2 text-[#635BDB] shrink-0" />
+                          <Download className="w-3.5 h-3.5 mr-2 text-[#6D9EFF] shrink-0" />
                           <span>Export Filtered ({filteredResponses.length})</span>
                         </DropdownMenuItem>
                       )}
@@ -722,7 +722,7 @@ const Responses = () => {
                         onClick={() => handleExportExcel('all')}
                         disabled={Boolean(exportingScope) || totalCount === 0}
                       >
-                        <FileSpreadsheet className="w-3.5 h-3.5 mr-2 text-[#16A36A] shrink-0" />
+                        <FileSpreadsheet className="w-3.5 h-3.5 mr-2 text-[#35C98A] shrink-0" />
                         <span>Export All Responses ({totalCount})</span>
                       </DropdownMenuItem>
                     </DropdownMenuContent>
@@ -733,11 +733,11 @@ const Responses = () => {
                       onClick={copyPublicLink}
                       variant="outline"
                       size="sm"
-                      className="shrink-0 h-9 bg-[#141D33]"
+                      className="shrink-0 h-9 bg-[#151F30] border-[#29374A]"
                       title="Copy Public Link"
                     >
                       {copiedLink ? (
-                        <Check className="w-4 h-4 text-[#16A34A]" />
+                        <Check className="w-4 h-4 text-[#35C98A]" />
                       ) : (
                         <Copy className="w-4 h-4" />
                       )}
@@ -751,16 +751,16 @@ const Responses = () => {
                   {exportSuccess && (
                     <div
                       role="status"
-                      className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-800"
+                      className="flex items-center justify-between gap-2 rounded-xl border border-[#35C98A]/30 bg-[#35C98A]/10 px-3.5 py-2 text-xs font-medium text-[#35C98A]"
                     >
                       <span className="flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-[#16A36A] shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-[#35C98A] shrink-0" />
                         <span>{exportSuccess}</span>
                       </span>
                       <button
                         type="button"
                         onClick={() => setExportSuccess('')}
-                        className="p-0.5 hover:bg-emerald-100 rounded cursor-pointer"
+                        className="p-0.5 hover:bg-[#35C98A]/20 rounded cursor-pointer"
                         aria-label="Dismiss export notice"
                       >
                         <X className="w-3.5 h-3.5" />
@@ -770,16 +770,16 @@ const Responses = () => {
                   {exportError && (
                     <div
                       role="alert"
-                      className="flex items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-800"
+                      className="flex items-center justify-between gap-2 rounded-xl border border-[#EF747B]/30 bg-[#EF747B]/10 px-3.5 py-2 text-xs font-medium text-[#EF747B]"
                     >
                       <span className="flex items-center gap-2">
-                        <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                        <AlertCircle className="w-4 h-4 text-[#EF747B] shrink-0" />
                         <span>{exportError}</span>
                       </span>
                       <button
                         type="button"
                         onClick={() => setExportError('')}
-                        className="p-0.5 hover:bg-rose-100 rounded cursor-pointer"
+                        className="p-0.5 hover:bg-[#EF747B]/20 rounded cursor-pointer"
                         aria-label="Dismiss export error"
                       >
                         <X className="w-3.5 h-3.5" />
@@ -793,16 +793,16 @@ const Responses = () => {
             {/* Responses Table */}
             <div className="overflow-x-auto">
               <Table>
-                <TableHeader className="bg-[#0B1120] border-b border-white/[0.08]">
+                <TableHeader className="bg-[#101A2B] border-b border-[#29374A]">
                   <TableRow>
-                    <TableHead className="w-20 text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]"># ID</TableHead>
-                    <TableHead className="w-44 text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">Submitted At</TableHead>
+                    <TableHead className="w-20 text-[11px] font-bold uppercase tracking-wider text-[#9AA9BC]"># ID</TableHead>
+                    <TableHead className="w-44 text-[11px] font-bold uppercase tracking-wider text-[#9AA9BC]">Submitted At</TableHead>
                     {fields.slice(0, 3).map((f) => (
-                      <TableHead key={f.id} className="text-[11px] font-bold uppercase tracking-wider text-[#94A3B8] max-w-xs truncate">
+                      <TableHead key={f.id} className="text-[11px] font-bold uppercase tracking-wider text-[#9AA9BC] max-w-xs truncate">
                         {f.label}
                       </TableHead>
                     ))}
-                    <TableHead className="text-right text-[11px] font-bold uppercase tracking-wider text-[#94A3B8] w-28">Actions</TableHead>
+                    <TableHead className="text-right text-[11px] font-bold uppercase tracking-wider text-[#9AA9BC] w-28">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -810,7 +810,7 @@ const Responses = () => {
                     <TableRow>
                       <TableCell
                         colSpan={fields.slice(0, 3).length + 3}
-                        className="text-center py-8 text-muted-foreground text-sm"
+                        className="text-center py-8 text-[#9AA9BC] text-sm"
                       >
                         No submissions match your search "{searchTerm}".
                       </TableCell>
@@ -823,12 +823,12 @@ const Responses = () => {
                         <TableRow
                           key={resp.id}
                           onClick={() => setSelectedResponse(resp)}
-                          className="cursor-pointer hover:bg-[#0F172A]/80 transition"
+                          className="cursor-pointer hover:bg-[#1B293B]/80 transition-colors duration-micro"
                         >
-                          <TableCell className="font-mono text-xs font-semibold text-white">
+                          <TableCell className="font-mono text-xs font-semibold text-[#F4F7FB]">
                             #{resp.id}
                           </TableCell>
-                          <TableCell className="text-xs text-[#94A3B8] whitespace-nowrap">
+                          <TableCell className="text-xs text-[#9AA9BC] whitespace-nowrap">
                             {new Date(resp.createdAt).toLocaleString()}
                           </TableCell>
 
@@ -851,7 +851,7 @@ const Responses = () => {
                                 e.stopPropagation();
                                 setSelectedResponse(resp);
                               }}
-                              className="text-[#635BDB] hover:text-[#4B42B8] hover:bg-[#EEEAFE] h-9 px-3 text-xs font-semibold"
+                              className="text-[#45CDBB] hover:text-[#F4F7FB] hover:bg-[#1B293B] h-9 px-3 text-xs font-semibold"
                             >
                               <Eye className="w-3.5 h-3.5 mr-1.5" />
                               View
@@ -871,25 +871,25 @@ const Responses = () => {
         {selectedResponse && (
           <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={`Submission #${selectedResponse.id}`}>
             <div
-              className="fixed inset-0 bg-[#14213D]/40 backdrop-blur-xs transition-opacity"
+              className="fixed inset-0 bg-[#0B1220]/70 backdrop-blur-xs transition-opacity"
               onClick={() => setSelectedResponse(null)}
             />
-            <div className="relative z-50 w-full max-w-xl bg-[#141D33] border-l border-white/[0.08] shadow-2xl flex flex-col h-full">
-              <div className="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between gap-3 shrink-0 bg-[#0F172A]">
+            <div className="relative z-50 w-full max-w-xl bg-[#151F30] border-l border-[#29374A] shadow-2xl flex flex-col h-full">
+              <div className="px-6 py-4 border-b border-[#29374A] flex items-center justify-between gap-3 shrink-0 bg-[#101A2B]">
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2.5">
-                    <span className="inline-flex h-7 px-2.5 items-center rounded-md bg-[#14213D] text-white font-mono text-xs font-bold">
+                    <span className="inline-flex h-7 px-2.5 items-center rounded-md bg-[#1B293B] border border-[#29374A] text-[#45CDBB] font-mono text-xs font-bold">
                       #{selectedResponse.id}
                     </span>
-                    <h2 className="text-base font-bold text-white truncate">
+                    <h2 className="text-base font-bold text-[#F4F7FB] truncate">
                       Submission Details
                     </h2>
                     <Badge variant="success" className="text-[10px]">
                       Completed
                     </Badge>
                   </div>
-                  <p className="text-xs text-[#94A3B8] flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-[#635BDB]" />
+                  <p className="text-xs text-[#9AA9BC] flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-[#6D9EFF]" />
                     Submitted on {new Date(selectedResponse.createdAt).toLocaleString()}
                   </p>
                 </div>
@@ -897,7 +897,7 @@ const Responses = () => {
                 <button
                   type="button"
                   onClick={() => setSelectedResponse(null)}
-                  className="p-2 rounded-lg text-[#94A3B8] hover:text-white hover:bg-[#E3E7F0]/50 transition-colors cursor-pointer shrink-0"
+                  className="p-2 rounded-lg text-[#9AA9BC] hover:text-[#F4F7FB] hover:bg-[#1B293B] transition-colors cursor-pointer shrink-0"
                   aria-label="Close submission details"
                 >
                   <X className="w-4 h-4" />
@@ -905,7 +905,7 @@ const Responses = () => {
               </div>
 
               {/* Answer List */}
-              <div className="flex-1 min-h-0 overflow-y-auto cf-scrollbar divide-y divide-white/[0.08]">
+              <div className="flex-1 min-h-0 overflow-y-auto cf-scrollbar divide-y divide-[#29374A]">
                 {fields.map((field, idx) => {
                   const answer =
                     selectedResponse.answers?.[field.id] !== undefined
@@ -923,25 +923,25 @@ const Responses = () => {
                       key={field.id}
                       className="px-6 py-4 space-y-2"
                     >
-                      <div className="flex items-center justify-between text-[11px] text-[#94A3B8]">
+                      <div className="flex items-center justify-between text-[11px] text-[#9AA9BC]">
                         <span className="font-mono">Field {idx + 1}</span>
                         <Badge variant="secondary" className="text-[10px] uppercase font-mono px-2 py-0">
                           {field.type}
                         </Badge>
                       </div>
 
-                      <h4 className="text-sm font-semibold text-white">
+                      <h4 className="text-sm font-semibold text-[#F4F7FB]">
                         {field.label}
                       </h4>
 
-                      <div className="bg-[#0F172A] rounded-lg p-3 border border-white/[0.08]">
+                      <div className="bg-[#0B1220] rounded-lg p-3 border border-[#29374A]">
                         {isAnswerEmpty ? (
-                          <span className="text-muted-foreground/60 italic text-xs">â€” (No answer provided)</span>
+                          <span className="text-[#9AA9BC]/60 italic text-xs">— (No answer provided)</span>
                         ) : field.type === 'file' ? (
                           (() => {
                             const fileMeta = getFileMeta(answer);
                             if (!fileMeta) {
-                              return <span className="text-muted-foreground/60 italic text-xs">â€” (No answer provided)</span>;
+                              return <span className="text-[#9AA9BC]/60 italic text-xs">— (No answer provided)</span>;
                             }
 
                             if (fileMeta.isImage) {
@@ -949,19 +949,19 @@ const Responses = () => {
                               return (
                                 <div className="space-y-3">
                                   {/* Full Image Preview Box */}
-                                  <div className="relative group rounded-xl border border-white/10 bg-[#0F172A] p-2 overflow-hidden flex flex-col items-center justify-center min-h-[160px]">
+                                  <div className="relative group rounded-xl border border-[#29374A] bg-[#101A2B] p-2 overflow-hidden flex flex-col items-center justify-center min-h-[160px]">
                                     {hasError || !fileMeta.url ? (
-                                      <div className="flex flex-col items-center justify-center py-8 text-slate-400 text-xs">
-                                        <ImageOff className="w-8 h-8 mb-2 text-slate-400" />
-                                        <p className="font-semibold text-slate-300">Image Preview Unavailable</p>
-                                        <p className="text-[11px] text-slate-400 mt-0.5">{fileMeta.fileName}</p>
+                                      <div className="flex flex-col items-center justify-center py-8 text-[#9AA9BC] text-xs">
+                                        <ImageOff className="w-8 h-8 mb-2 text-[#9AA9BC]" />
+                                        <p className="font-semibold text-[#F4F7FB]">Image Preview Unavailable</p>
+                                        <p className="text-[11px] text-[#9AA9BC] mt-0.5">{fileMeta.fileName}</p>
                                       </div>
                                     ) : (
                                       <div className="relative group/img flex justify-center w-full">
                                         <img
                                           src={fileMeta.url}
                                           alt={fileMeta.fileName}
-                                          className="max-h-72 w-auto object-contain rounded-lg border border-white/10/80 bg-[#141D33] shadow-xs"
+                                          className="max-h-72 w-auto object-contain rounded-lg border border-[#29374A] bg-[#151F30] shadow-xs"
                                           onError={() =>
                                             setImageErrors((prev) => ({ ...prev, [field.id]: true }))
                                           }
@@ -970,7 +970,7 @@ const Responses = () => {
                                           href={fileMeta.url}
                                           target="_blank"
                                           rel="noopener noreferrer"
-                                          className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover/img:opacity-100 transition-opacity rounded-lg flex items-center justify-center text-white text-xs font-semibold gap-1.5 backdrop-blur-[2px]"
+                                          className="absolute inset-0 bg-[#0B1220]/60 opacity-0 group-hover/img:opacity-100 transition-opacity rounded-lg flex items-center justify-center text-[#F4F7FB] text-xs font-semibold gap-1.5 backdrop-blur-[2px]"
                                         >
                                           <ExternalLink className="w-4 h-4" />
                                           <span>Open Full Size Image</span>
@@ -982,12 +982,12 @@ const Responses = () => {
                                   {/* Meta & External Link Bar */}
                                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-1">
                                     <div className="flex items-center space-x-1.5 truncate">
-                                      <ImageIcon className="w-3.5 h-3.5 text-[#635BDB] shrink-0" />
-                                      <span className="font-mono text-white font-medium truncate">
+                                      <ImageIcon className="w-3.5 h-3.5 text-[#6D9EFF] shrink-0" />
+                                      <span className="font-mono text-[#F4F7FB] font-medium truncate">
                                         {fileMeta.fileName}
                                       </span>
                                       {fileMeta.size && (
-                                        <span className="text-[#94A3B8] text-[11px]">
+                                        <span className="text-[#9AA9BC] text-[11px]">
                                           ({(fileMeta.size / 1024).toFixed(1)} KB)
                                         </span>
                                       )}
@@ -997,10 +997,10 @@ const Responses = () => {
                                         href={fileMeta.url}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="inline-flex items-center font-bold text-xs text-[#635BDB] hover:text-[#4B42B8] hover:underline shrink-0"
+                                        className="inline-flex items-center font-bold text-xs text-[#45CDBB] hover:text-[#6D9EFF] hover:underline shrink-0"
                                       >
                                         <ExternalLink className="w-3.5 h-3.5 mr-1" />
-                                        View Full Image â†—
+                                        View Full Image ↗
                                       </a>
                                     )}
                                   </div>
@@ -1010,13 +1010,13 @@ const Responses = () => {
 
                             // Non-image file attachment
                             return (
-                              <div className="flex items-center justify-between p-3.5 bg-[#0B1120] border border-white/[0.08] rounded-xl text-xs">
+                              <div className="flex items-center justify-between p-3.5 bg-[#101A2B] border border-[#29374A] rounded-xl text-xs">
                                 <div className="flex items-center space-x-2.5 truncate">
-                                  <FileText className="w-5 h-5 text-[#635BDB] shrink-0" />
+                                  <FileText className="w-5 h-5 text-[#6D9EFF] shrink-0" />
                                   <div className="truncate">
-                                    <p className="font-semibold text-white truncate">{fileMeta.fileName}</p>
+                                    <p className="font-semibold text-[#F4F7FB] truncate">{fileMeta.fileName}</p>
                                     {fileMeta.size && (
-                                      <p className="text-[11px] text-[#94A3B8] mt-0.5">
+                                      <p className="text-[11px] text-[#9AA9BC] mt-0.5">
                                         {(fileMeta.size / 1024).toFixed(1)} KB
                                       </p>
                                     )}
@@ -1027,7 +1027,7 @@ const Responses = () => {
                                     href={fileMeta.url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center font-bold text-xs text-[#635BDB] hover:text-[#4B42B8] hover:underline shrink-0 ml-3"
+                                    className="inline-flex items-center font-bold text-xs text-[#45CDBB] hover:text-[#6D9EFF] hover:underline shrink-0 ml-3"
                                   >
                                     <ExternalLink className="w-3.5 h-3.5 mr-1" />
                                     Open Document
@@ -1049,34 +1049,34 @@ const Responses = () => {
                               : String(answer);
 
                             return (
-                              <div className="flex items-center space-x-2 text-xs font-semibold text-white bg-[#EEEAFE] border border-[#DDD5FA] p-2.5 rounded-lg">
-                                <Calendar className="w-4 h-4 text-[#635BDB] shrink-0" />
+                              <div className="flex items-center space-x-2 text-xs font-semibold text-[#F4F7FB] bg-[#6D9EFF]/10 border border-[#6D9EFF]/25 p-2.5 rounded-lg">
+                                <Calendar className="w-4 h-4 text-[#6D9EFF] shrink-0" />
                                 <span>{formattedDate}</span>
-                                <span className="text-[#94A3B8] font-mono text-[11px] ml-2">
+                                <span className="text-[#9AA9BC] font-mono text-[11px] ml-2">
                                   ({String(answer)})
                                 </span>
                               </div>
                             );
                           })()
                         ) : field.type === 'pan' ? (
-                          <div className="flex items-center justify-between p-3 bg-[#0B1120] border border-white/[0.08] rounded-xl">
-                            <div className="flex items-center space-x-2.5 font-mono text-sm font-bold text-white">
-                              <CreditCard className="w-4 h-4 text-[#20B8C5]" />
+                          <div className="flex items-center justify-between p-3 bg-[#101A2B] border border-[#29374A] rounded-xl">
+                            <div className="flex items-center space-x-2.5 font-mono text-sm font-bold text-[#F4F7FB]">
+                              <CreditCard className="w-4 h-4 text-[#45CDBB]" />
                               <span>{maskPan(answer)}</span>
                             </div>
-                            <Badge variant="outline" className="text-[10px] bg-[#141D33] text-[#117A84] border-[#B9ECEF] flex items-center gap-1 font-semibold">
-                              <Lock className="w-3 h-3 text-[#20B8C5]" />
+                            <Badge variant="outline" className="text-[10px] bg-[#151F30] text-[#45CDBB] border-[#45CDBB]/30 flex items-center gap-1 font-semibold">
+                              <Lock className="w-3 h-3 text-[#45CDBB]" />
                               <span>Masked for Security</span>
                             </Badge>
                           </div>
                         ) : field.type === 'aadhaar' ? (
-                          <div className="flex items-center justify-between p-3 bg-[#0B1120] border border-white/[0.08] rounded-xl">
-                            <div className="flex items-center space-x-2.5 font-mono text-sm font-bold text-white">
-                              <Fingerprint className="w-4 h-4 text-[#20B8C5]" />
+                          <div className="flex items-center justify-between p-3 bg-[#101A2B] border border-[#29374A] rounded-xl">
+                            <div className="flex items-center space-x-2.5 font-mono text-sm font-bold text-[#F4F7FB]">
+                              <Fingerprint className="w-4 h-4 text-[#45CDBB]" />
                               <span>{maskAadhaar(answer)}</span>
                             </div>
-                            <Badge variant="outline" className="text-[10px] bg-[#141D33] text-[#117A84] border-[#B9ECEF] flex items-center gap-1 font-semibold">
-                              <Lock className="w-3 h-3 text-[#20B8C5]" />
+                            <Badge variant="outline" className="text-[10px] bg-[#151F30] text-[#45CDBB] border-[#45CDBB]/30 flex items-center gap-1 font-semibold">
+                              <Lock className="w-3 h-3 text-[#45CDBB]" />
                               <span>Masked for Security</span>
                             </Badge>
                           </div>
@@ -1093,7 +1093,7 @@ const Responses = () => {
                             {String(answer)}
                           </Badge>
                         ) : (
-                          <span className="text-white text-sm whitespace-pre-line leading-relaxed block">
+                          <span className="text-[#F4F7FB] text-sm whitespace-pre-line leading-relaxed block">
                             {String(answer)}
                           </span>
                         )}
@@ -1103,9 +1103,9 @@ const Responses = () => {
                 })}
               </div>
 
-              <div className="px-6 py-4 border-t border-white/[0.08] bg-[#0F172A] flex items-center justify-between shrink-0">
-                <span className="text-xs text-[#94A3B8] truncate max-w-xs">
-                  Form: <strong className="text-white">{form?.title}</strong>
+              <div className="px-6 py-4 border-t border-[#29374A] bg-[#101A2B] flex items-center justify-between shrink-0">
+                <span className="text-xs text-[#9AA9BC] truncate max-w-xs">
+                  Form: <strong className="text-[#F4F7FB]">{form?.title}</strong>
                 </span>
                 <Button
                   variant="outline"

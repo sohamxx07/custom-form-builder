@@ -130,6 +130,8 @@ const FormBuilder = () => {
 
   // Delete Field Modal
   const [fieldToDelete, setFieldToDelete] = useState(null);
+  const [duplicatingFieldId, setDuplicatingFieldId] = useState(null);
+  const [mobilePane, setMobilePane] = useState('canvas'); // 'library' | 'canvas' | 'inspector'
 
   // Load Form and Fields
   const loadFormData = async () => {
@@ -262,6 +264,7 @@ const FormBuilder = () => {
     }
 
     if (window.innerWidth < 1024) {
+      setMobilePane('inspector');
       window.scrollTo({ top: 100, behavior: 'smooth' });
     }
     if (leftPanelBodyRef.current) {
@@ -465,8 +468,35 @@ const FormBuilder = () => {
     }
   };
 
+  // Duplicate Field
+  const handleDuplicateField = async (field) => {
+    if (!field || duplicatingFieldId) return;
+    setDuplicatingFieldId(field.id);
+    setFieldError('');
+    try {
+      const payload = {
+        label: `${field.label} (Copy)`.slice(0, 100),
+        type: field.type,
+        placeholder: field.placeholder || null,
+        required: Boolean(field.required),
+        sortOrder: fields.length,
+        options: field.options ?? null,
+      };
+      const res = await api.post(`/forms/${formId}/fields`, payload);
+      setFields((prev) =>
+        [...prev, res.data.data].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+      );
+      toast.success(`Duplicated "${field.label}".`);
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to duplicate field.');
+    } finally {
+      setDuplicatingFieldId(null);
+    }
+  };
+
   const focusAddField = () => {
     resetFieldEditor();
+    setMobilePane('inspector');
     labelInputRef.current?.focus({ preventScroll: true });
     if (window.innerWidth < 1024) {
       window.scrollTo({ top: 120, behavior: 'smooth' });
@@ -483,11 +513,11 @@ const FormBuilder = () => {
     return (
       <WorkspaceShell activeFormId={formId}>
         <div className="min-h-[65vh] flex flex-col justify-center items-center px-4">
-          <div className="h-12 w-12 rounded-2xl bg-[#141D33] border border-white/[0.08] shadow-card flex items-center justify-center mb-3">
-            <Loader2 className="w-6 h-6 animate-spin text-[#635BDB]" />
+          <div className="h-12 w-12 rounded-xl bg-[#151F30] border border-[#29374A] flex items-center justify-center mb-3">
+            <Loader2 className="w-6 h-6 animate-spin text-[#45CDBB]" />
           </div>
-          <p className="text-white text-sm font-semibold">Loading Form Studio...</p>
-          <p className="text-[#94A3B8] text-xs mt-1">Preparing your field workspace</p>
+          <p className="text-[#F4F7FB] text-sm font-semibold">Loading Form Studio...</p>
+          <p className="text-[#9AA9BC] text-xs mt-1">Preparing your field workspace</p>
         </div>
       </WorkspaceShell>
     );
@@ -496,9 +526,9 @@ const FormBuilder = () => {
   if (error && !form) {
     return (
       <WorkspaceShell>
-        <div className="max-w-lg mx-auto my-12 bg-[#141D33] rounded-2xl border border-white/[0.08] p-8 text-center shadow-card space-y-4">
-          <p className="text-base font-bold text-white">Unable to Load Form</p>
-          <p className="text-xs text-rose-600">{error}</p>
+        <div className="max-w-lg mx-auto my-12 bg-[#151F30] rounded-xl border border-[#29374A] p-8 text-center space-y-4">
+          <p className="text-base font-display font-semibold text-[#F4F7FB]">Unable to Load Form</p>
+          <p className="text-xs text-[#EF747B]">{error}</p>
           <Link to="/dashboard">
             <Button variant="outline" size="sm">
               <ArrowLeft className="h-4 w-4 mr-1.5" />
@@ -519,20 +549,20 @@ const FormBuilder = () => {
     >
       <div className="flex-1 min-h-0 flex flex-col">
         {/* FLUSH STUDIO TOP TOOLBAR */}
-        <div className="bg-[#141D33] border-b border-white/[0.08] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div className="bg-[#101A2B] border-b border-[#29374A] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <Link
               to="/forms"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#94A3B8] hover:text-white px-2.5 py-1.5 rounded-lg hover:bg-[#0B1120] transition-colors shrink-0"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9AA9BC] hover:text-[#F4F7FB] px-2.5 py-1.5 rounded-lg hover:bg-[#1B293B] transition-colors duration-micro shrink-0"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">My Forms</span>
             </Link>
-            <div className="h-4 w-px bg-[#E3E7F0] hidden sm:block" />
+            <div className="h-4 w-px bg-[#29374A] hidden sm:block" />
             <div className="flex items-center gap-2 min-w-0">
               <h1
                 title={form?.title || 'Form Studio'}
-                className="text-sm sm:text-base font-bold text-white truncate max-w-[160px] sm:max-w-xs"
+                className="font-display text-sm sm:text-base font-semibold text-[#F4F7FB] truncate max-w-[160px] sm:max-w-xs"
               >
                 {form?.title || 'Form Studio'}
               </h1>
@@ -548,7 +578,7 @@ const FormBuilder = () => {
               <Link
                 to={`/forms/${formId}/edit`}
                 title="Edit Form Info"
-                className="p-1.5 rounded-md text-[#94A3B8] hover:text-[#635BDB] hover:bg-[#EEEAFE]/70 transition-colors shrink-0"
+                className="p-1.5 rounded-md text-[#9AA9BC] hover:text-[#45CDBB] hover:bg-[#1B293B] transition-colors duration-micro shrink-0"
               >
                 <Edit className="h-3.5 w-3.5" />
               </Link>
@@ -556,20 +586,20 @@ const FormBuilder = () => {
           </div>
 
           {/* Center Studio Mode Switcher */}
-          <div className="hidden lg:flex items-center bg-[#0B1120] border border-white/[0.08] rounded-lg p-0.5 text-xs font-semibold">
-            <span className="px-3 py-1 rounded-md bg-[#141D33] text-[#635BDB] shadow-2xs">
+          <div className="hidden lg:flex items-center bg-[#0B1220] border border-[#29374A] rounded-lg p-0.5 text-xs font-medium">
+            <span className="px-3 py-1 rounded-md bg-[#1B293B] text-[#45CDBB] font-semibold border border-[#29374A]">
               Build
             </span>
             <Link
               to={`/forms/${formId}/preview`}
-              className="px-3 py-1 rounded-md text-[#94A3B8] hover:text-white transition-colors inline-flex items-center gap-1.5"
+              className="px-3 py-1 rounded-md text-[#9AA9BC] hover:text-[#F4F7FB] transition-colors duration-micro inline-flex items-center gap-1.5"
             >
               <Palette className="h-3.5 w-3.5" />
               <span>Preview &amp; Theme</span>
             </Link>
             <Link
               to={`/forms/${formId}/responses`}
-              className="px-3 py-1 rounded-md text-[#94A3B8] hover:text-white transition-colors inline-flex items-center gap-1.5"
+              className="px-3 py-1 rounded-md text-[#9AA9BC] hover:text-[#F4F7FB] transition-colors duration-micro inline-flex items-center gap-1.5"
             >
               <BarChart3 className="h-3.5 w-3.5" />
               <span>Responses</span>
@@ -580,14 +610,14 @@ const FormBuilder = () => {
           <div className="flex items-center gap-2 shrink-0">
             <span
               aria-live="polite"
-              className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#0F172A] px-2.5 py-1 text-[11px] font-medium text-[#94A3B8]"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-[#29374A] bg-[#0B1220] px-2.5 py-1 text-[11px] font-medium text-[#9AA9BC]"
             >
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
-                  reordering || savingField ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'
+                  reordering || submittingField ? 'bg-[#E9B45B] animate-pulse' : 'bg-[#35C98A]'
                 }`}
               />
-              {reordering || savingField ? 'Saving...' : 'Saved'}
+              {reordering || submittingField ? 'Saving...' : 'Synced'}
             </span>
             {form?.status === 'published' && form?.slug && (
               <>
@@ -600,7 +630,7 @@ const FormBuilder = () => {
                 >
                   {copiedLink ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      <Check className="h-3.5 w-3.5 text-[#35C98A]" />
                       <span className="hidden sm:inline">Copied</span>
                     </>
                   ) : (
@@ -658,29 +688,51 @@ const FormBuilder = () => {
           </div>
         </div>
 
+        {/* Mobile/Tablet Studio Pane Switcher (< lg) */}
+        <div className="lg:hidden bg-[#151F30] border-b border-[#29374A] px-4 py-2 flex items-center gap-1.5 shrink-0">
+          {[
+            { id: 'library', label: 'Field Library' },
+            { id: 'canvas', label: `Canvas (${fields.length})` },
+            { id: 'inspector', label: editingFieldId ? 'Edit Field' : 'Properties' },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setMobilePane(tab.id)}
+              className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-medium transition-colors duration-micro cursor-pointer ${
+                mobilePane === tab.id
+                  ? 'bg-[#1B293B] text-[#45CDBB] font-semibold border border-[#29374A]'
+                  : 'text-[#9AA9BC] hover:text-[#F4F7FB]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
         {/* Inline Publish Status Strips */}
         {publishSuccess && (
-          <div className="px-4 sm:px-6 py-2 bg-emerald-50 border-b border-emerald-200 text-emerald-800 text-xs flex items-center justify-between shrink-0">
+          <div className="px-4 sm:px-6 py-2 bg-[#35C98A]/10 border-b border-[#35C98A]/30 text-[#35C98A] text-xs flex items-center justify-between shrink-0">
             <span className="flex items-center gap-2 font-semibold">
-              <Check className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+              <Check className="h-3.5 w-3.5 shrink-0" />
               {publishSuccess}
             </span>
             <button
               type="button"
               onClick={() => setPublishSuccess('')}
-              className="font-bold text-emerald-700 hover:underline cursor-pointer"
+              className="font-bold hover:underline cursor-pointer"
             >
               Dismiss
             </button>
           </div>
         )}
         {publishError && (
-          <div className="px-4 sm:px-6 py-2 bg-rose-50 border-b border-rose-200 text-rose-700 text-xs flex items-center justify-between shrink-0">
+          <div className="px-4 sm:px-6 py-2 bg-[#EF747B]/10 border-b border-[#EF747B]/30 text-[#EF747B] text-xs flex items-center justify-between shrink-0">
             <span className="font-medium">{publishError}</span>
             <button
               type="button"
               onClick={() => setPublishError('')}
-              className="font-bold text-rose-600 hover:underline cursor-pointer"
+              className="font-bold hover:underline cursor-pointer"
             >
               Dismiss
             </button>
@@ -692,13 +744,15 @@ const FormBuilder = () => {
           {/* PANE 1: LEFT FIELD TOOLBOX */}
           <aside
             aria-label="Field Toolbox"
-            className="w-full lg:w-64 xl:w-[272px] bg-[#141D33] border-b lg:border-b-0 lg:border-r border-white/[0.08] flex flex-col shrink-0 min-h-0"
+            className={`${
+              mobilePane === 'library' ? 'flex' : 'hidden'
+            } lg:flex w-full lg:w-64 xl:w-[272px] bg-[#101A2B] border-b lg:border-b-0 lg:border-r border-[#29374A] flex-col shrink-0 min-h-0`}
           >
-            <div className="px-4 py-3 border-b border-white/[0.08] flex items-center justify-between shrink-0">
-              <span className="text-xs font-bold uppercase tracking-wider text-white">
+            <div className="px-4 py-3 border-b border-[#29374A] flex items-center justify-between shrink-0">
+              <span className="text-xs font-display font-semibold uppercase tracking-wider text-[#F4F7FB]">
                 Field Library
               </span>
-              <span className="text-[10px] font-semibold text-[#94A3B8]">
+              <span className="text-[10px] font-mono font-semibold text-[#9AA9BC]">
                 11 types
               </span>
             </div>
@@ -710,7 +764,7 @@ const FormBuilder = () => {
                 );
                 return (
                   <div key={categoryName} className="space-y-1">
-                    <p className="px-2 text-[10px] font-bold uppercase tracking-[0.1em] text-[#94A3B8] mb-1.5">
+                    <p className="px-2 text-[10px] font-bold uppercase tracking-[0.1em] text-[#9AA9BC] mb-1.5">
                       {categoryName}
                     </p>
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1">
@@ -723,22 +777,23 @@ const FormBuilder = () => {
                             type="button"
                             onClick={() => {
                               setType(t.value);
+                              setMobilePane('inspector');
                               if (!editingFieldId) {
                                 setTimeout(() => labelInputRef.current?.focus({ preventScroll: true }), 50);
                               }
                             }}
-                            title={`${t.label} â€” ${t.desc}`}
-                            className={`px-2.5 py-2 rounded-lg text-left transition-colors flex items-center gap-2.5 cursor-pointer min-w-0 ${
+                            title={`${t.label} — ${t.desc}`}
+                            className={`px-2.5 py-2 rounded-lg text-left transition-colors duration-micro flex items-center gap-2.5 cursor-pointer min-w-0 ${
                               isSelected
-                                ? 'bg-[#EEEAFE] text-[#4B42B8] font-semibold'
-                                : 'text-white hover:bg-[#0B1120]'
+                                ? 'bg-[#45CDBB]/12 text-[#45CDBB] font-semibold border border-[#45CDBB]/25'
+                                : 'text-[#F4F7FB] hover:bg-[#1B293B]/60 border border-transparent'
                             }`}
                           >
                             <span
-                              className={`h-7 w-7 rounded-md flex items-center justify-center shrink-0 transition-colors ${
+                              className={`h-7 w-7 rounded-md flex items-center justify-center shrink-0 transition-colors duration-micro ${
                                 isSelected
-                                  ? 'bg-[#635BDB] text-white'
-                                  : 'bg-[#0B1120] text-[#635BDB] border border-white/[0.08]'
+                                  ? 'bg-[#45CDBB] text-[#0B1220]'
+                                  : 'bg-[#0B1220] text-[#45CDBB] border border-[#29374A]'
                               }`}
                             >
                               <Icon className="w-3.5 h-3.5" />
@@ -747,7 +802,7 @@ const FormBuilder = () => {
                               <span className="text-xs font-semibold leading-tight block truncate">
                                 {t.label}
                               </span>
-                              <span className="text-[10px] text-[#94A3B8] leading-tight block truncate">
+                              <span className="text-[10px] text-[#9AA9BC] leading-tight block truncate">
                                 {t.desc}
                               </span>
                             </div>
@@ -764,50 +819,52 @@ const FormBuilder = () => {
           {/* PANE 2: CENTRAL DOT-GRID CANVAS WITH COHESIVE PAPER FORM SHEET */}
           <section
             aria-label="Form Canvas"
-            className="flex-1 min-w-0 min-h-0 overflow-y-auto cf-scrollbar cf-dot-grid p-4 sm:p-6 lg:p-8"
+            className={`${
+              mobilePane === 'canvas' ? 'block' : 'hidden'
+            } lg:block flex-1 min-w-0 min-h-0 overflow-y-auto cf-scrollbar cf-dot-grid p-4 sm:p-6 lg:p-8`}
           >
             <div className="max-w-xl mx-auto space-y-4">
               {/* Reorder Status Strip */}
-              <div className="flex items-center justify-between text-xs text-[#94A3B8] px-1">
-                <span className="font-semibold text-white">
-                  Form Sheet Â· {fields.length} {fields.length === 1 ? 'field' : 'fields'}
+              <div className="flex items-center justify-between text-xs text-[#9AA9BC] px-1">
+                <span className="font-semibold text-[#F4F7FB]">
+                  Form Sheet · {fields.length} {fields.length === 1 ? 'field' : 'fields'}
                 </span>
                 {reordering ? (
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#635BDB]">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#45CDBB]">
                     <Loader2 className="h-3 w-3 animate-spin" />
                     Saving order...
                   </span>
                 ) : fields.length > 1 ? (
                   <span className="inline-flex items-center gap-1 text-[11px]">
-                    <GripVertical className="h-3 w-3 text-[#635BDB]" />
+                    <GripVertical className="h-3 w-3 text-[#45CDBB]" />
                     Drag or use arrows to reorder
                   </span>
                 ) : null}
               </div>
 
               {/* COHESIVE PAPER FORM SHEET */}
-              <div className="bg-[#141D33] rounded-2xl border border-white/[0.08] shadow-card overflow-hidden">
+              <div className="bg-[#151F30] rounded-xl border border-[#29374A] overflow-hidden">
                 {/* Sheet Top Accent & Title Header */}
-                <div className="h-1.5 w-full bg-gradient-to-r from-[#14213D] via-[#635BDB] to-[#20B8C5]" />
-                <div className="px-5 py-4 sm:px-6 border-b border-white/[0.08]">
-                  <h2 className="text-base sm:text-lg font-bold text-white truncate">
+                <div className="h-1 w-full bg-gradient-to-r from-[#45CDBB] via-[#6D9EFF] to-[#35C98A]" />
+                <div className="px-5 py-4 sm:px-6 border-b border-[#29374A]">
+                  <h2 className="font-display text-base sm:text-lg font-semibold text-[#F4F7FB] truncate">
                     {form?.title || 'Untitled Form'}
                   </h2>
-                  <p className="text-xs text-[#94A3B8] mt-0.5 line-clamp-2">
+                  <p className="text-xs text-[#9AA9BC] mt-0.5 line-clamp-2">
                     {form?.description || 'Click any field below to edit its label, rules, and validation.'}
                   </p>
                 </div>
 
                 {fields.length === 0 ? (
                   <div className="p-10 text-center space-y-3">
-                    <div className="w-11 h-11 bg-[#EEEAFE] text-[#635BDB] rounded-xl flex items-center justify-center mx-auto border border-[#DDD5FA]">
+                    <div className="w-11 h-11 bg-[#45CDBB]/12 text-[#45CDBB] rounded-xl flex items-center justify-center mx-auto border border-[#45CDBB]/25">
                       <Sparkles className="h-5 w-5" />
                     </div>
-                    <h3 className="font-bold text-white text-sm">
+                    <h3 className="font-display font-semibold text-[#F4F7FB] text-sm">
                       Your form canvas is empty
                     </h3>
-                    <p className="text-xs text-[#94A3B8] max-w-xs mx-auto leading-relaxed">
-                      Choose a field type from the <strong>Field Library</strong> on the left and configure its label in the inspector on the right.
+                    <p className="text-xs text-[#9AA9BC] max-w-xs mx-auto leading-relaxed">
+                      Choose a field type from the <strong className="text-[#F4F7FB]">Field Library</strong> on the left and configure its label in the inspector on the right.
                     </p>
                     <Button
                       type="button"
@@ -821,7 +878,7 @@ const FormBuilder = () => {
                     </Button>
                   </div>
                 ) : (
-                  <div className="divide-y divide-white/[0.08]">
+                  <div className="divide-y divide-[#29374A]">
                     {fields.map((field, idx) => {
                       const isCurrentEditing = editingFieldId === field.id;
                       const isDragging = draggedIndex === idx;
@@ -840,12 +897,12 @@ const FormBuilder = () => {
                           onDrop={() => canReorder && handleDrop(idx)}
                           onDragEnd={handleDragEnd}
                           onClick={() => startEditingField(field)}
-                          className={`group relative px-5 py-4 sm:px-6 transition-colors cursor-pointer ${
+                          className={`group relative px-5 py-4 sm:px-6 transition-colors duration-micro cursor-pointer ${
                             isCurrentEditing
-                              ? 'bg-[#EEEAFE]/35 ring-2 ring-inset ring-[#635BDB]'
+                              ? 'bg-[#45CDBB]/8 ring-2 ring-inset ring-[#45CDBB]'
                               : isDragTarget
-                              ? 'bg-[#E7F8FA]/60 outline-dashed outline-2 -outline-offset-2 outline-[#20B8C5]'
-                              : 'hover:bg-[#0F172A]'
+                              ? 'bg-[#6D9EFF]/10 outline-dashed outline-2 -outline-offset-2 outline-[#6D9EFF]'
+                              : 'hover:bg-[#1B293B]/45'
                           } ${isDragging ? 'opacity-50' : ''}`}
                         >
                           <div className="space-y-2.5">
@@ -856,7 +913,7 @@ const FormBuilder = () => {
                                   <Tooltip content="Drag to reorder" side="right">
                                     <span
                                       onClick={(e) => e.stopPropagation()}
-                                      className="mt-0.5 h-5 w-4 inline-flex items-center justify-center text-[#94A0B8] hover:text-[#635BDB] cursor-grab active:cursor-grabbing shrink-0"
+                                      className="mt-0.5 h-5 w-4 inline-flex items-center justify-center text-[#9AA9BC] hover:text-[#45CDBB] cursor-grab active:cursor-grabbing shrink-0"
                                       aria-label="Drag to reorder"
                                     >
                                       <GripVertical className="h-3.5 w-3.5" />
@@ -866,22 +923,22 @@ const FormBuilder = () => {
 
                                 <div className="min-w-0 flex-1">
                                   <div className="flex items-center flex-wrap gap-1.5">
-                                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-white">
+                                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#F4F7FB]">
                                       {FieldIconComp && (
-                                        <FieldIconComp className="w-3.5 h-3.5 text-[#635BDB] shrink-0" />
+                                        <FieldIconComp className="w-3.5 h-3.5 text-[#45CDBB] shrink-0" />
                                       )}
                                       <span className="break-words">{field.label}</span>
                                     </span>
                                     {field.required && (
-                                      <span className="text-rose-500 font-bold text-xs" title="Required">
+                                      <span className="text-[#EF747B] font-bold text-xs" title="Required">
                                         *
                                       </span>
                                     )}
-                                    <span className="text-[10px] font-mono text-[#94A3B8] bg-[#0B1120] border border-white/[0.08] px-1.5 py-0.2 rounded">
+                                    <span className="text-[10px] font-mono text-[#9AA9BC] bg-[#0B1220] border border-[#29374A] px-1.5 py-0.2 rounded">
                                       {typeMeta.label || field.type}
                                     </span>
                                     {isCurrentEditing && (
-                                      <span className="text-[10px] font-bold px-2 py-0.2 rounded-full bg-[#635BDB] text-white">
+                                      <span className="text-[10px] font-semibold px-2 py-0.2 rounded-full bg-[#45CDBB] text-[#0B1220]">
                                         Editing
                                       </span>
                                     )}
@@ -892,7 +949,7 @@ const FormBuilder = () => {
                               {/* Inline Quick Action Controls */}
                               <div className="flex items-center gap-1 shrink-0">
                                 {canReorder && (
-                                  <div className="h-7 inline-flex items-center border border-white/[0.08] rounded-md bg-[#141D33] p-0.5">
+                                  <div className="h-7 inline-flex items-center border border-[#29374A] rounded-md bg-[#0B1220] p-0.5">
                                     <Tooltip content={idx === 0 ? 'First field' : 'Move up'}>
                                       <button
                                         type="button"
@@ -902,12 +959,12 @@ const FormBuilder = () => {
                                         }}
                                         disabled={idx === 0 || reordering}
                                         aria-label="Move field up"
-                                        className="h-6 w-6 inline-flex items-center justify-center text-[#94A3B8] hover:text-[#635BDB] disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed rounded hover:bg-[#0B1120]"
+                                        className="h-6 w-6 inline-flex items-center justify-center text-[#9AA9BC] hover:text-[#45CDBB] disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed rounded hover:bg-[#1B293B]"
                                       >
                                         <ChevronUp className="h-3.5 w-3.5" />
                                       </button>
                                     </Tooltip>
-                                    <div className="w-px h-3 bg-[#E3E7F0]" />
+                                    <div className="w-px h-3 bg-[#29374A]" />
                                     <Tooltip content={idx === fields.length - 1 ? 'Last field' : 'Move down'}>
                                       <button
                                         type="button"
@@ -917,13 +974,32 @@ const FormBuilder = () => {
                                         }}
                                         disabled={idx === fields.length - 1 || reordering}
                                         aria-label="Move field down"
-                                        className="h-6 w-6 inline-flex items-center justify-center text-[#94A3B8] hover:text-[#635BDB] disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed rounded hover:bg-[#0B1120]"
+                                        className="h-6 w-6 inline-flex items-center justify-center text-[#9AA9BC] hover:text-[#45CDBB] disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed rounded hover:bg-[#1B293B]"
                                       >
                                         <ChevronDown className="h-3.5 w-3.5" />
                                       </button>
                                     </Tooltip>
                                   </div>
                                 )}
+
+                                <Tooltip content="Duplicate Field">
+                                  <button
+                                    type="button"
+                                    disabled={duplicatingFieldId === field.id}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleDuplicateField(field);
+                                    }}
+                                    aria-label={`Duplicate ${field.label}`}
+                                    className="h-7 w-7 rounded-md border border-transparent hover:border-[#29374A] hover:bg-[#1B293B] text-[#9AA9BC] hover:text-[#6D9EFF] transition-colors duration-micro inline-flex items-center justify-center cursor-pointer disabled:opacity-40"
+                                  >
+                                    {duplicatingFieldId === field.id ? (
+                                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                    ) : (
+                                      <Copy className="h-3.5 w-3.5" />
+                                    )}
+                                  </button>
+                                </Tooltip>
 
                                 <Tooltip content="Delete Field">
                                   <button
@@ -933,7 +1009,7 @@ const FormBuilder = () => {
                                       setFieldToDelete(field);
                                     }}
                                     aria-label={`Delete ${field.label}`}
-                                    className="h-7 w-7 rounded-md border border-transparent hover:border-rose-200 hover:bg-rose-50 text-[#94A3B8] hover:text-rose-600 transition-colors inline-flex items-center justify-center cursor-pointer"
+                                    className="h-7 w-7 rounded-md border border-transparent hover:border-[#EF747B]/30 hover:bg-[#EF747B]/10 text-[#9AA9BC] hover:text-[#EF747B] transition-colors duration-micro inline-flex items-center justify-center cursor-pointer"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />
                                   </button>
@@ -948,7 +1024,7 @@ const FormBuilder = () => {
                                   disabled
                                   density="compact"
                                   placeholder={field.placeholder || 'Short text answer'}
-                                  className="bg-[#0F172A] text-[#94A3B8] cursor-pointer"
+                                  className="bg-[#0B1220] text-[#9AA9BC] cursor-pointer"
                                 />
                               )}
                               {field.type === 'pan' && (
@@ -957,9 +1033,9 @@ const FormBuilder = () => {
                                     disabled
                                     density="compact"
                                     placeholder={field.placeholder || 'e.g. ABCDE1234F'}
-                                    className="bg-[#0F172A] text-[#94A3B8] font-mono tracking-wider pl-8 uppercase cursor-pointer"
+                                    className="bg-[#0B1220] text-[#9AA9BC] font-mono tracking-wider pl-8 uppercase cursor-pointer"
                                   />
-                                  <CreditCard className="w-3.5 h-3.5 text-[#20B8C5] absolute left-2.5 top-2 pointer-events-none" />
+                                  <CreditCard className="w-3.5 h-3.5 text-[#45CDBB] absolute left-2.5 top-2 pointer-events-none" />
                                 </div>
                               )}
                               {field.type === 'aadhaar' && (
@@ -968,9 +1044,9 @@ const FormBuilder = () => {
                                     disabled
                                     density="compact"
                                     placeholder={field.placeholder || 'e.g. 2345 6789 0123'}
-                                    className="bg-[#0F172A] text-[#94A3B8] font-mono tracking-wider pl-8 cursor-pointer"
+                                    className="bg-[#0B1220] text-[#9AA9BC] font-mono tracking-wider pl-8 cursor-pointer"
                                   />
-                                  <Fingerprint className="w-3.5 h-3.5 text-[#20B8C5] absolute left-2.5 top-2 pointer-events-none" />
+                                  <Fingerprint className="w-3.5 h-3.5 text-[#45CDBB] absolute left-2.5 top-2 pointer-events-none" />
                                 </div>
                               )}
                               {field.type === 'email' && (
@@ -978,7 +1054,7 @@ const FormBuilder = () => {
                                   disabled
                                   density="compact"
                                   placeholder={field.placeholder || 'name@example.com'}
-                                  className="bg-[#0F172A] text-[#94A3B8] cursor-pointer"
+                                  className="bg-[#0B1220] text-[#9AA9BC] cursor-pointer"
                                 />
                               )}
                               {field.type === 'number' && (
@@ -986,12 +1062,12 @@ const FormBuilder = () => {
                                   disabled
                                   density="compact"
                                   placeholder={field.placeholder || '0'}
-                                  className="bg-[#0F172A] text-[#94A3B8] cursor-pointer"
+                                  className="bg-[#0B1220] text-[#9AA9BC] cursor-pointer"
                                 />
                               )}
                               {field.type === 'date' && (
-                                <div className="h-8 flex items-center space-x-2 bg-[#0F172A] px-3 rounded-lg border border-white/12 text-xs text-[#94A3B8]">
-                                  <CalendarDays className="w-3.5 h-3.5 text-[#635BDB]" />
+                                <div className="h-8 flex items-center space-x-2 bg-[#0B1220] px-3 rounded-lg border border-[#29374A] text-xs text-[#9AA9BC]">
+                                  <CalendarDays className="w-3.5 h-3.5 text-[#6D9EFF]" />
                                   <span>{field.placeholder || 'YYYY-MM-DD'}</span>
                                 </div>
                               )}
@@ -1000,11 +1076,11 @@ const FormBuilder = () => {
                                   disabled
                                   rows={2}
                                   placeholder={field.placeholder || 'Multi-line paragraph answer...'}
-                                  className="min-h-[54px] text-xs bg-[#0F172A] text-[#94A3B8] cursor-pointer"
+                                  className="min-h-[54px] text-xs bg-[#0B1220] text-[#9AA9BC] cursor-pointer"
                                 />
                               )}
                               {field.type === 'select' && (
-                                <Select disabled density="compact" className="bg-[#0F172A] text-[#94A3B8]">
+                                <Select disabled density="compact" className="bg-[#0B1220] text-[#9AA9BC]">
                                   <option>Select an option ({(field.options || []).length} choices)</option>
                                   {Array.isArray(field.options) &&
                                     field.options.map((opt, i) => <option key={i}>{opt}</option>)}
@@ -1016,9 +1092,9 @@ const FormBuilder = () => {
                                     field.options.map((opt, i) => (
                                       <span
                                         key={i}
-                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-white/[0.08] bg-[#0F172A] text-[11px] text-white"
+                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#29374A] bg-[#0B1220] text-[11px] text-[#F4F7FB]"
                                       >
-                                        <span className="h-2.5 w-2.5 rounded-full border border-[#635BDB]" />
+                                        <span className="h-2.5 w-2.5 rounded-full border border-[#45CDBB]" />
                                         {opt}
                                       </span>
                                     ))}
@@ -1030,23 +1106,23 @@ const FormBuilder = () => {
                                     field.options.map((opt, i) => (
                                       <span
                                         key={i}
-                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-white/[0.08] bg-[#0F172A] text-[11px] text-white"
+                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#29374A] bg-[#0B1220] text-[11px] text-[#F4F7FB]"
                                       >
-                                        <span className="h-2.5 w-2.5 rounded border border-[#635BDB]" />
+                                        <span className="h-2.5 w-2.5 rounded border border-[#45CDBB]" />
                                         {opt}
                                       </span>
                                     ))}
                                 </div>
                               )}
                               {field.type === 'file' && (
-                                <div className="border border-dashed border-[#DDD5FA] rounded-lg px-3 py-2 flex items-center justify-between gap-2 bg-[#0F172A] text-[11px]">
-                                  <span className="flex items-center gap-1.5 text-white font-medium truncate">
-                                    <Upload className="h-3.5 w-3.5 text-[#635BDB] shrink-0" />
+                                <div className="border border-dashed border-[#29374A] rounded-lg px-3 py-2 flex items-center justify-between gap-2 bg-[#0B1220] text-[11px]">
+                                  <span className="flex items-center gap-1.5 text-[#F4F7FB] font-medium truncate">
+                                    <Upload className="h-3.5 w-3.5 text-[#45CDBB] shrink-0" />
                                     {(field.options?.allowedExtensions || ['PDF', 'JPG', 'PNG'])
                                       .join(', ')
                                       .toUpperCase()}
                                   </span>
-                                  <span className="text-[10px] font-bold text-[#635BDB] shrink-0">
+                                  <span className="text-[10px] font-mono font-semibold text-[#45CDBB] shrink-0">
                                     Max {field.options?.maxFileSizeMB || 5} MB
                                   </span>
                                 </div>
@@ -1063,7 +1139,7 @@ const FormBuilder = () => {
                   <button
                     type="button"
                     onClick={focusAddField}
-                    className="w-full py-3.5 border-t border-dashed border-[#DDD5FA] bg-[#0F172A] hover:bg-[#EEEAFE]/50 text-xs font-semibold text-[#635BDB] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="w-full py-3.5 border-t border-dashed border-[#29374A] bg-[#0B1220]/70 hover:bg-[#1B293B]/60 text-xs font-semibold text-[#45CDBB] flex items-center justify-center gap-1.5 transition-colors duration-micro cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Add Another Field</span>
@@ -1076,12 +1152,14 @@ const FormBuilder = () => {
           {/* PANE 3: RIGHT PROPERTIES INSPECTOR */}
           <aside
             aria-label="Field Properties Panel"
-            className="w-full lg:w-80 xl:w-[336px] bg-[#141D33] border-t lg:border-t-0 lg:border-l border-white/[0.08] flex flex-col shrink-0 min-h-0"
+            className={`${
+              mobilePane === 'inspector' ? 'flex' : 'hidden'
+            } lg:flex w-full lg:w-80 xl:w-[336px] bg-[#101A2B] border-t lg:border-t-0 lg:border-l border-[#29374A] flex-col shrink-0 min-h-0`}
           >
-            <div className="px-4 py-3 border-b border-white/[0.08] flex items-center justify-between gap-2 shrink-0">
+            <div className="px-4 py-3 border-b border-[#29374A] flex items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-2 min-w-0">
-                <SlidersHorizontal className="h-4 w-4 text-[#635BDB] shrink-0" />
-                <h2 className="text-xs font-bold uppercase tracking-wider text-white truncate">
+                <SlidersHorizontal className="h-4 w-4 text-[#45CDBB] shrink-0" />
+                <h2 className="font-display text-xs font-semibold uppercase tracking-wider text-[#F4F7FB] truncate">
                   {editingFieldId ? 'Edit Field' : 'Field Properties'}
                 </h2>
               </div>
@@ -1089,7 +1167,7 @@ const FormBuilder = () => {
                 <button
                   type="button"
                   onClick={resetFieldEditor}
-                  className="text-[11px] font-semibold text-[#635BDB] hover:underline cursor-pointer shrink-0"
+                  className="text-[11px] font-semibold text-[#45CDBB] hover:underline cursor-pointer shrink-0"
                 >
                   Cancel Edit
                 </button>
@@ -1099,18 +1177,18 @@ const FormBuilder = () => {
             <form onSubmit={handleSaveField} className="flex-1 min-h-0 flex flex-col">
               <div
                 ref={leftPanelBodyRef}
-                className="flex-1 min-h-0 overflow-y-auto cf-scrollbar divide-y divide-white/[0.08]"
+                className="flex-1 min-h-0 overflow-y-auto cf-scrollbar divide-y divide-[#29374A]"
               >
                 {fieldError && (
-                  <div className="p-3 bg-rose-50 text-rose-700 text-xs font-medium border-b border-rose-200">
+                  <div className="p-3 bg-[#EF747B]/10 text-[#EF747B] text-xs font-medium border-b border-[#EF747B]/30">
                     {fieldError}
                   </div>
                 )}
 
                 {/* Section: Selected Type */}
-                <div className="p-4 flex items-center justify-between bg-[#0F172A]">
-                  <span className="text-[11px] font-semibold text-[#94A3B8]">Input Type</span>
-                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#EEEAFE] text-[#4B42B8]">
+                <div className="p-4 flex items-center justify-between bg-[#0B1220]">
+                  <span className="text-[11px] font-semibold text-[#9AA9BC]">Input Type</span>
+                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#45CDBB]/12 text-[#45CDBB] border border-[#45CDBB]/25">
                     {SUPPORTED_FIELD_TYPES.find((t) => t.value === type)?.label}
                   </span>
                 </div>
@@ -1118,8 +1196,8 @@ const FormBuilder = () => {
                 {/* Section: Label & Icon */}
                 <div className="p-4 space-y-3.5">
                   <div className="space-y-1.5">
-                    <Label htmlFor="field-label" className="text-xs font-semibold text-white">
-                      Field Label <span className="text-rose-500">*</span>
+                    <Label htmlFor="field-label" className="text-xs font-semibold text-[#F4F7FB]">
+                      Field Label <span className="text-[#EF747B]">*</span>
                     </Label>
                     <div className="relative">
                       <Input
@@ -1134,7 +1212,7 @@ const FormBuilder = () => {
                         required
                         className="pr-12"
                       />
-                      <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono text-[#94A3B8] pointer-events-none">
+                      <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono text-[#9AA9BC] pointer-events-none">
                         {label.length}/100
                       </span>
                     </div>
@@ -1144,15 +1222,15 @@ const FormBuilder = () => {
                     <div className="flex items-center justify-between">
                       <Label
                         htmlFor="field-icon-select"
-                        className="text-xs font-semibold text-white flex items-center gap-1.5"
+                        className="text-xs font-semibold text-[#F4F7FB] flex items-center gap-1.5"
                       >
                         <span>Field Icon</span>
-                        {LiveLabelIcon && <LiveLabelIcon className="w-3.5 h-3.5 text-[#635BDB]" />}
+                        {LiveLabelIcon && <LiveLabelIcon className="w-3.5 h-3.5 text-[#45CDBB]" />}
                       </Label>
                       <button
                         type="button"
                         onClick={() => setCustomIcon('auto')}
-                        className="text-[11px] font-semibold text-[#635BDB] hover:underline cursor-pointer"
+                        className="text-[11px] font-semibold text-[#45CDBB] hover:underline cursor-pointer"
                       >
                         Auto
                       </button>
@@ -1176,13 +1254,13 @@ const FormBuilder = () => {
                 {CHOICE_TYPES.includes(type) && (
                   <div className="p-4 space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <Label className="text-xs font-semibold text-white">
-                        Options List <span className="text-rose-500">*</span>
+                      <Label className="text-xs font-semibold text-[#F4F7FB]">
+                        Options List <span className="text-[#EF747B]">*</span>
                       </Label>
                       <button
                         type="button"
                         onClick={addOption}
-                        className="text-[11px] font-semibold text-[#635BDB] hover:underline inline-flex items-center gap-0.5 cursor-pointer"
+                        className="text-[11px] font-semibold text-[#45CDBB] hover:underline inline-flex items-center gap-0.5 cursor-pointer"
                       >
                         <Plus className="h-3 w-3" /> Add Option
                       </button>
@@ -1190,7 +1268,7 @@ const FormBuilder = () => {
                     <div className="space-y-1.5">
                       {options.map((opt, optIdx) => (
                         <div key={optIdx} className="flex items-center gap-1.5">
-                          <span className="text-[11px] font-mono text-[#94A3B8] w-4 text-center">
+                          <span className="text-[11px] font-mono text-[#9AA9BC] w-4 text-center">
                             {optIdx + 1}.
                           </span>
                           <Input
@@ -1204,7 +1282,7 @@ const FormBuilder = () => {
                             <button
                               type="button"
                               onClick={() => removeOption(optIdx)}
-                              className="h-8 w-8 shrink-0 inline-flex items-center justify-center text-[#94A3B8] hover:text-rose-600 rounded-md hover:bg-rose-50 cursor-pointer"
+                              className="h-8 w-8 shrink-0 inline-flex items-center justify-center text-[#9AA9BC] hover:text-[#EF747B] rounded-md hover:bg-[#EF747B]/10 cursor-pointer"
                               aria-label="Remove Option"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
@@ -1219,21 +1297,21 @@ const FormBuilder = () => {
                 {type === 'file' && (
                   <div className="p-4 space-y-3">
                     <div className="flex items-center justify-between">
-                      <Label className="text-xs font-semibold text-white">
-                        Allowed Extensions <span className="text-rose-500">*</span>
+                      <Label className="text-xs font-semibold text-[#F4F7FB]">
+                        Allowed Extensions <span className="text-[#EF747B]">*</span>
                       </Label>
                       <div className="flex items-center gap-2 text-[11px]">
                         <button
                           type="button"
                           onClick={selectImagesOnly}
-                          className="font-semibold text-[#635BDB] hover:underline cursor-pointer"
+                          className="font-semibold text-[#45CDBB] hover:underline cursor-pointer"
                         >
                           Images
                         </button>
                         <button
                           type="button"
                           onClick={selectAllExtensions}
-                          className="font-semibold text-[#94A3B8] hover:text-white cursor-pointer"
+                          className="font-semibold text-[#9AA9BC] hover:text-[#F4F7FB] cursor-pointer"
                         >
                           All
                         </button>
@@ -1247,10 +1325,10 @@ const FormBuilder = () => {
                             key={ext}
                             type="button"
                             onClick={() => toggleExtension(ext)}
-                            className={`py-1.5 px-1.5 rounded-md text-[11px] font-semibold border transition text-center cursor-pointer ${
+                            className={`py-1.5 px-1.5 rounded-md text-[11px] font-mono font-semibold border transition-colors duration-micro text-center cursor-pointer ${
                               isSelected
-                                ? 'bg-[#635BDB] text-white border-[#635BDB]'
-                                : 'bg-[#141D33] text-white border-white/[0.08] hover:bg-[#0B1120]'
+                                ? 'bg-[#45CDBB] text-[#0B1220] border-[#45CDBB]'
+                                : 'bg-[#0B1220] text-[#F4F7FB] border-[#29374A] hover:bg-[#1B293B]'
                             }`}
                           >
                             .{ext.toLowerCase()}
@@ -1260,8 +1338,8 @@ const FormBuilder = () => {
                     </div>
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <Label className="text-xs font-semibold text-white">Max File Size</Label>
-                        <span className="text-xs font-bold text-[#635BDB]">{maxFileSizeMB} MB</span>
+                        <Label className="text-xs font-semibold text-[#F4F7FB]">Max File Size</Label>
+                        <span className="text-xs font-mono font-bold text-[#45CDBB]">{maxFileSizeMB} MB</span>
                       </div>
                       <div className="flex items-center gap-1.5">
                         {PRESET_FILE_SIZES.map((sz) => (
@@ -1269,10 +1347,10 @@ const FormBuilder = () => {
                             key={sz}
                             type="button"
                             onClick={() => setMaxFileSizeMB(sz)}
-                            className={`flex-1 py-1.5 text-[11px] rounded-md border font-semibold transition cursor-pointer ${
+                            className={`flex-1 py-1.5 text-[11px] font-mono rounded-md border font-semibold transition-colors duration-micro cursor-pointer ${
                               Number(maxFileSizeMB) === sz
-                                ? 'bg-[#635BDB] text-white border-[#635BDB]'
-                                : 'bg-[#141D33] text-white border-white/[0.08] hover:bg-[#0B1120]'
+                                ? 'bg-[#45CDBB] text-[#0B1220] border-[#45CDBB]'
+                                : 'bg-[#0B1220] text-[#F4F7FB] border-[#29374A] hover:bg-[#1B293B]'
                             }`}
                           >
                             {sz} MB
@@ -1290,10 +1368,10 @@ const FormBuilder = () => {
                     className="flex items-center justify-between gap-2 cursor-pointer"
                   >
                     <div>
-                      <span className="text-xs font-semibold text-white block">
+                      <span className="text-xs font-semibold text-[#F4F7FB] block">
                         Required Field
                       </span>
-                      <span className="text-[11px] text-[#94A3B8]">
+                      <span className="text-[11px] text-[#9AA9BC]">
                         Must be filled before submission
                       </span>
                     </div>
@@ -1304,17 +1382,17 @@ const FormBuilder = () => {
                     />
                   </label>
 
-                  <div className="pt-2 border-t border-white/[0.08]/70">
+                  <div className="pt-2 border-t border-[#29374A]">
                     <button
                       type="button"
                       onClick={() => setAdvancedOpen(!advancedOpen)}
-                      className="w-full py-1.5 flex items-center justify-between text-xs font-semibold text-white hover:text-[#635BDB] cursor-pointer"
+                      className="w-full py-1.5 flex items-center justify-between text-xs font-semibold text-[#F4F7FB] hover:text-[#45CDBB] cursor-pointer"
                     >
                       <span>Advanced Options</span>
                       {advancedOpen ? (
-                        <ChevronUp className="h-3.5 w-3.5 text-[#94A3B8]" />
+                        <ChevronUp className="h-3.5 w-3.5 text-[#9AA9BC]" />
                       ) : (
-                        <ChevronDown className="h-3.5 w-3.5 text-[#94A3B8]" />
+                        <ChevronDown className="h-3.5 w-3.5 text-[#9AA9BC]" />
                       )}
                     </button>
 
@@ -1322,7 +1400,7 @@ const FormBuilder = () => {
                       <div className="pt-2.5 space-y-3">
                         {!CHOICE_TYPES.includes(type) && type !== 'file' && (
                           <div className="space-y-1">
-                            <Label htmlFor="field-placeholder" className="text-[11px] font-semibold text-[#94A3B8]">
+                            <Label htmlFor="field-placeholder" className="text-[11px] font-semibold text-[#9AA9BC]">
                               {type === 'date' ? 'Help Text' : 'Placeholder Text'}
                             </Label>
                             <Input
@@ -1346,7 +1424,7 @@ const FormBuilder = () => {
 
                         {editingFieldId && (
                           <div className="space-y-1">
-                            <Label htmlFor="field-sort-order" className="text-[11px] font-semibold text-[#94A3B8]">
+                            <Label htmlFor="field-sort-order" className="text-[11px] font-semibold text-[#9AA9BC]">
                               Display Position
                             </Label>
                             <Input
@@ -1366,7 +1444,7 @@ const FormBuilder = () => {
               </div>
 
               {/* Docked Primary Save CTA */}
-              <div className="p-3.5 border-t border-white/[0.08] bg-[#0F172A] shrink-0">
+              <div className="p-3.5 border-t border-[#29374A] bg-[#0B1220] shrink-0">
                 <Button
                   type="submit"
                   disabled={submittingField}
@@ -1398,13 +1476,13 @@ const FormBuilder = () => {
         <Dialog open={Boolean(fieldToDelete)} onOpenChange={(open) => !open && setFieldToDelete(null)}>
           <DialogContent className="max-w-md">
             <DialogHeader>
-              <DialogTitle className="text-rose-600 flex items-center">
+              <DialogTitle className="text-[#EF747B] flex items-center">
                 <Trash2 className="h-5 w-5 mr-2" />
                 Delete Field
               </DialogTitle>
               <DialogDescription>
                 Are you sure you want to remove{' '}
-                <strong className="text-white font-semibold">
+                <strong className="text-[#F4F7FB] font-semibold">
                   "{fieldToDelete?.label}"
                 </strong>{' '}
                 from this form?

@@ -19,30 +19,30 @@ const LegalDocumentLayout = ({
   sections,
 }) => {
   return (
-    <div className="flex flex-col min-h-screen bg-[#F5F6FA]">
-      {/* Signature Midnight Blue Header */}
-      <section className="bg-[#14213D] text-white border-b border-white/10 py-10 sm:py-14 relative overflow-hidden">
-        <div className="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-[#635BDB]/20 blur-3xl pointer-events-none" />
+    <div className="flex flex-col min-h-screen bg-[#0B1220] text-[#F4F7FB]">
+      {/* Dark Premium Legal Header */}
+      <section className="bg-[#101A2B] text-[#F4F7FB] border-b border-[#29374A] py-10 sm:py-14 relative overflow-hidden">
+        <div className="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-[#45CDBB]/15 blur-3xl pointer-events-none" />
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
               to="/"
-              className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition"
+              className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#9AA9BC] hover:text-[#F4F7FB] transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Back to CloudForms</span>
             </Link>
-            <Badge variant="cyan" className="text-xs font-semibold px-3 py-1 bg-[#20B8C5]/15 text-[#7AE8F0] border-[#20B8C5]/30">
+            <Badge variant="cyan" className="text-xs font-semibold px-3 py-1 bg-[#45CDBB]/15 text-[#45CDBB] border-[#45CDBB]/30">
               {badgeLabel}
             </Badge>
           </div>
 
           <div className="space-y-2">
-            <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-white">{title}</h1>
-            <p className="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
+            <h1 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#F4F7FB]">{title}</h1>
+            <p className="text-sm sm:text-base text-[#9AA9BC] max-w-2xl leading-relaxed">
               {subtitle}
             </p>
-            <p className="text-xs text-slate-400 font-medium">{lastUpdatedNote}</p>
+            <p className="text-xs text-[#9AA9BC]/80 font-medium">{lastUpdatedNote}</p>
           </div>
         </div>
       </section>
@@ -52,20 +52,20 @@ const LegalDocumentLayout = ({
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <div
             role="note"
-            className="rounded-xl border border-amber-200 bg-amber-50 p-4 sm:p-5 flex items-start gap-3.5 text-amber-950 shadow-2xs"
+            className="rounded-xl border border-[#E9B45B]/30 bg-[#E9B45B]/10 p-4 sm:p-5 flex items-start gap-3.5 text-[#F4F7FB]"
           >
-            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+            <AlertTriangle className="w-5 h-5 text-[#E9B45B] shrink-0 mt-0.5" />
             <div className="text-xs sm:text-sm leading-relaxed space-y-1">
-              <p className="font-semibold text-amber-900">Draft Notice — Pending Legal &amp; Company Review</p>
-              <p>{draftNotice}</p>
+              <p className="font-semibold text-[#E9B45B]">Draft Notice — Pending Legal &amp; Company Review</p>
+              <p className="text-[#9AA9BC]">{draftNotice}</p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <aside className="lg:col-span-4 lg:sticky lg:top-24">
-              <Card className="border-[#E3E7F0] bg-white shadow-card rounded-xl">
+              <Card className="border-[#29374A] bg-[#151F30] shadow-card rounded-xl">
                 <CardContent className="p-4 sm:p-5">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#635BDB] mb-3">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#45CDBB] mb-3">
                     On This Page
                   </p>
                   <nav aria-label="Document sections" className="flex flex-wrap lg:flex-col gap-1.5">
@@ -73,7 +73,7 @@ const LegalDocumentLayout = ({
                       <a
                         key={section.id}
                         href={`#${section.id}`}
-                        className="text-xs font-medium text-[#172033] bg-[#F5F6FA] lg:bg-transparent hover:bg-[#EEEAFE] hover:text-[#4B42B8] border border-[#E3E7F0] lg:border-transparent px-3 py-1.5 rounded-lg transition"
+                        className="text-xs font-medium text-[#F4F7FB] bg-[#0B1220] lg:bg-transparent hover:bg-[#1B293B] hover:text-[#45CDBB] border border-[#29374A] lg:border-transparent px-3 py-1.5 rounded-lg transition-colors"
                       >
                         {idx + 1}. {section.title}
                       </a>
@@ -88,17 +88,17 @@ const LegalDocumentLayout = ({
                 <Card
                   key={section.id}
                   id={section.id}
-                  className="border-[#E3E7F0] bg-white shadow-card rounded-xl scroll-mt-24"
+                  className="border-[#29374A] bg-[#151F30] shadow-card rounded-xl scroll-mt-24"
                 >
                   <CardContent className="p-5 sm:p-7 space-y-3">
-                    <h2 className="text-base sm:text-lg font-bold text-[#172033] flex items-center gap-2.5">
-                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#EEEAFE] border border-[#DDD5FA] text-[#635BDB] text-xs font-bold shrink-0">
+                    <h2 className="text-base sm:text-lg font-bold text-[#F4F7FB] flex items-center gap-2.5">
+                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#45CDBB]/15 border border-[#45CDBB]/30 text-[#45CDBB] text-xs font-bold shrink-0">
                         {idx + 1}
                       </span>
                       <span>{section.title}</span>
                     </h2>
 
-                    <div className="text-sm text-[#68738A] leading-relaxed space-y-2.5">
+                    <div className="text-sm text-[#9AA9BC] leading-relaxed space-y-2.5">
                       {section.paragraphs?.map((para, pIdx) => (
                         <p key={pIdx}>{para}</p>
                       ))}
@@ -112,7 +112,7 @@ const LegalDocumentLayout = ({
                       )}
 
                       {section.reviewNote && (
-                        <div className="mt-2 rounded-lg bg-[#EEEAFE]/75 border border-[#DDD5FA] px-3.5 py-2.5 text-xs text-[#4B42B8] font-medium">
+                        <div className="mt-2 rounded-lg bg-[#6D9EFF]/10 border border-[#6D9EFF]/25 px-3.5 py-2.5 text-xs text-[#6D9EFF] font-medium">
                           Company Review Note: {section.reviewNote}
                         </div>
                       )}
@@ -123,17 +123,17 @@ const LegalDocumentLayout = ({
             </div>
           </div>
 
-          <Card className="border-[#E3E7F0] bg-white shadow-card rounded-xl">
+          <Card className="border-[#29374A] bg-[#151F30] shadow-card rounded-xl">
             <CardContent className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
-                <p className="text-sm font-bold text-[#172033]">
+                <p className="text-sm font-bold text-[#F4F7FB]">
                   Questions for CloudRegex Infotech Pvt Ltd?
                 </p>
-                <p className="text-xs text-[#68738A]">
+                <p className="text-xs text-[#9AA9BC]">
                   Reach our team at{' '}
                   <a
                     href="mailto:support@cloudforms.io"
-                    className="font-semibold text-[#635BDB] hover:underline"
+                    className="font-semibold text-[#45CDBB] hover:underline"
                   >
                     support@cloudforms.io
                   </a>
@@ -145,9 +145,9 @@ const LegalDocumentLayout = ({
                   <Button asChild variant="outline" size="sm" className="gap-1.5">
                     <Link to={alternateLink.to}>
                       {alternateLink.icon === 'privacy' ? (
-                        <ShieldCheck className="w-4 h-4 text-[#635BDB]" />
+                        <ShieldCheck className="w-4 h-4 text-[#45CDBB]" />
                       ) : (
-                        <FileText className="w-4 h-4 text-[#635BDB]" />
+                        <FileText className="w-4 h-4 text-[#6D9EFF]" />
                       )}
                       <span>{alternateLink.label}</span>
                     </Link>

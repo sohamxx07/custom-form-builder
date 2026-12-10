@@ -22,13 +22,13 @@ const BENEFIT_ITEMS = [
     label: 'Unlimited Form Creations',
     sub: 'No lifetime quota limits',
     icon: InfinityIcon,
-    tone: 'text-[#A5A0FF] bg-[#635BDB]/20',
+    tone: 'text-[#6D9EFF] bg-[#6D9EFF]/15',
   },
   {
     label: 'Unlimited Responses',
     sub: 'Scale submissions freely',
     icon: Zap,
-    tone: 'text-[#20B8C5] bg-[#20B8C5]/15',
+    tone: 'text-[#45CDBB] bg-[#45CDBB]/15',
   },
   {
     label: 'Custom Branding & Presets',
@@ -125,7 +125,7 @@ const ProWelcomeOverlay = ({
     resize();
     window.addEventListener('resize', resize);
 
-    const palette = ['#F6D365', '#A5A0FF', '#20B8C5', '#FFFFFF', '#635BDB'];
+    const palette = ['#E9B45B', '#6D9EFF', '#45CDBB', '#F4F7FB', '#35C98A'];
     const particles = Array.from({ length: 56 }, (_, idx) => {
       const fromTop = idx < 34;
       return {
@@ -213,7 +213,7 @@ const ProWelcomeOverlay = ({
 
       {/* Main Pro Celebration Card */}
       <div
-        className={`relative w-full max-w-xl rounded-3xl border border-white/15 bg-gradient-to-b from-[#131F3C] via-[#101A34] to-[#0B1326] text-white shadow-2xl overflow-hidden my-auto ${
+        className={`relative w-full max-w-xl rounded-3xl border border-[#29374A] bg-gradient-to-b from-[#151F30] via-[#101A2B] to-[#0B1220] text-[#F4F7FB] shadow-2xl overflow-hidden my-auto ${
           reducedMotion
             ? ''
             : `transition-all duration-500 ease-out ${
@@ -227,13 +227,13 @@ const ProWelcomeOverlay = ({
           className="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 w-[420px] h-[240px] rounded-full blur-3xl opacity-45"
           style={{
             background:
-              'radial-gradient(circle, rgba(99,91,219,0.7) 0%, rgba(32,184,197,0.35) 50%, transparent 75%)',
+              'radial-gradient(circle, rgba(69,205,187,0.5) 0%, rgba(109,158,255,0.28) 50%, transparent 75%)',
           }}
         />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -bottom-20 right-0 w-64 h-64 rounded-full blur-3xl opacity-25"
-          style={{ background: 'radial-gradient(circle, #F6D365 0%, transparent 70%)' }}
+          style={{ background: 'radial-gradient(circle, #E9B45B 0%, transparent 70%)' }}
         />
 
         {/* Accessible Close Button */}
@@ -241,7 +241,7 @@ const ProWelcomeOverlay = ({
           type="button"
           onClick={onClose}
           aria-label="Close Pro welcome overlay"
-          className="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C5]"
+          className="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#9AA9BC] hover:text-[#F4F7FB] flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#45CDBB]"
         >
           <X className="w-4 h-4" />
         </button>
@@ -254,37 +254,37 @@ const ProWelcomeOverlay = ({
               {!reducedMotion && (
                 <span
                   aria-hidden="true"
-                  className="absolute inset-0 rounded-full bg-emerald-400/20 animate-ping"
+                  className="absolute inset-0 rounded-full bg-[#35C98A]/20 animate-ping"
                   style={{ animationDuration: '2.4s' }}
                 />
               )}
-              <div className="relative w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-400 to-[#20B8C5] p-[1px] shadow-lg shadow-emerald-500/25">
-                <div className="w-full h-full rounded-[15px] bg-[#0F1B33] flex items-center justify-center">
-                  <Check className="w-7 h-7 text-emerald-400 stroke-[2.5]" />
+              <div className="relative w-14 h-14 rounded-2xl bg-gradient-to-br from-[#35C98A] to-[#45CDBB] p-[1px] shadow-lg shadow-[#35C98A]/25">
+                <div className="w-full h-full rounded-[15px] bg-[#101A2B] flex items-center justify-center">
+                  <Check className="w-7 h-7 text-[#35C98A] stroke-[2.5]" />
                 </div>
               </div>
             </div>
 
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#35C98A]/30 bg-[#35C98A]/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#35C98A]">
               <ShieldCheck className="w-3.5 h-3.5" />
               Payment Verified
             </div>
 
             <div className="space-y-1.5">
               {firstName && (
-                <p className="text-xs font-medium text-[#7CE5EE]">
+                <p className="text-xs font-medium text-[#45CDBB]">
                   Congratulations, {firstName}
                 </p>
               )}
               <h2
                 id="pro-welcome-title"
-                className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white"
+                className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F4F7FB]"
               >
                 Welcome to CloudForms Pro!
               </h2>
               <p
                 id="pro-welcome-subtitle"
-                className="text-sm sm:text-base text-[#A5A0FF] font-medium"
+                className="text-sm sm:text-base text-[#6D9EFF] font-medium"
               >
                 You&apos;ve unlocked more possibilities.
               </p>
@@ -292,48 +292,48 @@ const ProWelcomeOverlay = ({
           </div>
 
           {/* Visually Attractive Pro Membership Card */}
-          <div className="rounded-2xl border border-white/15 bg-gradient-to-br from-white/[0.08] via-white/[0.04] to-transparent p-4 sm:p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
+          <div className="rounded-2xl border border-[#29374A] bg-gradient-to-br from-[#1B293B]/90 via-[#151F30] to-[#101A2B] p-4 sm:p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#29374A]">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#635BDB] to-[#20B8C5] flex items-center justify-center shadow-sm">
-                  <Crown className="w-4 h-4 text-white" />
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#45CDBB] to-[#6D9EFF] flex items-center justify-center shadow-sm">
+                  <Crown className="w-4 h-4 text-[#0B1220]" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-display text-sm font-bold text-white">
+                    <span className="font-display text-sm font-bold text-[#F4F7FB]">
                       {planName}
                     </span>
-                    <span className="rounded-full bg-[#F6D365]/20 border border-[#F6D365]/40 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F6D365]">
+                    <span className="rounded-full bg-[#E9B45B]/20 border border-[#E9B45B]/40 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#E9B45B]">
                       Pro Member
                     </span>
                   </div>
                   {firstName && (
-                    <p className="text-[11px] text-slate-300">
-                      Workspace Owner: <span className="text-white font-medium">{firstName}</span>
+                    <p className="text-[11px] text-[#9AA9BC]">
+                      Workspace Owner: <span className="text-[#F4F7FB] font-medium">{firstName}</span>
                     </p>
                   )}
                 </div>
               </div>
 
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#35C98A]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#35C98A]" />
                 Active
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div className="flex items-center gap-2.5 rounded-xl bg-white/[0.04] border border-white/10 px-3 py-2.5">
-                <CreditCard className="w-4 h-4 text-[#20B8C5] shrink-0" />
+              <div className="flex items-center gap-2.5 rounded-xl bg-[#0B1220]/60 border border-[#29374A] px-3 py-2.5">
+                <CreditCard className="w-4 h-4 text-[#45CDBB] shrink-0" />
                 <div className="min-w-0">
-                  <span className="text-[10px] uppercase tracking-wider text-slate-400 block">
+                  <span className="text-[10px] uppercase tracking-wider text-[#9AA9BC] block">
                     Billing Method
                   </span>
-                  <span className="font-semibold text-white truncate block">{billingLabel}</span>
+                  <span className="font-semibold text-[#F4F7FB] truncate block">{billingLabel}</span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5 rounded-xl bg-white/[0.04] border border-white/10 px-3 py-2.5">
-                <Calendar className="w-4 h-4 text-[#A5A0FF] shrink-0" />
+              <div className="flex items-center gap-2.5 rounded-xl bg-[#0B1220]/60 border border-[#29374A] px-3 py-2.5">
+                <Calendar className="w-4 h-4 text-[#6D9EFF] shrink-0" />
                 <div className="min-w-0">
                   <span className="text-[10px] uppercase tracking-wider text-slate-400 block">
                     Valid Until
@@ -373,9 +373,9 @@ const ProWelcomeOverlay = ({
               ref={ctaRef}
               type="button"
               onClick={onExplore}
-              className="w-full h-12 rounded-xl bg-white hover:bg-slate-100 text-[#14213D] font-bold text-sm shadow-lg shadow-black/25 transition-all"
+              className="w-full h-12 rounded-xl bg-[#45CDBB] hover:bg-[#38B8A7] text-[#0B1220] font-bold text-sm shadow-lg shadow-[#45CDBB]/20 transition-all duration-micro"
             >
-              <Sparkles className="w-4 h-4 mr-2 text-[#635BDB]" />
+              <Sparkles className="w-4 h-4 mr-2 text-[#0B1220]" />
               <span>Explore Your Pro Workspace</span>
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>

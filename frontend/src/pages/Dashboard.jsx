@@ -289,7 +289,7 @@ const Dashboard = () => {
           },
         },
         theme: {
-          color: '#635BDB',
+          color: '#45CDBB',
         },
       };
 
@@ -351,7 +351,7 @@ const Dashboard = () => {
         modal: {
           ondismiss: () => setManualRenewing(false),
         },
-        theme: { color: '#635BDB' },
+        theme: { color: '#45CDBB' },
       };
 
       const rzp = new window.Razorpay(options);

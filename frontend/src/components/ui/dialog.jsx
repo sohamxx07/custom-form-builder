@@ -48,7 +48,7 @@ const DialogContent = ({ className, children, ...props }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
       <div
-        className="fixed inset-0 bg-[#0E172B]/55 backdrop-blur-xs transition-opacity animate-in fade-in duration-150"
+        className="fixed inset-0 bg-[#0B1220]/70 backdrop-blur-xs transition-opacity animate-in fade-in duration-micro"
         onClick={() => setOpen(false)}
       />
       <div

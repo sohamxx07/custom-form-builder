@@ -4,10 +4,10 @@ import { Mail, ExternalLink } from 'lucide-react';
 
 const Footer = () => {
   return (
-    <footer className="relative bg-[#070B16] text-slate-300 border-t border-white/[0.08]">
+    <footer className="relative bg-[#0B1220] text-[#9AA9BC] border-t border-[#29374A]">
       <div
         aria-hidden="true"
-        className="h-px w-full bg-gradient-to-r from-transparent via-[#20B8C5]/50 to-transparent"
+        className="h-px w-full bg-gradient-to-r from-transparent via-[#45CDBB]/50 to-transparent"
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
@@ -29,7 +29,7 @@ const Footer = () => {
                 href="mailto:support@cloudforms.io"
                 className="inline-flex items-center gap-2 text-xs font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/15 px-3.5 py-2 rounded-lg transition"
               >
-                <Mail className="h-3.5 w-3.5 text-[#20B8C5]" />
+                <Mail className="h-3.5 w-3.5 text-[#45CDBB]" />
                 support@cloudforms.io
               </a>
             </div>
@@ -127,7 +127,7 @@ const Footer = () => {
                   href="https://cloudregex.com/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[#20B8C5] hover:text-white font-semibold transition"
+                  className="inline-flex items-center gap-1 text-[#45CDBB] hover:text-[#F4F7FB] font-semibold transition"
                 >
                   <span>cloudregex.com</span>
                   <ExternalLink className="h-3 w-3" />

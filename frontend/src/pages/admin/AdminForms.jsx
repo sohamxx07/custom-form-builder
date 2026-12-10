@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Search,
@@ -14,26 +14,21 @@ import {
 } from 'lucide-react';
 import AdminShell from '../../components/AdminShell';
 import {
+  AdminPageHeader,
   AdminStatCard,
+  AdminPanel,
   AdminStatusBadge,
   AdminEnvironmentBadge,
   AdminPagination,
   AdminLoadingState,
   AdminErrorState,
   AdminEmptyState,
+  AdminDetailPanel,
 } from '../../components/admin/AdminShared';
 import { adminService } from '../../services/adminService';
 import { useAdminScope } from '../../context/AdminScopeContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent } from '@/components/ui/card';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog';
 
 const AdminForms = () => {
   const { scope, setAnalyticsMeta } = useAdminScope();
@@ -49,6 +44,7 @@ const AdminForms = () => {
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [statusFilter, setStatusFilter] = useState(searchParams.get('status') || 'all');
   const [creatorFilter, setCreatorFilter] = useState(searchParams.get('creatorId') || 'all');
+  const [sortBy, setSortBy] = useState('newest');
   const [page, setPage] = useState(1);
 
   const [selectedFormId, setSelectedFormId] = useState(null);
@@ -97,11 +93,29 @@ const AdminForms = () => {
     setSearch('');
     setStatusFilter('all');
     setCreatorFilter('all');
+    setSortBy('newest');
     setPage(1);
     if (searchParams.toString()) {
       setSearchParams({});
     }
   };
+
+  const sortedForms = useMemo(() => {
+    if (sortBy === 'responses') {
+      return [...forms].sort((a, b) => Number(b.responseCount ?? 0) - Number(a.responseCount ?? 0));
+    }
+    if (sortBy === 'title') {
+      return [...forms].sort((a, b) => String(a.title || '').localeCompare(String(b.title || '')));
+    }
+    if (sortBy === 'updated') {
+      return [...forms].sort(
+        (a, b) =>
+          new Date(b.updatedAt || b.createdAt).getTime() -
+          new Date(a.updatedAt || a.createdAt).getTime()
+      );
+    }
+    return forms;
+  }, [forms, sortBy]);
 
   const openFormDetails = async (formId) => {
     setSelectedFormId(formId);
@@ -129,44 +143,50 @@ const AdminForms = () => {
         </Button>
       }
     >
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <AdminStatCard
-          label="Total Forms"
-          value={summary.totalForms ?? 0}
-          hint="Matching active scope & filters"
-          icon={FileText}
-          tone="blue"
+      <div className="space-y-5">
+        <AdminPageHeader
+          badge="Admin Console · Forms"
+          title="Platform Forms Directory"
+          description="Read-only platform-wide catalog showing form ownership, publishing status, field schemas, and submission counts."
         />
-        <AdminStatCard
-          label="Published Forms"
-          value={summary.publishedForms ?? 0}
-          hint="Live & accepting submissions"
-          icon={FileCheck2}
-          tone="emerald"
-        />
-        <AdminStatCard
-          label="Draft Forms"
-          value={summary.draftForms ?? 0}
-          hint="Unpublished drafts"
-          icon={FileEdit}
-          tone="amber"
-        />
-        <AdminStatCard
-          label="Associated Responses"
-          value={summary.totalResponses ?? 0}
-          hint="Total submissions on listed forms"
-          icon={Inbox}
-          tone="blue"
-        />
-      </div>
 
-      {/* Filters & Search */}
-      <Card className="border-white/[0.08] bg-[#141D33] shadow-[0_1px_3px_rgba(16,24,40,0.04)] rounded-2xl">
-        <CardContent className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        {/* Summary Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <AdminStatCard
+            label="Total Forms"
+            value={summary.totalForms ?? 0}
+            hint="Matching active scope & filters"
+            icon={FileText}
+            tone="blue"
+          />
+          <AdminStatCard
+            label="Published Forms"
+            value={summary.publishedForms ?? 0}
+            hint="Live & accepting submissions"
+            icon={FileCheck2}
+            tone="emerald"
+          />
+          <AdminStatCard
+            label="Draft Forms"
+            value={summary.draftForms ?? 0}
+            hint="Unpublished drafts"
+            icon={FileEdit}
+            tone="amber"
+          />
+          <AdminStatCard
+            label="Associated Responses"
+            value={summary.totalResponses ?? 0}
+            hint="Total submissions on listed forms"
+            icon={Inbox}
+            tone="cyan"
+          />
+        </div>
+
+        {/* Filters & Search */}
+        <div className="rounded-xl border border-[#29374A] bg-[#151F30] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1 max-w-md">
             <div className="relative flex-1">
-              <Search className="h-4 w-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-4 w-4 text-[#9AA9BC] absolute left-3 top-1/2 -translate-y-1/2" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -183,7 +203,7 @@ const AdminForms = () => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-9 rounded-lg border border-white/[0.08] bg-[#141D33] px-3 text-xs font-medium text-white focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
+              className="h-9 rounded-lg border border-[#29374A] bg-[#0B1220] px-3 text-xs font-medium text-[#F4F7FB] focus:outline-none focus:border-[#6D9EFF]"
               aria-label="Filter by form status"
             >
               <option value="all">All Statuses</option>
@@ -194,7 +214,7 @@ const AdminForms = () => {
             <select
               value={creatorFilter}
               onChange={(e) => setCreatorFilter(e.target.value)}
-              className="h-9 rounded-lg border border-white/[0.08] bg-[#141D33] px-3 text-xs font-medium text-white max-w-[220px] focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
+              className="h-9 rounded-lg border border-[#29374A] bg-[#0B1220] px-3 text-xs font-medium text-[#F4F7FB] max-w-[220px] focus:outline-none focus:border-[#6D9EFF]"
               aria-label="Filter by creator"
             >
               <option value="all">All Creators</option>
@@ -205,68 +225,82 @@ const AdminForms = () => {
               ))}
             </select>
 
-            {(statusFilter !== 'all' || creatorFilter !== 'all' || search) && (
-              <Button type="button" variant="ghost" size="sm" onClick={resetFilters} className="h-9 text-xs text-[#635BDB]">
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="h-9 rounded-lg border border-[#29374A] bg-[#0B1220] px-3 text-xs font-medium text-[#F4F7FB] focus:outline-none focus:border-[#6D9EFF]"
+              aria-label="Sort forms"
+            >
+              <option value="newest">Sort: Server Order</option>
+              <option value="updated">Sort: Last Updated</option>
+              <option value="responses">Sort: Most Responses</option>
+              <option value="title">Sort: Title (A–Z)</option>
+            </select>
+
+            {(statusFilter !== 'all' || creatorFilter !== 'all' || search || sortBy !== 'newest') && (
+              <Button type="button" variant="ghost" size="sm" onClick={resetFilters} className="h-9 text-xs text-[#6D9EFF]">
                 Reset
               </Button>
             )}
           </div>
-        </CardContent>
-      </Card>
+        </div>
 
-      {/* Results Table */}
-      {loading && forms.length === 0 ? (
-        <AdminLoadingState label="Loading platform forms..." />
-      ) : error ? (
-        <AdminErrorState message={error} onRetry={() => fetchForms(page)} />
-      ) : forms.length === 0 ? (
-        <AdminEmptyState
-          icon={FileText}
-          title="No forms found in this scope"
-          description="Try clearing search filters or switching the analytics environment scope."
-        />
-      ) : (
-        <Card className="border-white/[0.08] bg-[#141D33] shadow-[0_1px_3px_rgba(16,24,40,0.04)] rounded-2xl">
-          <CardContent className="p-4 sm:p-5 space-y-4">
-            <div className="overflow-x-auto rounded-lg border border-white/[0.08]">
+        {/* Results Table */}
+        {loading && forms.length === 0 ? (
+          <AdminLoadingState label="Loading platform forms..." />
+        ) : error ? (
+          <AdminErrorState message={error} onRetry={() => fetchForms(page)} />
+        ) : sortedForms.length === 0 ? (
+          <AdminEmptyState
+            icon={FileText}
+            title="No forms found in this scope"
+            description="Try clearing search filters or switching the analytics environment scope."
+          />
+        ) : (
+          <AdminPanel contentClassName="p-4 sm:p-5 space-y-4">
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto rounded-xl border border-[#29374A]">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#0B1120] text-[#94A3B8] border-b border-white/[0.08]">
+                <thead className="bg-[#0B1220] text-[#9AA9BC] border-b border-[#29374A]">
                   <tr>
-                    <th className="py-3 px-3 font-semibold">Form Title</th>
-                    <th className="py-3 px-3 font-semibold">Creator</th>
-                    <th className="py-3 px-3 font-semibold">Environment</th>
-                    <th className="py-3 px-3 font-semibold">Status</th>
-                    <th className="py-3 px-3 font-semibold">Responses</th>
-                    <th className="py-3 px-3 font-semibold">Created</th>
-                    <th className="py-3 px-3 font-semibold text-right">Actions</th>
+                    <th className="py-3 px-3.5 font-semibold">Form Title</th>
+                    <th className="py-3 px-3.5 font-semibold">Owner</th>
+                    <th className="py-3 px-3.5 font-semibold">Environment</th>
+                    <th className="py-3 px-3.5 font-semibold">Status</th>
+                    <th className="py-3 px-3.5 font-semibold">Responses</th>
+                    <th className="py-3 px-3.5 font-semibold">Updated / Created</th>
+                    <th className="py-3 px-3.5 font-semibold text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.06]">
-                  {forms.map((frm) => (
-                    <tr key={frm.id} className="hover:bg-[#0B1120] transition-colors">
-                      <td className="py-3 px-3">
-                        <div className="font-semibold text-white">{frm.title}</div>
-                        <div className="text-[11px] text-[#94A3B8] font-mono">
-                          #{frm.id} {frm.slug ? `Ã‚Â· /f/${frm.slug}` : ''}
+                <tbody className="divide-y divide-[#29374A]">
+                  {sortedForms.map((frm) => (
+                    <tr key={frm.id} className="hover:bg-[#1B293B]/60 transition-colors duration-micro">
+                      <td className="py-3 px-3.5">
+                        <div className="font-semibold text-[#F4F7FB]">{frm.title}</div>
+                        <div className="text-[11px] text-[#9AA9BC] font-mono">
+                          #{frm.id} {frm.slug ? `· /f/${frm.slug}` : ''}
                         </div>
                       </td>
-                      <td className="py-3 px-3">
-                        <div className="font-medium text-white">{frm.creator?.name || 'User'}</div>
-                        <div className="text-[11px] text-[#94A3B8]">{frm.creator?.email || 'Ã¢â‚¬â€'}</div>
+                      <td className="py-3 px-3.5">
+                        <div className="font-medium text-[#F4F7FB]">{frm.creator?.name || 'User'}</div>
+                        <div className="text-[11px] text-[#9AA9BC]">{frm.creator?.email || '—'}</div>
                       </td>
-                      <td className="py-3 px-3">
+                      <td className="py-3 px-3.5">
                         <AdminEnvironmentBadge gatewayMode={frm.creator?.gatewayMode} />
                       </td>
-                      <td className="py-3 px-3">
+                      <td className="py-3 px-3.5">
                         <AdminStatusBadge status={frm.status} />
                       </td>
-                      <td className="py-3 px-3 font-semibold text-white">
+                      <td className="py-3 px-3.5 font-mono font-semibold text-[#F4F7FB] tabular-nums">
                         {frm.responseCount ?? 0}
                       </td>
-                      <td className="py-3 px-3 text-[#94A3B8] whitespace-nowrap">
-                        {new Date(frm.createdAt).toLocaleDateString()}
+                      <td className="py-3 px-3.5 text-[#9AA9BC] whitespace-nowrap">
+                        <div>{new Date(frm.updatedAt || frm.createdAt).toLocaleDateString()}</div>
+                        <div className="text-[10px]">
+                          Created {new Date(frm.createdAt).toLocaleDateString()}
+                        </div>
                       </td>
-                      <td className="py-3 px-3 text-right">
+                      <td className="py-3 px-3.5 text-right">
                         <div className="inline-flex items-center gap-1.5">
                           <Button
                             variant="outline"
@@ -291,6 +325,56 @@ const AdminForms = () => {
               </table>
             </div>
 
+            {/* Mobile Cards */}
+            <div className="md:hidden space-y-3">
+              {sortedForms.map((frm) => (
+                <div
+                  key={frm.id}
+                  className="rounded-xl border border-[#29374A] bg-[#0B1220]/70 p-4 space-y-3 text-xs"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-[#F4F7FB] truncate">{frm.title}</p>
+                      <p className="text-[11px] font-mono text-[#9AA9BC]">
+                        #{frm.id} {frm.slug ? `· /f/${frm.slug}` : ''}
+                      </p>
+                    </div>
+                    <AdminStatusBadge status={frm.status} />
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-[#9AA9BC]">
+                    <span className="truncate">
+                      Owner: <strong className="text-[#F4F7FB]">{frm.creator?.name || 'User'}</strong>
+                    </span>
+                    <AdminEnvironmentBadge gatewayMode={frm.creator?.gatewayMode} />
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2 border-t border-[#29374A]">
+                    <span className="font-mono font-semibold text-[#45CDBB]">
+                      {frm.responseCount ?? 0} responses
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => openFormDetails(frm.id)}
+                        className="h-7 px-2.5 text-xs"
+                      >
+                        <Eye className="h-3.5 w-3.5 mr-1" />
+                        Details
+                      </Button>
+                      <Button asChild variant="outline" size="sm" className="h-7 px-2.5 text-xs">
+                        <Link to={`/admin/responses?formId=${frm.id}`}>
+                          <span>Responses</span>
+                          <ArrowUpRight className="h-3 w-3 ml-1" />
+                        </Link>
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
             <AdminPagination
               pagination={pagination}
               loading={loading}
@@ -299,125 +383,121 @@ const AdminForms = () => {
                 fetchForms(nextPage);
               }}
             />
-          </CardContent>
-        </Card>
-      )}
+          </AdminPanel>
+        )}
+      </div>
 
-      {/* Read-only Form Details Dialog */}
-      <Dialog open={Boolean(selectedFormId)} onOpenChange={() => setSelectedFormId(null)}>
-        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto rounded-xl p-6 bg-[#141D33] border-white/[0.08]">
-          <DialogHeader>
-            <DialogTitle className="text-lg font-bold text-white">
-              Form Details
-            </DialogTitle>
-            <DialogDescription className="text-xs text-[#94A3B8]">
-              Read-only inspection of form metadata and field structure.
-            </DialogDescription>
-          </DialogHeader>
-
-          {detailLoading ? (
-            <div className="py-10 flex items-center justify-center gap-2 text-xs text-[#94A3B8]">
-              <Loader2 className="h-4 w-4 animate-spin text-[#635BDB]" />
-              <span>Loading form details...</span>
+      {/* Read-only Form Details Slide-Over Panel */}
+      <AdminDetailPanel
+        open={Boolean(selectedFormId)}
+        onClose={() => setSelectedFormId(null)}
+        title={detailData?.title || 'Form Details'}
+        subtitle="Read-only inspection of form ownership, metadata, and field schema."
+        badge={
+          detailData ? (
+            <div className="flex items-center gap-2">
+              <AdminStatusBadge status={detailData.status} />
+              <AdminEnvironmentBadge gatewayMode={detailData.creator?.gatewayMode} />
             </div>
-          ) : detailError ? (
-            <div className="p-4 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800">
-              {detailError}
-            </div>
-          ) : detailData ? (
-            <div className="space-y-4 text-xs">
-              <div className="p-4 rounded-xl bg-[#0B1120] border border-white/[0.08] space-y-3">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <p className="text-sm font-bold text-white">{detailData.title}</p>
-                    <p className="text-[11px] font-mono text-[#94A3B8] mt-0.5">
-                      Form #{detailData.id} {detailData.slug ? `Ã‚Â· /f/${detailData.slug}` : ''}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <AdminStatusBadge status={detailData.status} />
-                    <AdminEnvironmentBadge gatewayMode={detailData.creator?.gatewayMode} />
-                  </div>
-                </div>
-
-                {detailData.description && (
-                  <p className="text-[#94A3B8]">{detailData.description}</p>
-                )}
-
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-white/[0.08]">
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase text-[#94A3B8]">Creator</p>
-                    <p className="font-semibold text-white truncate">{detailData.creator?.name || 'User'}</p>
-                    <p className="text-[11px] text-[#94A3B8] truncate">{detailData.creator?.email}</p>
-                  </div>
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase text-[#94A3B8]">Responses</p>
-                    <p className="font-bold text-white tabular-nums">{detailData.responseCount ?? 0}</p>
-                  </div>
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase text-[#94A3B8]">Fields</p>
-                    <p className="font-bold text-white tabular-nums">{detailData.fieldsCount ?? 0}</p>
-                  </div>
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase text-[#94A3B8]">Created</p>
-                    <p className="font-medium text-white">{new Date(detailData.createdAt).toLocaleDateString()}</p>
-                  </div>
-                </div>
+          ) : null
+        }
+      >
+        {detailLoading ? (
+          <div className="py-12 flex items-center justify-center gap-2 text-xs text-[#9AA9BC]">
+            <Loader2 className="h-4 w-4 animate-spin text-[#6D9EFF]" />
+            <span>Loading form details...</span>
+          </div>
+        ) : detailError ? (
+          <div className="p-4 rounded-xl bg-[#EF747B]/10 border border-[#EF747B]/30 text-xs text-[#EF747B]">
+            {detailError}
+          </div>
+        ) : detailData ? (
+          <div className="space-y-4 text-xs">
+            <div className="p-4 rounded-xl bg-[#0B1220] border border-[#29374A] space-y-3">
+              <div>
+                <p className="text-sm font-bold text-[#F4F7FB]">{detailData.title}</p>
+                <p className="text-[11px] font-mono text-[#9AA9BC] mt-0.5">
+                  Form #{detailData.id} {detailData.slug ? `· /f/${detailData.slug}` : ''}
+                </p>
               </div>
 
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-bold text-white flex items-center gap-1.5">
-                    <Layers className="h-3.5 w-3.5 text-[#635BDB]" />
-                    <span>Form Fields ({detailData.fields?.length ?? 0})</span>
-                  </h3>
-                  <Button asChild size="sm" variant="outline" className="h-7 text-xs">
-                    <Link to={`/admin/responses?formId=${detailData.id}`} onClick={() => setSelectedFormId(null)}>
-                      <span>View Associated Responses</span>
-                      <ArrowUpRight className="h-3.5 w-3.5 ml-1" />
-                    </Link>
-                  </Button>
-                </div>
+              {detailData.description && (
+                <p className="text-[#9AA9BC]">{detailData.description}</p>
+              )}
 
-                {(!detailData.fields || detailData.fields.length === 0) ? (
-                  <p className="text-[#94A3B8] py-4 text-center border border-white/[0.08] rounded-xl bg-[#0B1120]">
-                    No fields configured on this form yet.
-                  </p>
-                ) : (
-                  <div className="overflow-x-auto rounded-xl border border-white/[0.08]">
-                    <table className="w-full text-left text-[11px]">
-                      <thead className="bg-[#0B1120] text-[#94A3B8] border-b border-white/[0.08]">
-                        <tr>
-                          <th className="py-2 px-3 font-semibold">#</th>
-                          <th className="py-2 px-3 font-semibold">Field Label</th>
-                          <th className="py-2 px-3 font-semibold">Type</th>
-                          <th className="py-2 px-3 font-semibold">Required</th>
+              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#29374A]">
+                <div>
+                  <p className="text-[10px] font-semibold uppercase text-[#9AA9BC]">Owner</p>
+                  <p className="font-semibold text-[#F4F7FB] truncate">{detailData.creator?.name || 'User'}</p>
+                  <p className="text-[11px] text-[#9AA9BC] truncate">{detailData.creator?.email}</p>
+                </div>
+                <div>
+                  <p className="text-[10px] font-semibold uppercase text-[#9AA9BC]">Responses</p>
+                  <p className="font-mono font-bold text-[#F4F7FB] tabular-nums">{detailData.responseCount ?? 0}</p>
+                </div>
+                <div>
+                  <p className="text-[10px] font-semibold uppercase text-[#9AA9BC]">Fields</p>
+                  <p className="font-mono font-bold text-[#F4F7FB] tabular-nums">{detailData.fieldsCount ?? 0}</p>
+                </div>
+                <div>
+                  <p className="text-[10px] font-semibold uppercase text-[#9AA9BC]">Created</p>
+                  <p className="font-medium text-[#F4F7FB]">{new Date(detailData.createdAt).toLocaleDateString()}</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <h3 className="font-semibold text-[#F4F7FB] flex items-center gap-1.5">
+                  <Layers className="h-3.5 w-3.5 text-[#6D9EFF]" />
+                  <span>Form Fields ({detailData.fields?.length ?? 0})</span>
+                </h3>
+                <Button asChild size="sm" variant="outline" className="h-7 text-xs">
+                  <Link to={`/admin/responses?formId=${detailData.id}`} onClick={() => setSelectedFormId(null)}>
+                    <span>View Associated Responses</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 ml-1" />
+                  </Link>
+                </Button>
+              </div>
+
+              {(!detailData.fields || detailData.fields.length === 0) ? (
+                <p className="text-[#9AA9BC] py-4 text-center border border-[#29374A] rounded-xl bg-[#0B1220]">
+                  No fields configured on this form yet.
+                </p>
+              ) : (
+                <div className="overflow-x-auto rounded-xl border border-[#29374A]">
+                  <table className="w-full text-left text-[11px]">
+                    <thead className="bg-[#0B1220] text-[#9AA9BC] border-b border-[#29374A]">
+                      <tr>
+                        <th className="py-2 px-3 font-semibold">#</th>
+                        <th className="py-2 px-3 font-semibold">Field Label</th>
+                        <th className="py-2 px-3 font-semibold">Type</th>
+                        <th className="py-2 px-3 font-semibold">Required</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#29374A]">
+                      {detailData.fields.map((fld, idx) => (
+                        <tr key={fld.id || idx}>
+                          <td className="py-2 px-3 text-[#9AA9BC] font-mono">{idx + 1}</td>
+                          <td className="py-2 px-3 font-semibold text-[#F4F7FB]">{fld.label}</td>
+                          <td className="py-2 px-3 capitalize text-[#9AA9BC]">{fld.type}</td>
+                          <td className="py-2 px-3">
+                            {fld.required ? (
+                              <span className="text-[#E9B45B] font-semibold">Required</span>
+                            ) : (
+                              <span className="text-[#9AA9BC]">Optional</span>
+                            )}
+                          </td>
                         </tr>
-                      </thead>
-                      <tbody className="divide-y divide-white/[0.06]">
-                        {detailData.fields.map((fld, idx) => (
-                          <tr key={fld.id || idx}>
-                            <td className="py-2 px-3 text-slate-400 font-mono">{idx + 1}</td>
-                            <td className="py-2 px-3 font-semibold text-white">{fld.label}</td>
-                            <td className="py-2 px-3 font-mono text-slate-300">{fld.type}</td>
-                            <td className="py-2 px-3">
-                              {fld.required ? (
-                                <span className="text-rose-600 font-semibold">Required</span>
-                              ) : (
-                                <span className="text-slate-400">Optional</span>
-                              )}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </div>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
-          ) : null}
-        </DialogContent>
-      </Dialog>
+          </div>
+        ) : null}
+      </AdminDetailPanel>
     </AdminShell>
   );
 };
