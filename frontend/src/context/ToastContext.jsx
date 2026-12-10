@@ -59,12 +59,12 @@ export const ToastProvider = ({ children }) => {
             const isError = item.type === 'error';
             const isWarning = item.type === 'warning';
             const borderAccent = isSuccess
-              ? 'border-l-[#35C98A]'
+              ? 'border-l-[#368467]'
               : isError
-              ? 'border-l-[#EF747B]'
+              ? 'border-l-[#C45C55]'
               : isWarning
-              ? 'border-l-[#E9B45B]'
-              : 'border-l-[#45CDBB]';
+              ? 'border-l-[#B98137]'
+              : 'border-l-[#D97757]';
             const Icon = isSuccess
               ? CheckCircle2
               : isError
@@ -73,30 +73,30 @@ export const ToastProvider = ({ children }) => {
               ? AlertTriangle
               : Info;
             const iconColor = isSuccess
-              ? 'text-[#35C98A]'
+              ? 'text-[#368467]'
               : isError
-              ? 'text-[#EF747B]'
+              ? 'text-[#C45C55]'
               : isWarning
-              ? 'text-[#E9B45B]'
-              : 'text-[#45CDBB]';
+              ? 'text-[#B98137]'
+              : 'text-[#D97757]';
 
             return (
               <div
                 key={item.id}
                 role={isError ? 'alert' : 'status'}
-                className={`pointer-events-auto rounded-xl border border-[#29374A] border-l-4 ${borderAccent} bg-[#151F30] px-4 py-3 shadow-[0_14px_34px_rgba(0,0,0,0.45)] flex items-start justify-between gap-3 animate-in fade-in slide-in-from-bottom-2 duration-micro`}
+                className={`pointer-events-auto rounded-xl border border-[#E7E3DA] border-l-4 ${borderAccent} bg-white px-4 py-3 shadow-elevated flex items-start justify-between gap-3 animate-in fade-in slide-in-from-bottom-2 duration-micro`}
               >
                 <div className="flex items-start gap-2.5 min-w-0">
                   <Icon className={`h-4 w-4 shrink-0 mt-0.5 ${iconColor}`} />
                   <div className="min-w-0 text-xs">
-                    {item.title && <p className="font-bold text-[#F4F7FB]">{item.title}</p>}
-                    <p className="text-[#9AA9BC] leading-snug">{item.message}</p>
+                    {item.title && <p className="font-bold text-[#292720]">{item.title}</p>}
+                    <p className="text-[#68665F] leading-snug">{item.message}</p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => dismiss(item.id)}
-                  className="p-1 rounded-md text-[#9AA9BC] hover:text-[#F4F7FB] hover:bg-[#1B293B] transition-colors duration-micro cursor-pointer shrink-0"
+                  className="p-1 rounded-md text-[#68665F] hover:text-[#292720] hover:bg-[#F1EFE9] transition-colors duration-micro cursor-pointer shrink-0"
                   aria-label="Close notification"
                 >
                   <X className="h-3.5 w-3.5" />

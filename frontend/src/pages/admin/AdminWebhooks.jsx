@@ -98,26 +98,26 @@ const AdminWebhooks = () => {
           title="Webhook Event Log"
           description="Monitor Razorpay gateway webhook deliveries, processing states, and sanitized entity references."
           scopeNotice={
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#6D9EFF]/12 border border-[#6D9EFF]/25 text-[11px] font-semibold text-[#6D9EFF]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#4D766B]/12 border border-[#4D766B]/25 text-[11px] font-semibold text-[#4D766B]">
               <ShieldCheck className="h-3 w-3" />
               Sanitized Audit View
             </span>
           }
         />
 
-        <div className="rounded-xl border border-[#6D9EFF]/25 bg-[#6D9EFF]/10 px-4 py-2.5 text-xs text-[#F4F7FB] flex items-center gap-2 font-medium">
-          <ShieldCheck className="h-4 w-4 shrink-0 text-[#6D9EFF]" />
-          <span className="text-[#9AA9BC]">
-            Only structural gateway metadata (<code className="text-[#F4F7FB] font-mono">eventId</code>,{' '}
-            <code className="text-[#F4F7FB] font-mono">eventType</code>, entity reference, and processing result) is shown.
+        <div className="rounded-xl border border-[#4D766B]/25 bg-[#4D766B]/10 px-4 py-2.5 text-xs text-[#292720] flex items-center gap-2 font-medium">
+          <ShieldCheck className="h-4 w-4 shrink-0 text-[#4D766B]" />
+          <span className="text-[#68665F]">
+            Only structural gateway metadata (<code className="text-[#292720] font-mono">eventId</code>,{' '}
+            <code className="text-[#292720] font-mono">eventType</code>, entity reference, and processing result) is shown.
           </span>
         </div>
 
         {/* Filters */}
-        <div className="rounded-xl border border-[#29374A] bg-[#151F30] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="rounded-xl border border-[#E7E3DA] bg-[#FFFFFF] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1 max-w-md">
             <div className="relative flex-1">
-              <Search className="h-4 w-4 text-[#9AA9BC] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-4 w-4 text-[#68665F] absolute left-3 top-1/2 -translate-y-1/2" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -134,7 +134,7 @@ const AdminWebhooks = () => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-9 rounded-lg border border-[#29374A] bg-[#0B1220] px-3 text-xs font-medium text-[#F4F7FB] focus:outline-none focus:border-[#6D9EFF]"
+              className="h-9 rounded-lg border border-[#E7E3DA] bg-[#F7F5F0] px-3 text-xs font-medium text-[#292720] focus:outline-none focus:border-[#4D766B]"
               aria-label="Filter by processing status"
             >
               <option value="all">All Statuses</option>
@@ -146,7 +146,7 @@ const AdminWebhooks = () => {
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="h-9 rounded-lg border border-[#29374A] bg-[#0B1220] px-3 text-xs font-medium text-[#F4F7FB] focus:outline-none focus:border-[#6D9EFF]"
+              className="h-9 rounded-lg border border-[#E7E3DA] bg-[#F7F5F0] px-3 text-xs font-medium text-[#292720] focus:outline-none focus:border-[#4D766B]"
               aria-label="Filter by event type"
             >
               <option value="all">All Event Types</option>
@@ -160,7 +160,7 @@ const AdminWebhooks = () => {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="h-9 rounded-lg border border-[#29374A] bg-[#0B1220] px-3 text-xs font-medium text-[#F4F7FB] focus:outline-none focus:border-[#6D9EFF]"
+              className="h-9 rounded-lg border border-[#E7E3DA] bg-[#F7F5F0] px-3 text-xs font-medium text-[#292720] focus:outline-none focus:border-[#4D766B]"
               aria-label="Sort webhook events"
             >
               <option value="newest">Sort: Newest First</option>
@@ -183,9 +183,9 @@ const AdminWebhooks = () => {
         ) : (
           <AdminPanel contentClassName="p-4 sm:p-5 space-y-4">
             {/* Desktop Table */}
-            <div className="hidden md:block overflow-x-auto rounded-xl border border-[#29374A]">
+            <div className="hidden md:block overflow-x-auto rounded-xl border border-[#E7E3DA]">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#0B1220] text-[#9AA9BC] border-b border-[#29374A]">
+                <thead className="bg-[#F7F5F0] text-[#68665F] border-b border-[#E7E3DA]">
                   <tr>
                     <th className="py-3 px-3.5 font-semibold">Event Type</th>
                     <th className="py-3 px-3.5 font-semibold">Gateway Event ID</th>
@@ -196,38 +196,38 @@ const AdminWebhooks = () => {
                     <th className="py-3 px-3.5 font-semibold text-right">Inspect</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#29374A]">
+                <tbody className="divide-y divide-[#E7E3DA]">
                   {sortedEvents.map((ev) => (
-                    <tr key={ev.id} className="hover:bg-[#1B293B]/60 transition-colors duration-micro">
-                      <td className="py-3 px-3.5 font-semibold text-[#F4F7FB]">{ev.eventType}</td>
-                      <td className="py-3 px-3.5 font-mono text-[11px] text-[#9AA9BC]">{ev.eventId}</td>
+                    <tr key={ev.id} className="hover:bg-[#F1EFE9]/60 transition-colors duration-micro">
+                      <td className="py-3 px-3.5 font-semibold text-[#292720]">{ev.eventType}</td>
+                      <td className="py-3 px-3.5 font-mono text-[11px] text-[#68665F]">{ev.eventId}</td>
                       <td className="py-3 px-3.5">
                         <AdminEnvironmentBadge gatewayMode={ev.gatewayMode} />
                       </td>
                       <td className="py-3 px-3.5">
                         <AdminStatusBadge status={ev.status} />
                       </td>
-                      <td className="py-3 px-3.5 text-[#9AA9BC] whitespace-nowrap">
+                      <td className="py-3 px-3.5 text-[#68665F] whitespace-nowrap">
                         {new Date(ev.receivedAt).toLocaleString()}
                       </td>
-                      <td className="py-3 px-3.5 text-[11px] text-[#9AA9BC]">
+                      <td className="py-3 px-3.5 text-[11px] text-[#68665F]">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="capitalize font-medium text-[#F4F7FB]">
+                          <span className="capitalize font-medium text-[#292720]">
                             Entity: {ev.processingResult?.entityType || 'unknown'}
                           </span>
                           {ev.processingResult?.gatewayEntityId && (
-                            <span className="font-mono text-[10px] bg-[#0B1220] px-2 py-0.5 rounded border border-[#29374A] text-[#F4F7FB]">
+                            <span className="font-mono text-[10px] bg-[#F7F5F0] px-2 py-0.5 rounded border border-[#E7E3DA] text-[#292720]">
                               {ev.processingResult.gatewayEntityId}
                             </span>
                           )}
                           {ev.processingResult?.gatewayStatus && (
-                            <span className="text-[10px] uppercase font-semibold text-[#6D9EFF]">
+                            <span className="text-[10px] uppercase font-semibold text-[#4D766B]">
                               ({ev.processingResult.gatewayStatus})
                             </span>
                           )}
                         </div>
                         {ev.processingResult?.errorDescription && (
-                          <p className="text-[10px] text-[#EF747B] mt-1 max-w-xs truncate">
+                          <p className="text-[10px] text-[#C45C55] mt-1 max-w-xs truncate">
                             {ev.processingResult.errorDescription}
                           </p>
                         )}
@@ -254,22 +254,22 @@ const AdminWebhooks = () => {
               {sortedEvents.map((ev) => (
                 <div
                   key={ev.id}
-                  className="rounded-xl border border-[#29374A] bg-[#0B1220]/70 p-4 space-y-2.5 text-xs"
+                  className="rounded-xl border border-[#E7E3DA] bg-[#F7F5F0]/70 p-4 space-y-2.5 text-xs"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="font-semibold text-[#F4F7FB] truncate">{ev.eventType}</p>
-                      <p className="font-mono text-[11px] text-[#9AA9BC] truncate">{ev.eventId}</p>
+                      <p className="font-semibold text-[#292720] truncate">{ev.eventType}</p>
+                      <p className="font-mono text-[11px] text-[#68665F] truncate">{ev.eventId}</p>
                     </div>
                     <AdminStatusBadge status={ev.status} />
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 text-[11px] text-[#9AA9BC]">
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-[#68665F]">
                     <AdminEnvironmentBadge gatewayMode={ev.gatewayMode} />
                     <span>{new Date(ev.receivedAt).toLocaleString()}</span>
                   </div>
 
-                  <div className="flex justify-end pt-2 border-t border-[#29374A]">
+                  <div className="flex justify-end pt-2 border-t border-[#E7E3DA]">
                     <Button
                       variant="outline"
                       size="sm"
@@ -313,55 +313,55 @@ const AdminWebhooks = () => {
       >
         {selectedEvent && (
           <div className="space-y-4 text-xs">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-[#0B1220] border border-[#29374A]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-[#F7F5F0] border border-[#E7E3DA]">
               <div>
-                <p className="text-[10px] font-semibold uppercase text-[#9AA9BC]">Gateway</p>
-                <p className="font-semibold text-[#F4F7FB] mt-0.5 capitalize">
+                <p className="text-[10px] font-semibold uppercase text-[#68665F]">Gateway</p>
+                <p className="font-semibold text-[#292720] mt-0.5 capitalize">
                   {selectedEvent.gateway || 'Razorpay'}
                 </p>
               </div>
               <div>
-                <p className="text-[10px] font-semibold uppercase text-[#9AA9BC]">Received At</p>
-                <p className="font-medium text-[#F4F7FB] mt-0.5">
+                <p className="text-[10px] font-semibold uppercase text-[#68665F]">Received At</p>
+                <p className="font-medium text-[#292720] mt-0.5">
                   {new Date(selectedEvent.receivedAt).toLocaleString()}
                 </p>
               </div>
               <div>
-                <p className="text-[10px] font-semibold uppercase text-[#9AA9BC]">Processed At</p>
-                <p className="font-medium text-[#F4F7FB] mt-0.5">
+                <p className="text-[10px] font-semibold uppercase text-[#68665F]">Processed At</p>
+                <p className="font-medium text-[#292720] mt-0.5">
                   {selectedEvent.processedAt
                     ? new Date(selectedEvent.processedAt).toLocaleString()
                     : '—'}
                 </p>
               </div>
               <div>
-                <p className="text-[10px] font-semibold uppercase text-[#9AA9BC]">Entity Type</p>
-                <p className="font-semibold text-[#F4F7FB] mt-0.5 capitalize">
+                <p className="text-[10px] font-semibold uppercase text-[#68665F]">Entity Type</p>
+                <p className="font-semibold text-[#292720] mt-0.5 capitalize">
                   {selectedEvent.processingResult?.entityType || 'unknown'}
                 </p>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-[#0B1220] border border-[#29374A] space-y-2">
-              <p className="text-[10px] font-semibold uppercase text-[#9AA9BC]">
+            <div className="p-4 rounded-xl bg-[#F7F5F0] border border-[#E7E3DA] space-y-2">
+              <p className="text-[10px] font-semibold uppercase text-[#68665F]">
                 Sanitized Processing Result
               </p>
               {selectedEvent.processingResult?.gatewayEntityId && (
-                <p className="font-mono text-[#F4F7FB]">
+                <p className="font-mono text-[#292720]">
                   Entity Ref: {selectedEvent.processingResult.gatewayEntityId}
                 </p>
               )}
               {selectedEvent.processingResult?.gatewayStatus && (
-                <p className="text-[#6D9EFF] font-semibold uppercase text-[11px]">
+                <p className="text-[#4D766B] font-semibold uppercase text-[11px]">
                   Gateway Status: {selectedEvent.processingResult.gatewayStatus}
                 </p>
               )}
               {selectedEvent.processingResult?.errorDescription ? (
-                <div className="p-3 rounded-lg bg-[#EF747B]/10 border border-[#EF747B]/30 text-[#EF747B]">
+                <div className="p-3 rounded-lg bg-[#C45C55]/10 border border-[#C45C55]/30 text-[#C45C55]">
                   {selectedEvent.processingResult.errorDescription}
                 </div>
               ) : (
-                <p className="text-[#9AA9BC]">No processing error recorded.</p>
+                <p className="text-[#68665F]">No processing error recorded.</p>
               )}
             </div>
           </div>

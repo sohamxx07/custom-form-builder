@@ -450,8 +450,11 @@ const publishForm = async (req, res) => {
     form.publishedAt = new Date();
     await form.save();
 
+    const publishedPayload = form.toJSON();
+    publishedPayload.publicPath = `/public/forms/${slug}`;
+
     return res.status(200).json({
-      data: form,
+      data: publishedPayload,
       message: 'Form published successfully',
     });
   } catch (error) {

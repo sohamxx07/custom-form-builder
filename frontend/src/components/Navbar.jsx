@@ -76,7 +76,7 @@ const Navbar = () => {
     : 'CF';
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-[#29374A] bg-[#0B1220]/90 backdrop-blur-xl transition-colors">
+    <header className="sticky top-0 z-50 w-full border-b border-[#E7E3DA] bg-[#F7F5F0]/90 backdrop-blur-xl transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between gap-4">
           {/* Brand Logo & Name */}
@@ -85,7 +85,7 @@ const Navbar = () => {
               to={isAuthenticated ? '/dashboard' : '/'}
               className="flex items-center gap-2.5 transition-opacity hover:opacity-90 group shrink-0"
             >
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl overflow-hidden bg-[#151F30] border border-[#29374A] p-1 group-hover:scale-105 transition-transform duration-micro">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl overflow-hidden bg-[#FFFFFF] border border-[#E7E3DA] p-1 group-hover:scale-105 transition-transform duration-micro">
                 <img
                   src="/logo.png"
                   alt="CloudForms Logo"
@@ -93,10 +93,10 @@ const Navbar = () => {
                 />
               </div>
               <div className="flex flex-col">
-                <span className="font-display text-base sm:text-lg font-bold tracking-tight text-[#F4F7FB] leading-none">
+                <span className="font-display text-base sm:text-lg font-bold tracking-tight text-[#292720] leading-none">
                   CloudForms
                 </span>
-                <span className="text-[10px] font-semibold text-[#45CDBB] tracking-wide mt-0.5">
+                <span className="text-[10px] font-semibold text-[#D97757] tracking-wide mt-0.5">
                   Form Studio
                 </span>
               </div>
@@ -107,40 +107,40 @@ const Navbar = () => {
               <nav className="hidden md:flex items-center space-x-1" aria-label="Main navigation">
                 <Link
                   to="/#features"
-                  className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-micro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#45CDBB]/40 ${
+                  className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-micro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97757]/40 ${
                     isLinkActive('/', '#features')
-                      ? 'bg-[#1B293B] text-[#F4F7FB] font-semibold'
-                      : 'text-[#9AA9BC] hover:text-[#F4F7FB] hover:bg-[#151F30]'
+                      ? 'bg-[#F1EFE9] text-[#292720] font-semibold'
+                      : 'text-[#68665F] hover:text-[#292720] hover:bg-[#FFFFFF]'
                   }`}
                 >
                   Features
                 </Link>
                 <Link
                   to="/#how-it-works"
-                  className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-micro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#45CDBB]/40 ${
+                  className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-micro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97757]/40 ${
                     isLinkActive('/', '#how-it-works')
-                      ? 'bg-[#1B293B] text-[#F4F7FB] font-semibold'
-                      : 'text-[#9AA9BC] hover:text-[#F4F7FB] hover:bg-[#151F30]'
+                      ? 'bg-[#F1EFE9] text-[#292720] font-semibold'
+                      : 'text-[#68665F] hover:text-[#292720] hover:bg-[#FFFFFF]'
                   }`}
                 >
                   How It Works
                 </Link>
                 <Link
                   to="/pricing"
-                  className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-micro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#45CDBB]/40 ${
+                  className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-micro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97757]/40 ${
                     location.pathname === '/pricing'
-                      ? 'bg-[#1B293B] text-[#F4F7FB] font-semibold'
-                      : 'text-[#9AA9BC] hover:text-[#F4F7FB] hover:bg-[#151F30]'
+                      ? 'bg-[#F1EFE9] text-[#292720] font-semibold'
+                      : 'text-[#68665F] hover:text-[#292720] hover:bg-[#FFFFFF]'
                   }`}
                 >
                   Pricing
                 </Link>
                 <Link
                   to="/#faq"
-                  className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-micro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#45CDBB]/40 ${
+                  className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-micro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97757]/40 ${
                     isLinkActive('/', '#faq')
-                      ? 'bg-[#1B293B] text-[#F4F7FB] font-semibold'
-                      : 'text-[#9AA9BC] hover:text-[#F4F7FB] hover:bg-[#151F30]'
+                      ? 'bg-[#F1EFE9] text-[#292720] font-semibold'
+                      : 'text-[#68665F] hover:text-[#292720] hover:bg-[#FFFFFF]'
                   }`}
                 >
                   FAQ
@@ -155,8 +155,8 @@ const Navbar = () => {
                   to="/dashboard"
                   className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors duration-micro flex items-center gap-1.5 ${
                     location.pathname === '/dashboard'
-                      ? 'bg-[#45CDBB]/15 text-[#45CDBB] font-semibold'
-                      : 'text-[#9AA9BC] hover:text-[#F4F7FB] hover:bg-[#151F30]'
+                      ? 'bg-[#D97757]/15 text-[#D97757] font-semibold'
+                      : 'text-[#68665F] hover:text-[#292720] hover:bg-[#FFFFFF]'
                   }`}
                 >
                   <LayoutDashboard className="h-4 w-4" />
@@ -166,8 +166,8 @@ const Navbar = () => {
                   to="/forms/new"
                   className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors duration-micro flex items-center gap-1.5 ${
                     location.pathname === '/forms/new'
-                      ? 'bg-[#45CDBB]/15 text-[#45CDBB] font-semibold'
-                      : 'text-[#9AA9BC] hover:text-[#F4F7FB] hover:bg-[#151F30]'
+                      ? 'bg-[#D97757]/15 text-[#D97757] font-semibold'
+                      : 'text-[#68665F] hover:text-[#292720] hover:bg-[#FFFFFF]'
                   }`}
                 >
                   <Plus className="h-4 w-4" />
@@ -177,11 +177,11 @@ const Navbar = () => {
                   to="/pricing"
                   className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors duration-micro flex items-center gap-1.5 ${
                     location.pathname === '/pricing' || location.pathname === '/dashboard/pricing'
-                      ? 'bg-[#45CDBB]/15 text-[#45CDBB] font-semibold'
-                      : 'text-[#9AA9BC] hover:text-[#F4F7FB] hover:bg-[#151F30]'
+                      ? 'bg-[#D97757]/15 text-[#D97757] font-semibold'
+                      : 'text-[#68665F] hover:text-[#292720] hover:bg-[#FFFFFF]'
                   }`}
                 >
-                  <Sparkles className="h-4 w-4 text-[#45CDBB]" />
+                  <Sparkles className="h-4 w-4 text-[#D97757]" />
                   Pricing
                 </Link>
               </nav>
@@ -200,53 +200,53 @@ const Navbar = () => {
                     </Button>
                   </Link>
 
-                  <div className="hidden sm:block h-6 w-px bg-[#29374A] mx-0.5" />
+                  <div className="hidden sm:block h-6 w-px bg-[#E7E3DA] mx-0.5" />
 
                   <DropdownMenu>
                     <DropdownMenuTrigger>
                       <button
                         type="button"
-                        className="flex items-center gap-2 rounded-full py-1 pl-1.5 pr-3 border border-[#29374A] bg-[#151F30] text-xs font-medium text-[#F4F7FB] hover:bg-[#1B293B] hover:border-[#45CDBB]/40 transition-colors duration-micro focus:outline-none focus:ring-2 focus:ring-[#45CDBB]/30 cursor-pointer"
+                        className="flex items-center gap-2 rounded-full py-1 pl-1.5 pr-3 border border-[#E7E3DA] bg-[#FFFFFF] text-xs font-medium text-[#292720] hover:bg-[#F1EFE9] hover:border-[#D97757]/40 transition-colors duration-micro focus:outline-none focus:ring-2 focus:ring-[#D97757]/30 cursor-pointer"
                       >
-                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#45CDBB] text-[#0B1220] font-bold text-xs">
+                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#D97757] text-white font-bold text-xs">
                           {userInitials}
                         </div>
-                        <span className="hidden md:inline font-semibold text-[#F4F7FB]">
+                        <span className="hidden md:inline font-semibold text-[#292720]">
                           {user?.name}
                         </span>
-                        <ChevronDown className="h-3.5 w-3.5 text-[#9AA9BC] hidden md:block" />
+                        <ChevronDown className="h-3.5 w-3.5 text-[#68665F] hidden md:block" />
                       </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="right" className="w-56">
-                      <div className="px-3 py-2 bg-[#101A2B] rounded-lg mb-1.5 border border-[#29374A]">
-                        <p className="text-xs font-semibold text-[#F4F7FB] truncate">{user?.name}</p>
-                        <p className="text-[11px] text-[#9AA9BC] truncate">{user?.email}</p>
+                      <div className="px-3 py-2 bg-[#F1EFE9] rounded-lg mb-1.5 border border-[#E7E3DA]">
+                        <p className="text-xs font-semibold text-[#292720] truncate">{user?.name}</p>
+                        <p className="text-[11px] text-[#68665F] truncate">{user?.email}</p>
                       </div>
                       <DropdownMenuItem
                         onClick={() => navigate('/dashboard')}
-                        className={location.pathname === '/dashboard' ? 'bg-[#45CDBB]/15 text-[#45CDBB] font-semibold' : ''}
+                        className={location.pathname === '/dashboard' ? 'bg-[#D97757]/15 text-[#D97757] font-semibold' : ''}
                       >
-                        <LayoutDashboard className="h-3.5 w-3.5 mr-2 text-[#45CDBB]" />
+                        <LayoutDashboard className="h-3.5 w-3.5 mr-2 text-[#D97757]" />
                         Dashboard
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => navigate('/forms/new')}>
-                        <Plus className="h-3.5 w-3.5 mr-2 text-[#6D9EFF]" />
+                        <Plus className="h-3.5 w-3.5 mr-2 text-[#4D766B]" />
                         New Form
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => navigate('/pricing')}>
-                        <Sparkles className="h-3.5 w-3.5 mr-2 text-[#45CDBB]" />
+                        <Sparkles className="h-3.5 w-3.5 mr-2 text-[#D97757]" />
                         Pricing
                       </DropdownMenuItem>
                       {user?.role === 'superadmin' && (
                         <DropdownMenuItem onClick={() => navigate('/admin')}>
-                          <ShieldCheck className="h-3.5 w-3.5 mr-2 text-[#6D9EFF]" />
+                          <ShieldCheck className="h-3.5 w-3.5 mr-2 text-[#4D766B]" />
                           Super Admin
                         </DropdownMenuItem>
                       )}
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
                         onClick={handleLogout}
-                        className="text-[#EF747B] hover:bg-[#EF747B]/10 hover:text-[#EF747B] font-semibold"
+                        className="text-[#C45C55] hover:bg-[#C45C55]/10 hover:text-[#C45C55] font-semibold"
                       >
                         <LogOut className="h-3.5 w-3.5 mr-2" />
                         Logout
@@ -282,7 +282,7 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="md:hidden p-2 rounded-lg text-[#F4F7FB] hover:bg-[#1B293B] focus:outline-none cursor-pointer"
+                className="md:hidden p-2 rounded-lg text-[#292720] hover:bg-[#F1EFE9] focus:outline-none cursor-pointer"
                 aria-label="Toggle navigation menu"
               >
                 {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -294,20 +294,20 @@ const Navbar = () => {
 
       {/* Mobile Navigation Drawer / Menu */}
       {mobileMenuOpen && !isPublicForm && (
-        <div className="md:hidden border-t border-[#29374A] bg-[#101A2B] px-4 pt-3 pb-6 space-y-1.5">
+        <div className="md:hidden border-t border-[#E7E3DA] bg-[#F1EFE9] px-4 pt-3 pb-6 space-y-1.5">
           {!isAuthenticated ? (
             <>
               <Link
                 to="/#features"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#F4F7FB] hover:bg-[#1B293B]"
+                className="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#292720] hover:bg-[#F1EFE9]"
               >
                 Features
               </Link>
               <Link
                 to="/#how-it-works"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#F4F7FB] hover:bg-[#1B293B]"
+                className="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#292720] hover:bg-[#F1EFE9]"
               >
                 How It Works
               </Link>
@@ -316,8 +316,8 @@ const Navbar = () => {
                 onClick={() => setMobileMenuOpen(false)}
                 className={`block px-3.5 py-2.5 rounded-lg text-sm font-medium ${
                   location.pathname === '/pricing'
-                    ? 'bg-[#1B293B] text-[#45CDBB] font-semibold'
-                    : 'text-[#F4F7FB] hover:bg-[#1B293B]'
+                    ? 'bg-[#F1EFE9] text-[#D97757] font-semibold'
+                    : 'text-[#292720] hover:bg-[#F1EFE9]'
                 }`}
               >
                 Pricing
@@ -325,11 +325,11 @@ const Navbar = () => {
               <Link
                 to="/#faq"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#F4F7FB] hover:bg-[#1B293B]"
+                className="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#292720] hover:bg-[#F1EFE9]"
               >
                 FAQ
               </Link>
-              <div className="pt-3 border-t border-[#29374A] flex flex-col gap-2">
+              <div className="pt-3 border-t border-[#E7E3DA] flex flex-col gap-2">
                 <Link to="/login" onClick={() => setMobileMenuOpen(false)}>
                   <Button variant="outline" className="w-full">
                     Sign In
@@ -342,49 +342,49 @@ const Navbar = () => {
             </>
           ) : (
             <>
-              <div className="px-3.5 py-2.5 mb-2 bg-[#151F30] border border-[#29374A] rounded-lg">
-                <p className="text-xs font-bold text-[#F4F7FB]">{user?.name}</p>
-                <p className="text-[11px] text-[#9AA9BC] truncate">{user?.email}</p>
+              <div className="px-3.5 py-2.5 mb-2 bg-[#FFFFFF] border border-[#E7E3DA] rounded-lg">
+                <p className="text-xs font-bold text-[#292720]">{user?.name}</p>
+                <p className="text-[11px] text-[#68665F] truncate">{user?.email}</p>
               </div>
               <Link
                 to="/dashboard"
                 onClick={() => setMobileMenuOpen(false)}
                 className={`flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium ${
                   location.pathname === '/dashboard'
-                    ? 'bg-[#45CDBB]/15 text-[#45CDBB] font-semibold'
-                    : 'text-[#F4F7FB] hover:bg-[#1B293B]'
+                    ? 'bg-[#D97757]/15 text-[#D97757] font-semibold'
+                    : 'text-[#292720] hover:bg-[#F1EFE9]'
                 }`}
               >
-                <LayoutDashboard className="h-4 w-4 text-[#45CDBB]" />
+                <LayoutDashboard className="h-4 w-4 text-[#D97757]" />
                 Dashboard
               </Link>
               <Link
                 to="/forms/new"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#F4F7FB] hover:bg-[#1B293B]"
+                className="flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#292720] hover:bg-[#F1EFE9]"
               >
-                <Plus className="h-4 w-4 text-[#6D9EFF]" />
+                <Plus className="h-4 w-4 text-[#4D766B]" />
                 New Form
               </Link>
               <Link
                 to="/pricing"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#F4F7FB] hover:bg-[#1B293B]"
+                className="flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#292720] hover:bg-[#F1EFE9]"
               >
-                <Sparkles className="h-4 w-4 text-[#45CDBB]" />
+                <Sparkles className="h-4 w-4 text-[#D97757]" />
                 Pricing
               </Link>
               {user?.role === 'superadmin' && (
                 <Link
                   to="/admin"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#F4F7FB] hover:bg-[#1B293B]"
+                  className="flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#292720] hover:bg-[#F1EFE9]"
                 >
-                  <ShieldCheck className="h-4 w-4 text-[#6D9EFF]" />
+                  <ShieldCheck className="h-4 w-4 text-[#4D766B]" />
                   Super Admin
                 </Link>
               )}
-              <div className="pt-3 border-t border-[#29374A] space-y-2">
+              <div className="pt-3 border-t border-[#E7E3DA] space-y-2">
                 <Link to="/forms/new" onClick={() => setMobileMenuOpen(false)}>
                   <Button className="w-full">
                     <Plus className="h-4 w-4 mr-1.5" />
@@ -393,7 +393,7 @@ const Navbar = () => {
                 </Link>
                 <button
                   onClick={handleLogout}
-                  className="flex items-center justify-center gap-2 w-full px-3.5 py-2.5 rounded-lg text-sm font-semibold text-[#EF747B] hover:bg-[#EF747B]/10 transition-colors"
+                  className="flex items-center justify-center gap-2 w-full px-3.5 py-2.5 rounded-lg text-sm font-semibold text-[#C45C55] hover:bg-[#C45C55]/10 transition-colors"
                 >
                   <LogOut className="h-4 w-4" />
                   Logout

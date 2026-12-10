@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { BarChart3, ChevronRight, PieChart, TrendingUp } from 'lucide-react';
 
 // Phase 1 CloudForms Chart Palette: Brand Teal, Secondary Blue, Success Emerald, Warning Amber, Muted Slate
-const CHART_CATEGORY_COLORS = ['#45CDBB', '#6D9EFF', '#35C98A', '#E9B45B', '#9AA9BC'];
+const CHART_CATEGORY_COLORS = ['#D97757', '#4D766B', '#368467', '#B98137', '#68665F'];
 
 function shortenLabel(text, max = 14) {
   const s = String(text || 'Untitled');
@@ -100,10 +100,10 @@ const DashboardAnalyticsStrip = ({ forms = [], loading = false, onViewAllForms }
         ].map((spanClass, idx) => (
           <div
             key={idx}
-            className={`${spanClass} bg-[#151F30] rounded-xl border border-[#29374A] p-5 animate-pulse space-y-4 h-64`}
+            className={`${spanClass} bg-[#FFFFFF] rounded-xl border border-[#E7E3DA] p-5 animate-pulse space-y-4 h-64`}
           >
-            <div className="h-4 w-36 bg-[#1B293B] rounded" />
-            <div className="h-40 w-full bg-[#0B1220] rounded-lg border border-[#29374A]/60" />
+            <div className="h-4 w-36 bg-[#F1EFE9] rounded" />
+            <div className="h-40 w-full bg-[#F7F5F0] rounded-lg border border-[#E7E3DA]/60" />
           </div>
         ))}
       </div>
@@ -152,30 +152,30 @@ const DashboardAnalyticsStrip = ({ forms = [], loading = false, onViewAllForms }
       className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch"
     >
       {/* 1. Responses Overview Chart */}
-      <div className="lg:col-span-12 xl:col-span-5 bg-[#151F30] rounded-xl border border-[#29374A] hover:border-[#3A4D66] p-5 transition-colors duration-micro flex flex-col justify-between">
+      <div className="lg:col-span-12 xl:col-span-5 bg-[#FFFFFF] rounded-xl border border-[#E7E3DA] hover:border-[#E7E3DA] p-5 transition-colors duration-micro flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="h-8 w-8 rounded-lg bg-[#45CDBB]/12 text-[#45CDBB] border border-[#45CDBB]/25 flex items-center justify-center shrink-0">
+            <div className="h-8 w-8 rounded-lg bg-[#D97757]/12 text-[#D97757] border border-[#D97757]/25 flex items-center justify-center shrink-0">
               <TrendingUp className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm sm:text-base font-display font-semibold text-[#F4F7FB]">
+              <h3 className="text-sm sm:text-base font-display font-semibold text-[#292720]">
                 Responses Overview
               </h3>
-              <p className="text-[11px] text-[#9AA9BC] truncate">
+              <p className="text-[11px] text-[#68665F] truncate">
                 Real submission volume across recent forms
               </p>
             </div>
           </div>
           {forms.length > 0 && (
-            <div className="flex items-center bg-[#0B1220] border border-[#29374A] rounded-lg p-0.5 text-[11px] font-medium shrink-0">
+            <div className="flex items-center bg-[#F7F5F0] border border-[#E7E3DA] rounded-lg p-0.5 text-[11px] font-medium shrink-0">
               <button
                 type="button"
                 onClick={() => setOverviewScope('all')}
                 className={`px-2.5 py-1 rounded-md transition-colors duration-micro cursor-pointer ${
                   overviewScope === 'all'
-                    ? 'bg-[#1B293B] text-[#F4F7FB] border border-[#29374A]'
-                    : 'text-[#9AA9BC] hover:text-[#F4F7FB] border border-transparent'
+                    ? 'bg-[#F1EFE9] text-[#292720] border border-[#E7E3DA]'
+                    : 'text-[#68665F] hover:text-[#292720] border border-transparent'
                 }`}
               >
                 All Forms
@@ -185,8 +185,8 @@ const DashboardAnalyticsStrip = ({ forms = [], loading = false, onViewAllForms }
                 onClick={() => setOverviewScope('published')}
                 className={`px-2.5 py-1 rounded-md transition-colors duration-micro cursor-pointer ${
                   overviewScope === 'published'
-                    ? 'bg-[#1B293B] text-[#F4F7FB] border border-[#29374A]'
-                    : 'text-[#9AA9BC] hover:text-[#F4F7FB] border border-transparent'
+                    ? 'bg-[#F1EFE9] text-[#292720] border border-[#E7E3DA]'
+                    : 'text-[#68665F] hover:text-[#292720] border border-transparent'
                 }`}
               >
                 Published
@@ -196,12 +196,12 @@ const DashboardAnalyticsStrip = ({ forms = [], loading = false, onViewAllForms }
         </div>
 
         {chartForms.length === 0 || scopedTotalResponses === 0 ? (
-          <div className="flex-1 min-h-[140px] rounded-xl bg-[#0B1220]/70 border border-dashed border-[#29374A] flex flex-col items-center justify-center text-center p-5 space-y-2 my-auto">
-            <div className="h-9 w-9 rounded-lg bg-[#45CDBB]/12 text-[#45CDBB] border border-[#45CDBB]/25 flex items-center justify-center">
+          <div className="flex-1 min-h-[140px] rounded-xl bg-[#F7F5F0]/70 border border-dashed border-[#E7E3DA] flex flex-col items-center justify-center text-center p-5 space-y-2 my-auto">
+            <div className="h-9 w-9 rounded-lg bg-[#D97757]/12 text-[#D97757] border border-[#D97757]/25 flex items-center justify-center">
               <TrendingUp className="h-4 w-4" />
             </div>
-            <p className="text-xs font-semibold text-[#F4F7FB]">No response trend data yet</p>
-            <p className="text-[11px] text-[#9AA9BC] max-w-xs leading-relaxed">
+            <p className="text-xs font-semibold text-[#292720]">No response trend data yet</p>
+            <p className="text-[11px] text-[#68665F] max-w-xs leading-relaxed">
               {overviewScope === 'published'
                 ? 'Published forms have zero submissions yet. Collect responses or switch to All Forms.'
                 : 'Publish a form and collect submissions to visualize response volume here.'}
@@ -210,12 +210,12 @@ const DashboardAnalyticsStrip = ({ forms = [], loading = false, onViewAllForms }
         ) : (
           <div className="relative flex-1 flex flex-col justify-end">
             {hoveredPointIdx !== null && chartPoints[hoveredPointIdx] && (
-              <div className="mb-2 inline-flex items-center justify-between gap-3 px-3 py-1.5 rounded-lg bg-[#1B293B] text-[#F4F7FB] border border-[#29374A] text-[11px]">
+              <div className="mb-2 inline-flex items-center justify-between gap-3 px-3 py-1.5 rounded-lg bg-[#F1EFE9] text-[#292720] border border-[#E7E3DA] text-[11px]">
                 <span className="font-semibold truncate flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#45CDBB] shrink-0" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#D97757] shrink-0" />
                   {chartPoints[hoveredPointIdx].title}
                 </span>
-                <span className="font-mono font-semibold text-[#45CDBB] shrink-0 tabular-nums">
+                <span className="font-mono font-semibold text-[#D97757] shrink-0 tabular-nums">
                   {chartPoints[hoveredPointIdx].count}{' '}
                   {chartPoints[hoveredPointIdx].count === 1 ? 'response' : 'responses'}
                 </span>
@@ -230,9 +230,9 @@ const DashboardAnalyticsStrip = ({ forms = [], loading = false, onViewAllForms }
             >
               <defs>
                 <linearGradient id="cfRespArea" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#45CDBB" stopOpacity="0.22" />
-                  <stop offset="65%" stopColor="#6D9EFF" stopOpacity="0.08" />
-                  <stop offset="100%" stopColor="#6D9EFF" stopOpacity="0.01" />
+                  <stop offset="0%" stopColor="#D97757" stopOpacity="0.22" />
+                  <stop offset="65%" stopColor="#4D766B" stopOpacity="0.08" />
+                  <stop offset="100%" stopColor="#4D766B" stopOpacity="0.01" />
                 </linearGradient>
               </defs>
 
@@ -245,7 +245,7 @@ const DashboardAnalyticsStrip = ({ forms = [], loading = false, onViewAllForms }
                       y1={y}
                       x2={W - padR}
                       y2={y}
-                      stroke="#29374A"
+                      stroke="#E7E3DA"
                       strokeDasharray={tick === 0 ? '0' : '3 3'}
                       strokeWidth="1"
                     />
@@ -254,7 +254,7 @@ const DashboardAnalyticsStrip = ({ forms = [], loading = false, onViewAllForms }
                       y={y + 3.5}
                       textAnchor="end"
                       fontSize="10"
-                      fill="#9AA9BC"
+                      fill="#68665F"
                       fontWeight="500"
                     >
                       {tick}
@@ -269,7 +269,7 @@ const DashboardAnalyticsStrip = ({ forms = [], loading = false, onViewAllForms }
                 <path
                   d={polylinePath}
                   fill="none"
-                  stroke="#45CDBB"
+                  stroke="#D97757"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -291,7 +291,7 @@ const DashboardAnalyticsStrip = ({ forms = [], loading = false, onViewAllForms }
                         y1={padT}
                         x2={pt.x}
                         y2={padT + plotH}
-                        stroke="#6D9EFF"
+                        stroke="#4D766B"
                         strokeDasharray="3 3"
                         strokeWidth="1.25"
                       />
@@ -300,8 +300,8 @@ const DashboardAnalyticsStrip = ({ forms = [], loading = false, onViewAllForms }
                       cx={pt.x}
                       cy={pt.y}
                       r={isActive ? 5.5 : 4}
-                      fill="#151F30"
-                      stroke={isActive ? '#6D9EFF' : '#45CDBB'}
+                      fill="#FFFFFF"
+                      stroke={isActive ? '#4D766B' : '#D97757'}
                       strokeWidth="2.25"
                     />
                     <text
@@ -309,7 +309,7 @@ const DashboardAnalyticsStrip = ({ forms = [], loading = false, onViewAllForms }
                       y={H - 8}
                       textAnchor="middle"
                       fontSize="9.5"
-                      fill={isActive ? '#45CDBB' : '#9AA9BC'}
+                      fill={isActive ? '#D97757' : '#68665F'}
                       fontWeight={isActive ? '700' : '500'}
                     >
                       {shortenLabel(pt.title, chartForms.length > 4 ? 9 : 14)}
@@ -323,22 +323,22 @@ const DashboardAnalyticsStrip = ({ forms = [], loading = false, onViewAllForms }
       </div>
 
       {/* 2. Top Forms Progress Card */}
-      <div className="lg:col-span-6 xl:col-span-4 bg-[#151F30] rounded-xl border border-[#29374A] hover:border-[#3A4D66] p-5 transition-colors duration-micro flex flex-col justify-between">
+      <div className="lg:col-span-6 xl:col-span-4 bg-[#FFFFFF] rounded-xl border border-[#E7E3DA] hover:border-[#E7E3DA] p-5 transition-colors duration-micro flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="h-8 w-8 rounded-lg bg-[#6D9EFF]/12 text-[#6D9EFF] border border-[#6D9EFF]/25 flex items-center justify-center shrink-0">
+            <div className="h-8 w-8 rounded-lg bg-[#4D766B]/12 text-[#4D766B] border border-[#4D766B]/25 flex items-center justify-center shrink-0">
               <BarChart3 className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-sm sm:text-base font-display font-semibold text-[#F4F7FB]">Top Forms</h3>
-              <p className="text-[11px] text-[#9AA9BC]">Ranked by submissions</p>
+              <h3 className="text-sm sm:text-base font-display font-semibold text-[#292720]">Top Forms</h3>
+              <p className="text-[11px] text-[#68665F]">Ranked by submissions</p>
             </div>
           </div>
           {onViewAllForms && (
             <button
               type="button"
               onClick={onViewAllForms}
-              className="inline-flex items-center gap-0.5 text-xs font-semibold text-[#45CDBB] hover:text-[#5EE0CE] transition-colors duration-micro cursor-pointer shrink-0"
+              className="inline-flex items-center gap-0.5 text-xs font-semibold text-[#D97757] hover:text-[#C76546] transition-colors duration-micro cursor-pointer shrink-0"
             >
               <span>View all</span>
               <ChevronRight className="h-3.5 w-3.5" />
@@ -347,12 +347,12 @@ const DashboardAnalyticsStrip = ({ forms = [], loading = false, onViewAllForms }
         </div>
 
         {topForms.length === 0 ? (
-          <div className="flex-1 min-h-[140px] rounded-xl bg-[#0B1220]/70 border border-dashed border-[#29374A] flex flex-col items-center justify-center text-center p-5 space-y-2 my-auto">
-            <div className="h-9 w-9 rounded-lg bg-[#6D9EFF]/12 text-[#6D9EFF] border border-[#6D9EFF]/25 flex items-center justify-center">
+          <div className="flex-1 min-h-[140px] rounded-xl bg-[#F7F5F0]/70 border border-dashed border-[#E7E3DA] flex flex-col items-center justify-center text-center p-5 space-y-2 my-auto">
+            <div className="h-9 w-9 rounded-lg bg-[#4D766B]/12 text-[#4D766B] border border-[#4D766B]/25 flex items-center justify-center">
               <BarChart3 className="h-4 w-4" />
             </div>
-            <p className="text-xs font-semibold text-[#F4F7FB]">No forms created yet</p>
-            <p className="text-[11px] text-[#9AA9BC] leading-relaxed">
+            <p className="text-xs font-semibold text-[#292720]">No forms created yet</p>
+            <p className="text-[11px] text-[#68665F] leading-relaxed">
               Your highest-performing forms will rank here automatically.
             </p>
           </div>
@@ -365,30 +365,30 @@ const DashboardAnalyticsStrip = ({ forms = [], loading = false, onViewAllForms }
               return (
                 <div
                   key={f.id}
-                  className="p-2 -mx-2 rounded-lg hover:bg-[#1B293B]/60 transition-colors duration-micro space-y-1.5"
+                  className="p-2 -mx-2 rounded-lg hover:bg-[#F1EFE9]/60 transition-colors duration-micro space-y-1.5"
                 >
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-2 min-w-0">
                       <span
-                        className="h-5 w-5 rounded-md text-[10px] font-mono font-bold flex items-center justify-center shrink-0 text-[#0B1220]"
+                        className="h-5 w-5 rounded-md text-[10px] font-mono font-bold flex items-center justify-center shrink-0 text-white"
                         style={{ backgroundColor: barColor }}
                       >
                         {idx + 1}
                       </span>
                       <Link
                         to={`/forms/${f.id}/responses`}
-                        className="font-medium text-[#F4F7FB] hover:text-[#45CDBB] truncate transition-colors duration-micro"
+                        className="font-medium text-[#292720] hover:text-[#D97757] truncate transition-colors duration-micro"
                         title={f.title}
                       >
                         {f.title}
                       </Link>
                     </div>
-                    <span className="text-[11px] font-medium text-[#9AA9BC] shrink-0 tabular-nums">
-                      <strong className="text-[#F4F7FB] font-mono font-semibold">{count}</strong>{' '}
+                    <span className="text-[11px] font-medium text-[#68665F] shrink-0 tabular-nums">
+                      <strong className="text-[#292720] font-mono font-semibold">{count}</strong>{' '}
                       {count === 1 ? 'resp' : 'resps'}
                     </span>
                   </div>
-                  <div className="h-2 w-full rounded-full bg-[#0B1220] overflow-hidden border border-[#29374A]">
+                  <div className="h-2 w-full rounded-full bg-[#F7F5F0] overflow-hidden border border-[#E7E3DA]">
                     <div
                       className="h-full rounded-full transition-all duration-panel"
                       style={{ width: `${pct}%`, backgroundColor: barColor }}
@@ -402,17 +402,17 @@ const DashboardAnalyticsStrip = ({ forms = [], loading = false, onViewAllForms }
       </div>
 
       {/* 3. Response Summary Donut Card */}
-      <div className="lg:col-span-6 xl:col-span-3 bg-[#151F30] rounded-xl border border-[#29374A] hover:border-[#3A4D66] p-5 transition-colors duration-micro flex flex-col justify-between">
+      <div className="lg:col-span-6 xl:col-span-3 bg-[#FFFFFF] rounded-xl border border-[#E7E3DA] hover:border-[#E7E3DA] p-5 transition-colors duration-micro flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-lg bg-[#35C98A]/12 text-[#35C98A] border border-[#35C98A]/25 flex items-center justify-center shrink-0">
+            <div className="h-8 w-8 rounded-lg bg-[#368467]/12 text-[#368467] border border-[#368467]/25 flex items-center justify-center shrink-0">
               <PieChart className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-sm sm:text-base font-display font-semibold text-[#F4F7FB]">
+              <h3 className="text-sm sm:text-base font-display font-semibold text-[#292720]">
                 Response Summary
               </h3>
-              <p className="text-[11px] text-[#9AA9BC]">Share by form</p>
+              <p className="text-[11px] text-[#68665F]">Share by form</p>
             </div>
           </div>
         </div>
@@ -426,17 +426,17 @@ const DashboardAnalyticsStrip = ({ forms = [], loading = false, onViewAllForms }
                   cy="56"
                   r={radius}
                   fill="none"
-                  stroke="#29374A"
+                  stroke="#E7E3DA"
                   strokeWidth="14"
                   strokeDasharray="6 4"
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-xl font-mono font-bold text-[#F4F7FB]">0</span>
-                <span className="text-[10px] font-medium text-[#9AA9BC]">Responses</span>
+                <span className="text-xl font-mono font-bold text-[#292720]">0</span>
+                <span className="text-[10px] font-medium text-[#68665F]">Responses</span>
               </div>
             </div>
-            <p className="text-[11px] text-[#9AA9BC] leading-snug max-w-[180px]">
+            <p className="text-[11px] text-[#68665F] leading-snug max-w-[180px]">
               Share a live form link to see response distribution across forms.
             </p>
           </div>
@@ -449,7 +449,7 @@ const DashboardAnalyticsStrip = ({ forms = [], loading = false, onViewAllForms }
                   cy="56"
                   r={radius}
                   fill="none"
-                  stroke="#1B293B"
+                  stroke="#F1EFE9"
                   strokeWidth="15"
                 />
                 {donutSlices.map((slice, idx) => {
@@ -479,12 +479,12 @@ const DashboardAnalyticsStrip = ({ forms = [], loading = false, onViewAllForms }
                 })}
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                <span className="text-lg font-mono font-bold text-[#F4F7FB] leading-none tabular-nums">
+                <span className="text-lg font-mono font-bold text-[#292720] leading-none tabular-nums">
                   {hoveredSliceIdx !== null && donutSlices[hoveredSliceIdx]
                     ? `${donutSlices[hoveredSliceIdx].pct}%`
                     : totalResponses.toLocaleString()}
                 </span>
-                <span className="text-[10px] font-medium text-[#9AA9BC] mt-1">
+                <span className="text-[10px] font-medium text-[#68665F] mt-1">
                   {hoveredSliceIdx !== null && donutSlices[hoveredSliceIdx]
                     ? `${donutSlices[hoveredSliceIdx].count} resp`
                     : 'Responses'}
@@ -501,7 +501,7 @@ const DashboardAnalyticsStrip = ({ forms = [], loading = false, onViewAllForms }
                     onMouseEnter={() => setHoveredSliceIdx(idx)}
                     onMouseLeave={() => setHoveredSliceIdx(null)}
                     className={`flex items-center justify-between gap-2 px-2 py-1 rounded-md text-xs transition-colors duration-micro cursor-default ${
-                      isActive ? 'bg-[#1B293B]' : 'hover:bg-[#1B293B]/60'
+                      isActive ? 'bg-[#F1EFE9]' : 'hover:bg-[#F1EFE9]/60'
                     }`}
                   >
                     <span className="flex items-center gap-2 min-w-0">
@@ -511,14 +511,14 @@ const DashboardAnalyticsStrip = ({ forms = [], loading = false, onViewAllForms }
                       />
                       <span
                         className={`font-medium truncate ${
-                          isActive ? 'text-[#F4F7FB]' : 'text-[#9AA9BC]'
+                          isActive ? 'text-[#292720]' : 'text-[#68665F]'
                         }`}
                         title={slice.label}
                       >
                         {slice.label}
                       </span>
                     </span>
-                    <span className="font-mono font-semibold text-[#F4F7FB] shrink-0 tabular-nums px-1.5 py-0.5 rounded bg-[#0B1220] border border-[#29374A]">
+                    <span className="font-mono font-semibold text-[#292720] shrink-0 tabular-nums px-1.5 py-0.5 rounded bg-[#F7F5F0] border border-[#E7E3DA]">
                       {slice.pct}%
                     </span>
                   </div>

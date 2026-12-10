@@ -82,7 +82,7 @@ const AdminSubscriptions = () => {
           title="Subscription Lifecycle &amp; Entitlements"
           description="Monitor active, expired, cancelled, and past-due subscriptions across Manual one-time passes and AutoPay mandates."
           scopeNotice={
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#45CDBB]/12 border border-[#45CDBB]/25 text-[11px] font-semibold text-[#45CDBB]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#D97757]/12 border border-[#D97757]/25 text-[11px] font-semibold text-[#D97757]">
               <ShieldCheck className="h-3 w-3" />
               72h AutoPay-Only Grace Policy
             </span>
@@ -90,10 +90,10 @@ const AdminSubscriptions = () => {
         />
 
         {/* Filters */}
-        <div className="rounded-xl border border-[#29374A] bg-[#151F30] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="rounded-xl border border-[#E7E3DA] bg-[#FFFFFF] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1 max-w-md">
             <div className="relative flex-1">
-              <Search className="h-4 w-4 text-[#9AA9BC] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-4 w-4 text-[#68665F] absolute left-3 top-1/2 -translate-y-1/2" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -110,7 +110,7 @@ const AdminSubscriptions = () => {
             <select
               value={planFilter}
               onChange={(e) => setPlanFilter(e.target.value)}
-              className="h-9 rounded-lg border border-[#29374A] bg-[#0B1220] px-3 text-xs font-medium text-[#F4F7FB] focus:outline-none focus:border-[#6D9EFF]"
+              className="h-9 rounded-lg border border-[#E7E3DA] bg-[#F7F5F0] px-3 text-xs font-medium text-[#292720] focus:outline-none focus:border-[#4D766B]"
               aria-label="Filter by plan"
             >
               <option value="pro_only">Pro Subscriptions Only</option>
@@ -122,7 +122,7 @@ const AdminSubscriptions = () => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-9 rounded-lg border border-[#29374A] bg-[#0B1220] px-3 text-xs font-medium text-[#F4F7FB] focus:outline-none focus:border-[#6D9EFF]"
+              className="h-9 rounded-lg border border-[#E7E3DA] bg-[#F7F5F0] px-3 text-xs font-medium text-[#292720] focus:outline-none focus:border-[#4D766B]"
               aria-label="Filter by status"
             >
               <option value="all">All Statuses</option>
@@ -136,7 +136,7 @@ const AdminSubscriptions = () => {
             <select
               value={methodFilter}
               onChange={(e) => setMethodFilter(e.target.value)}
-              className="h-9 rounded-lg border border-[#29374A] bg-[#0B1220] px-3 text-xs font-medium text-[#F4F7FB] focus:outline-none focus:border-[#6D9EFF]"
+              className="h-9 rounded-lg border border-[#E7E3DA] bg-[#F7F5F0] px-3 text-xs font-medium text-[#292720] focus:outline-none focus:border-[#4D766B]"
               aria-label="Filter by billing method"
             >
               <option value="all">All Methods</option>
@@ -159,9 +159,9 @@ const AdminSubscriptions = () => {
         ) : (
           <AdminPanel contentClassName="p-4 sm:p-5 space-y-4">
             {/* Desktop Table */}
-            <div className="hidden md:block overflow-x-auto rounded-xl border border-[#29374A]">
+            <div className="hidden md:block overflow-x-auto rounded-xl border border-[#E7E3DA]">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#0B1220] text-[#9AA9BC] border-b border-[#29374A]">
+                <thead className="bg-[#F7F5F0] text-[#68665F] border-b border-[#E7E3DA]">
                   <tr>
                     <th className="py-3 px-3.5 font-semibold">User</th>
                     <th className="py-3 px-3.5 font-semibold">Plan &amp; Interval</th>
@@ -174,22 +174,22 @@ const AdminSubscriptions = () => {
                     <th className="py-3 px-3.5 font-semibold">Gateway Sub ID</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#29374A]">
+                <tbody className="divide-y divide-[#E7E3DA]">
                   {subscriptions.map((sub) => (
-                    <tr key={sub.id} className="hover:bg-[#1B293B]/60 transition-colors duration-micro">
+                    <tr key={sub.id} className="hover:bg-[#F1EFE9]/60 transition-colors duration-micro">
                       <td className="py-3 px-3.5">
-                        <div className="font-semibold text-[#F4F7FB]">{sub.user?.name || 'User'}</div>
-                        <div className="text-[11px] text-[#9AA9BC]">{sub.user?.email || '—'}</div>
+                        <div className="font-semibold text-[#292720]">{sub.user?.name || 'User'}</div>
+                        <div className="text-[11px] text-[#68665F]">{sub.user?.email || '—'}</div>
                       </td>
                       <td className="py-3 px-3.5">
-                        <div className="font-semibold text-[#F4F7FB]">{sub.planName}</div>
-                        <div className="text-[11px] text-[#9AA9BC] capitalize">{sub.billingInterval}</div>
+                        <div className="font-semibold text-[#292720]">{sub.planName}</div>
+                        <div className="text-[11px] text-[#68665F] capitalize">{sub.billingInterval}</div>
                       </td>
                       <td className="py-3 px-3.5">
                         <div className="flex flex-col gap-1 items-start">
                           <AdminStatusBadge status={sub.effectiveStatus} />
                           {sub.inGracePeriod && (
-                            <span className="text-[10px] font-semibold text-[#E9B45B]">In 72h Grace</span>
+                            <span className="text-[10px] font-semibold text-[#B98137]">In 72h Grace</span>
                           )}
                         </div>
                       </td>
@@ -199,13 +199,13 @@ const AdminSubscriptions = () => {
                       <td className="py-3 px-3.5">
                         <AdminEnvironmentBadge gatewayMode={sub.gatewayMode} />
                       </td>
-                      <td className="py-3 px-3.5 text-[#9AA9BC]">
+                      <td className="py-3 px-3.5 text-[#68665F]">
                         {sub.currentPeriodStart ? new Date(sub.currentPeriodStart).toLocaleDateString() : '—'}
                       </td>
-                      <td className="py-3 px-3.5 text-[#F4F7FB] font-medium">
+                      <td className="py-3 px-3.5 text-[#292720] font-medium">
                         {sub.currentPeriodEnd ? new Date(sub.currentPeriodEnd).toLocaleDateString() : 'Lifetime'}
                       </td>
-                      <td className="py-3 px-3.5 text-[11px] text-[#9AA9BC]">
+                      <td className="py-3 px-3.5 text-[11px] text-[#68665F]">
                         {sub.cancelAtPeriodEnd
                           ? 'Scheduled at cycle end'
                           : sub.cancelledAt
@@ -214,7 +214,7 @@ const AdminSubscriptions = () => {
                           ? 'Access expired'
                           : '—'}
                       </td>
-                      <td className="py-3 px-3.5 font-mono text-[11px] text-[#9AA9BC]">
+                      <td className="py-3 px-3.5 font-mono text-[11px] text-[#68665F]">
                         {sub.razorpaySubscriptionId || '—'}
                       </td>
                     </tr>
@@ -228,29 +228,29 @@ const AdminSubscriptions = () => {
               {subscriptions.map((sub) => (
                 <div
                   key={sub.id}
-                  className="rounded-xl border border-[#29374A] bg-[#0B1220]/70 p-4 space-y-3 text-xs"
+                  className="rounded-xl border border-[#E7E3DA] bg-[#F7F5F0]/70 p-4 space-y-3 text-xs"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="font-semibold text-[#F4F7FB] truncate">{sub.user?.name || 'User'}</p>
-                      <p className="text-[11px] text-[#9AA9BC] truncate">{sub.user?.email || '—'}</p>
+                      <p className="font-semibold text-[#292720] truncate">{sub.user?.name || 'User'}</p>
+                      <p className="text-[11px] text-[#68665F] truncate">{sub.user?.email || '—'}</p>
                     </div>
                     <AdminEnvironmentBadge gatewayMode={sub.gatewayMode} />
                   </div>
 
                   <div className="flex items-center flex-wrap gap-1.5">
-                    <span className="font-semibold text-[#F4F7FB] mr-1">{sub.planName}</span>
+                    <span className="font-semibold text-[#292720] mr-1">{sub.planName}</span>
                     <AdminStatusBadge status={sub.effectiveStatus} />
                     <AdminStatusBadge status={sub.billingMethod} />
                     {sub.inGracePeriod && (
-                      <span className="text-[10px] font-semibold text-[#E9B45B]">In 72h Grace</span>
+                      <span className="text-[10px] font-semibold text-[#B98137]">In 72h Grace</span>
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-[#29374A] text-[11px] text-[#9AA9BC]">
+                  <div className="flex items-center justify-between pt-2 border-t border-[#E7E3DA] text-[11px] text-[#68665F]">
                     <span>
                       Access until:{' '}
-                      <strong className="text-[#F4F7FB]">
+                      <strong className="text-[#292720]">
                         {sub.currentPeriodEnd ? new Date(sub.currentPeriodEnd).toLocaleDateString() : 'Lifetime'}
                       </strong>
                     </span>

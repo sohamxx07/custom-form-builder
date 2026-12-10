@@ -93,10 +93,10 @@ const AdminDashboard = () => {
 
   const scopeBadgeColor =
     scope === 'live'
-      ? 'bg-[#35C98A]/12 text-[#35C98A] border-[#35C98A]/30'
+      ? 'bg-[#368467]/12 text-[#368467] border-[#368467]/30'
       : scope === 'test'
-      ? 'bg-[#E9B45B]/12 text-[#E9B45B] border-[#E9B45B]/30'
-      : 'bg-[#6D9EFF]/12 text-[#6D9EFF] border-[#6D9EFF]/30';
+      ? 'bg-[#B98137]/12 text-[#B98137] border-[#B98137]/30'
+      : 'bg-[#4D766B]/12 text-[#4D766B] border-[#4D766B]/30';
 
   return (
     <AdminShell
@@ -137,13 +137,13 @@ const AdminDashboard = () => {
               <>
                 <Button asChild variant="outline" size="sm" className="h-9 text-xs">
                   <Link to="/admin/revenue">
-                    <IndianRupee className="h-3.5 w-3.5 mr-1.5 text-[#45CDBB]" />
+                    <IndianRupee className="h-3.5 w-3.5 mr-1.5 text-[#D97757]" />
                     Revenue Ledger
                   </Link>
                 </Button>
                 <Button asChild variant="outline" size="sm" className="h-9 text-xs">
                   <Link to="/admin/webhooks">
-                    <Webhook className="h-3.5 w-3.5 mr-1.5 text-[#6D9EFF]" />
+                    <Webhook className="h-3.5 w-3.5 mr-1.5 text-[#4D766B]" />
                     Webhook Monitor
                   </Link>
                 </Button>
@@ -152,10 +152,10 @@ const AdminDashboard = () => {
           />
 
           {scope !== 'live' && (
-            <div className="rounded-xl border border-[#E9B45B]/30 bg-[#E9B45B]/10 px-4 py-3 flex items-start gap-3 text-xs text-[#F4F7FB]">
-              <AlertTriangle className="h-4 w-4 text-[#E9B45B] shrink-0 mt-0.5" />
-              <p className="text-[#9AA9BC] leading-relaxed">
-                <strong className="text-[#E9B45B]">
+            <div className="rounded-xl border border-[#B98137]/30 bg-[#B98137]/10 px-4 py-3 flex items-start gap-3 text-xs text-[#292720]">
+              <AlertTriangle className="h-4 w-4 text-[#B98137] shrink-0 mt-0.5" />
+              <p className="text-[#68665F] leading-relaxed">
+                <strong className="text-[#B98137]">
                   {scope === 'test' ? 'Test & Synthetic Scope Active:' : 'Audit View Active (All Data):'}
                 </strong>{' '}
                 {scope === 'test'
@@ -168,27 +168,27 @@ const AdminDashboard = () => {
           {/* 1. ASYMMETRIC HERO CONTROL ROW: Flagship Revenue Panel + 2x2 Core KPIs */}
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
             {/* Left 5 Cols: Financial Control Panel */}
-            <div className="xl:col-span-5 relative overflow-hidden rounded-xl bg-gradient-to-br from-[#151F30] via-[#101A2B] to-[#0B1220] text-[#F4F7FB] border border-[#29374A] p-6 flex flex-col justify-between">
+            <div className="xl:col-span-5 relative overflow-hidden rounded-xl bg-gradient-to-br from-[#FFFFFF] via-[#F1EFE9] to-[#F7F5F0] text-[#292720] border border-[#E7E3DA] p-6 flex flex-col justify-between">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -top-20 -right-16 h-56 w-56 rounded-full blur-3xl opacity-20"
-                style={{ background: 'radial-gradient(circle, #6D9EFF 0%, transparent 70%)' }}
+                style={{ background: 'radial-gradient(circle, #4D766B 0%, transparent 70%)' }}
               />
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -bottom-24 -left-16 h-48 w-48 rounded-full blur-3xl opacity-15"
-                style={{ background: 'radial-gradient(circle, #45CDBB 0%, transparent 70%)' }}
+                style={{ background: 'radial-gradient(circle, #D97757 0%, transparent 70%)' }}
               />
 
               <div className="relative space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#45CDBB]/12 border border-[#45CDBB]/25 px-3 py-1 text-[11px] font-semibold text-[#45CDBB]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D97757]/12 border border-[#D97757]/25 px-3 py-1 text-[11px] font-semibold text-[#D97757]">
                     <IndianRupee className="h-3 w-3" />
                     Net Collected Revenue
                   </span>
                   <Link
                     to="/admin/revenue"
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#9AA9BC] hover:text-[#F4F7FB] transition-colors duration-micro"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#68665F] hover:text-[#292720] transition-colors duration-micro"
                   >
                     <span>Revenue Ledger</span>
                     <ArrowRight className="h-3 w-3" />
@@ -196,37 +196,37 @@ const AdminDashboard = () => {
                 </div>
 
                 <div>
-                  <p className="font-display text-4xl sm:text-[42px] font-bold tracking-tight text-[#F4F7FB] tabular-nums leading-none">
+                  <p className="font-display text-4xl sm:text-[42px] font-bold tracking-tight text-[#292720] tabular-nums leading-none">
                     {r.formattedNetRevenue || '₹0.00'}
                   </p>
-                  <p className="text-xs text-[#9AA9BC] mt-2">
+                  <p className="text-xs text-[#68665F] mt-2">
                     Verified captured payments minus refunded adjustments ({scopeLabel}).
                   </p>
                 </div>
               </div>
 
-              <div className="relative mt-6 pt-4 border-t border-[#29374A] grid grid-cols-3 gap-3 text-xs">
+              <div className="relative mt-6 pt-4 border-t border-[#E7E3DA] grid grid-cols-3 gap-3 text-xs">
                 <div>
-                  <span className="text-[10px] uppercase tracking-wider text-[#9AA9BC] block">
+                  <span className="text-[10px] uppercase tracking-wider text-[#68665F] block">
                     Gross Collected
                   </span>
-                  <span className="font-mono font-bold text-[#F4F7FB] tabular-nums mt-0.5 block">
+                  <span className="font-mono font-bold text-[#292720] tabular-nums mt-0.5 block">
                     {r.formattedGrossCollected || '₹0.00'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] uppercase tracking-wider text-[#9AA9BC] block">
+                  <span className="text-[10px] uppercase tracking-wider text-[#68665F] block">
                     Manual
                   </span>
-                  <span className="font-mono font-bold text-[#6D9EFF] tabular-nums mt-0.5 block">
+                  <span className="font-mono font-bold text-[#4D766B] tabular-nums mt-0.5 block">
                     {r.formattedManualRevenue || '₹0.00'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] uppercase tracking-wider text-[#9AA9BC] block">
+                  <span className="text-[10px] uppercase tracking-wider text-[#68665F] block">
                     AutoPay
                   </span>
-                  <span className="font-mono font-bold text-[#45CDBB] tabular-nums mt-0.5 block">
+                  <span className="font-mono font-bold text-[#D97757] tabular-nums mt-0.5 block">
                     {r.formattedAutopayRevenue || '₹0.00'}
                   </span>
                 </div>
@@ -291,72 +291,72 @@ const AdminDashboard = () => {
                 </Button>
               }
             >
-              <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#29374A]">
+              <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E7E3DA]">
                 <div className="p-5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#9AA9BC]">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#68665F]">
                       Total Forms Created
                     </span>
-                    <FileText className="h-4 w-4 text-[#6D9EFF]" />
+                    <FileText className="h-4 w-4 text-[#4D766B]" />
                   </div>
-                  <p className="font-display text-3xl font-bold text-[#F4F7FB] mt-2 tabular-nums">
+                  <p className="font-display text-3xl font-bold text-[#292720] mt-2 tabular-nums">
                     {f.totalFormsCreated ?? 0}
                   </p>
-                  <p className="text-xs text-[#9AA9BC] mt-1">Forms matching current scope</p>
+                  <p className="text-xs text-[#68665F] mt-1">Forms matching current scope</p>
                 </div>
 
                 <div className="p-5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#9AA9BC]">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#68665F]">
                       Published Forms
                     </span>
-                    <FileCheck2 className="h-4 w-4 text-[#35C98A]" />
+                    <FileCheck2 className="h-4 w-4 text-[#368467]" />
                   </div>
-                  <p className="font-display text-3xl font-bold text-[#F4F7FB] mt-2 tabular-nums">
+                  <p className="font-display text-3xl font-bold text-[#292720] mt-2 tabular-nums">
                     {f.publishedForms ?? 0}
                   </p>
-                  <p className="text-xs text-[#9AA9BC] mt-1">Publicly accepting submissions</p>
+                  <p className="text-xs text-[#68665F] mt-1">Publicly accepting submissions</p>
                 </div>
 
                 <div className="p-5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#9AA9BC]">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#68665F]">
                       Total Responses
                     </span>
-                    <Inbox className="h-4 w-4 text-[#45CDBB]" />
+                    <Inbox className="h-4 w-4 text-[#D97757]" />
                   </div>
-                  <p className="font-display text-3xl font-bold text-[#F4F7FB] mt-2 tabular-nums">
+                  <p className="font-display text-3xl font-bold text-[#292720] mt-2 tabular-nums">
                     {f.totalResponses ?? 0}
                   </p>
-                  <p className="text-xs text-[#9AA9BC] mt-1">Across all scoped forms</p>
+                  <p className="text-xs text-[#68665F] mt-1">Across all scoped forms</p>
                 </div>
               </div>
 
-              <div className="px-5 py-4 bg-[#101A2B] border-t border-[#29374A] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="px-5 py-4 bg-[#F1EFE9] border-t border-[#E7E3DA] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-6 text-xs">
                   <div>
-                    <span className="text-[#9AA9BC]">Draft Forms: </span>
-                    <strong className="font-mono text-[#F4F7FB] tabular-nums">
+                    <span className="text-[#68665F]">Draft Forms: </span>
+                    <strong className="font-mono text-[#292720] tabular-nums">
                       {f.draftForms ?? 0}
                     </strong>
                   </div>
                   <div>
-                    <span className="text-[#9AA9BC]">Active Form Creators: </span>
-                    <strong className="font-mono text-[#F4F7FB] tabular-nums inline-flex items-center gap-1">
-                      <UserCheck className="h-3.5 w-3.5 text-[#35C98A]" />
+                    <span className="text-[#68665F]">Active Form Creators: </span>
+                    <strong className="font-mono text-[#292720] tabular-nums inline-flex items-center gap-1">
+                      <UserCheck className="h-3.5 w-3.5 text-[#368467]" />
                       {f.activeFormCreators ?? 0}
                     </strong>
                   </div>
                 </div>
                 <div className="flex items-center gap-2.5 min-w-[180px]">
-                  <span className="text-[11px] font-medium text-[#9AA9BC]">Publish Rate</span>
-                  <div className="flex-1 h-1.5 rounded-full bg-[#0B1220] border border-[#29374A] overflow-hidden">
+                  <span className="text-[11px] font-medium text-[#68665F]">Publish Rate</span>
+                  <div className="flex-1 h-1.5 rounded-full bg-[#F7F5F0] border border-[#E7E3DA] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[#45CDBB]"
+                      className="h-full rounded-full bg-[#D97757]"
                       style={{ width: `${totalFormsCount > 0 ? Math.max(4, Math.min(100, Math.round(publishRate))) : 0}%` }}
                     />
                   </div>
-                  <span className="font-mono text-[11px] font-semibold text-[#F4F7FB] tabular-nums">
+                  <span className="font-mono text-[11px] font-semibold text-[#292720] tabular-nums">
                     {Math.round(publishRate)}%
                   </span>
                 </div>
@@ -378,58 +378,58 @@ const AdminDashboard = () => {
               }
             >
               <div className="space-y-4">
-                <div className="rounded-xl bg-[#35C98A]/10 border border-[#35C98A]/25 px-4 py-3 flex items-center justify-between">
+                <div className="rounded-xl bg-[#368467]/10 border border-[#368467]/25 px-4 py-3 flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <div className="h-8 w-8 rounded-lg bg-[#35C98A]/15 text-[#35C98A] border border-[#35C98A]/30 flex items-center justify-center">
+                    <div className="h-8 w-8 rounded-lg bg-[#368467]/15 text-[#368467] border border-[#368467]/30 flex items-center justify-center">
                       <CheckCircle2 className="h-4 w-4" />
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-[#F4F7FB]">Active Subscriptions</p>
-                      <p className="text-[11px] text-[#9AA9BC]">Active Pro terms</p>
+                      <p className="text-xs font-semibold text-[#292720]">Active Subscriptions</p>
+                      <p className="text-[11px] text-[#68665F]">Active Pro terms</p>
                     </div>
                   </div>
-                  <span className="font-display text-2xl font-bold text-[#35C98A] tabular-nums">
+                  <span className="font-display text-2xl font-bold text-[#368467] tabular-nums">
                     {s.activeSubscriptions ?? 0}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-xl border border-[#29374A] bg-[#0B1220] p-3.5">
-                    <div className="flex items-center justify-between text-[11px] font-semibold text-[#9AA9BC]">
+                  <div className="rounded-xl border border-[#E7E3DA] bg-[#F7F5F0] p-3.5">
+                    <div className="flex items-center justify-between text-[11px] font-semibold text-[#68665F]">
                       <span>Manual Renewals</span>
-                      <CreditCard className="h-3.5 w-3.5 text-[#6D9EFF]" />
+                      <CreditCard className="h-3.5 w-3.5 text-[#4D766B]" />
                     </div>
-                    <p className="font-display text-xl font-bold text-[#F4F7FB] mt-1.5 tabular-nums">
+                    <p className="font-display text-xl font-bold text-[#292720] mt-1.5 tabular-nums">
                       {p.manualRenewalPurchases ?? 0}
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-[#29374A] bg-[#0B1220] p-3.5">
-                    <div className="flex items-center justify-between text-[11px] font-semibold text-[#9AA9BC]">
+                  <div className="rounded-xl border border-[#E7E3DA] bg-[#F7F5F0] p-3.5">
+                    <div className="flex items-center justify-between text-[11px] font-semibold text-[#68665F]">
                       <span>AutoPay Mandates</span>
-                      <Repeat className="h-3.5 w-3.5 text-[#45CDBB]" />
+                      <Repeat className="h-3.5 w-3.5 text-[#D97757]" />
                     </div>
-                    <p className="font-display text-xl font-bold text-[#F4F7FB] mt-1.5 tabular-nums">
+                    <p className="font-display text-xl font-bold text-[#292720] mt-1.5 tabular-nums">
                       {s.autopaySubscriptions ?? 0}
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-[#29374A] bg-[#0B1220] p-3.5">
-                    <div className="flex items-center justify-between text-[11px] font-semibold text-[#9AA9BC]">
+                  <div className="rounded-xl border border-[#E7E3DA] bg-[#F7F5F0] p-3.5">
+                    <div className="flex items-center justify-between text-[11px] font-semibold text-[#68665F]">
                       <span>Expired Terms</span>
-                      <Clock className="h-3.5 w-3.5 text-[#E9B45B]" />
+                      <Clock className="h-3.5 w-3.5 text-[#B98137]" />
                     </div>
-                    <p className="font-display text-xl font-bold text-[#F4F7FB] mt-1.5 tabular-nums">
+                    <p className="font-display text-xl font-bold text-[#292720] mt-1.5 tabular-nums">
                       {s.expiredSubscriptions ?? 0}
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-[#29374A] bg-[#0B1220] p-3.5">
-                    <div className="flex items-center justify-between text-[11px] font-semibold text-[#9AA9BC]">
+                  <div className="rounded-xl border border-[#E7E3DA] bg-[#F7F5F0] p-3.5">
+                    <div className="flex items-center justify-between text-[11px] font-semibold text-[#68665F]">
                       <span>Cancelled Terms</span>
-                      <XCircle className="h-3.5 w-3.5 text-[#EF747B]" />
+                      <XCircle className="h-3.5 w-3.5 text-[#C45C55]" />
                     </div>
-                    <p className="font-display text-xl font-bold text-[#F4F7FB] mt-1.5 tabular-nums">
+                    <p className="font-display text-xl font-bold text-[#292720] mt-1.5 tabular-nums">
                       {s.cancelledSubscriptions ?? 0}
                     </p>
                   </div>
@@ -440,63 +440,63 @@ const AdminDashboard = () => {
 
           {/* 3. ACCOUNTS, REFUNDS & PLATFORM HEALTH STRIP */}
           <AdminPanel contentClassName="p-0">
-            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#29374A]">
+            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#E7E3DA]">
               <div className="p-5 flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9AA9BC]">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#68665F]">
                     Total Free Users
                   </p>
-                  <p className="font-display text-2xl font-bold text-[#F4F7FB] mt-1 tabular-nums">
+                  <p className="font-display text-2xl font-bold text-[#292720] mt-1 tabular-nums">
                     {u.totalFreeUsers ?? 0}
                   </p>
-                  <p className="text-xs text-[#9AA9BC] mt-0.5">Effective Free tier accounts</p>
+                  <p className="text-xs text-[#68665F] mt-0.5">Effective Free tier accounts</p>
                 </div>
-                <div className="h-9 w-9 rounded-xl bg-[#1B293B] border border-[#29374A] text-[#F4F7FB] flex items-center justify-center shrink-0">
+                <div className="h-9 w-9 rounded-xl bg-[#F1EFE9] border border-[#E7E3DA] text-[#292720] flex items-center justify-center shrink-0">
                   <Users className="h-4 w-4" />
                 </div>
               </div>
 
               <div className="p-5 flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9AA9BC]">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#68665F]">
                     Refunded Adjustments
                   </p>
-                  <p className="font-display text-2xl font-bold text-[#F4F7FB] mt-1 tabular-nums">
+                  <p className="font-display text-2xl font-bold text-[#292720] mt-1 tabular-nums">
                     {r.formattedRefundedAmount || '₹0.00'}
                   </p>
-                  <p className="text-xs text-[#9AA9BC] mt-0.5">
+                  <p className="text-xs text-[#68665F] mt-0.5">
                     {p.totalRefundedPayments ?? 0} refunded transactions
                   </p>
                 </div>
-                <div className="h-9 w-9 rounded-xl bg-[#EF747B]/12 border border-[#EF747B]/25 text-[#EF747B] flex items-center justify-center shrink-0">
+                <div className="h-9 w-9 rounded-xl bg-[#C45C55]/12 border border-[#C45C55]/25 text-[#C45C55] flex items-center justify-center shrink-0">
                   <XCircle className="h-4 w-4" />
                 </div>
               </div>
 
               <div className="p-5 flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9AA9BC]">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#68665F]">
                     Webhook Processing Status
                   </p>
                   <p
                     className={`font-display text-2xl font-bold mt-1 tabular-nums ${
                       webhookHealthRate === null
-                        ? 'text-[#9AA9BC]'
+                        ? 'text-[#68665F]'
                         : webhookHealthRate >= 90
-                        ? 'text-[#35C98A]'
-                        : 'text-[#E9B45B]'
+                        ? 'text-[#368467]'
+                        : 'text-[#B98137]'
                     }`}
                   >
                     {webhookHealthRate === null
                       ? 'No Events'
                       : `${Math.round(webhookHealthRate)}% Processed`}
                   </p>
-                  <p className="text-xs text-[#9AA9BC] mt-0.5 flex items-center gap-1.5">
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#45CDBB]" />
+                  <p className="text-xs text-[#68665F] mt-0.5 flex items-center gap-1.5">
+                    <ShieldCheck className="h-3.5 w-3.5 text-[#D97757]" />
                     <span>{scopeLabel}</span>
                   </p>
                 </div>
-                <div className="h-9 w-9 rounded-xl bg-[#45CDBB]/12 border border-[#45CDBB]/25 text-[#45CDBB] flex items-center justify-center shrink-0">
+                <div className="h-9 w-9 rounded-xl bg-[#D97757]/12 border border-[#D97757]/25 text-[#D97757] flex items-center justify-center shrink-0">
                   <Activity className="h-4 w-4" />
                 </div>
               </div>
@@ -519,28 +519,28 @@ const AdminDashboard = () => {
               }
             >
               {recentUsers.length === 0 ? (
-                <p className="py-8 text-center text-xs text-[#9AA9BC]">
+                <p className="py-8 text-center text-xs text-[#68665F]">
                   No users recorded in this scope yet.
                 </p>
               ) : (
-                <div className="divide-y divide-[#29374A]">
+                <div className="divide-y divide-[#E7E3DA]">
                   {recentUsers.map((usr) => (
                     <div
                       key={usr.id}
                       className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3 text-xs"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="h-8 w-8 rounded-full bg-[#6D9EFF]/12 border border-[#6D9EFF]/25 text-[#6D9EFF] font-bold flex items-center justify-center shrink-0">
+                        <div className="h-8 w-8 rounded-full bg-[#4D766B]/12 border border-[#4D766B]/25 text-[#4D766B] font-bold flex items-center justify-center shrink-0">
                           {(usr.name || 'U').charAt(0).toUpperCase()}
                         </div>
                         <div className="min-w-0">
-                          <p className="font-semibold text-[#F4F7FB] truncate">{usr.name}</p>
-                          <p className="text-[11px] text-[#9AA9BC] truncate">{usr.email}</p>
+                          <p className="font-semibold text-[#292720] truncate">{usr.name}</p>
+                          <p className="text-[11px] text-[#68665F] truncate">{usr.email}</p>
                         </div>
                       </div>
                       <div className="text-right shrink-0 space-y-1">
                         <AdminEnvironmentBadge gatewayMode={usr.gatewayMode} />
-                        <p className="text-[10px] text-[#9AA9BC]">
+                        <p className="text-[10px] text-[#68665F]">
                           {new Date(usr.createdAt).toLocaleDateString()}
                         </p>
                       </div>
@@ -564,25 +564,25 @@ const AdminDashboard = () => {
               }
             >
               {recentForms.length === 0 ? (
-                <p className="py-8 text-center text-xs text-[#9AA9BC]">
+                <p className="py-8 text-center text-xs text-[#68665F]">
                   No forms created in this scope yet.
                 </p>
               ) : (
-                <div className="divide-y divide-[#29374A]">
+                <div className="divide-y divide-[#E7E3DA]">
                   {recentForms.map((frm) => (
                     <div
                       key={frm.id}
                       className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3 text-xs"
                     >
                       <div className="min-w-0">
-                        <p className="font-semibold text-[#F4F7FB] truncate">{frm.title}</p>
-                        <p className="text-[11px] text-[#9AA9BC] truncate">
+                        <p className="font-semibold text-[#292720] truncate">{frm.title}</p>
+                        <p className="text-[11px] text-[#68665F] truncate">
                           By {frm.creator?.name || 'User'} · {frm.responseCount ?? 0} responses
                         </p>
                       </div>
                       <div className="text-right shrink-0 space-y-1">
                         <AdminStatusBadge status={frm.status} />
-                        <p className="text-[10px] text-[#9AA9BC]">
+                        <p className="text-[10px] text-[#68665F]">
                           {new Date(frm.createdAt).toLocaleDateString()}
                         </p>
                       </div>
@@ -606,27 +606,27 @@ const AdminDashboard = () => {
               }
             >
               {recentSuccessfulPayments.length === 0 ? (
-                <p className="py-8 text-center text-xs text-[#9AA9BC]">
+                <p className="py-8 text-center text-xs text-[#68665F]">
                   No successful payments in this scope yet.
                 </p>
               ) : (
-                <div className="divide-y divide-[#29374A]">
+                <div className="divide-y divide-[#E7E3DA]">
                   {recentSuccessfulPayments.map((pay) => (
                     <div
                       key={pay.id}
                       className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3 text-xs"
                     >
                       <div className="min-w-0">
-                        <p className="font-semibold text-[#F4F7FB] truncate">{pay.user?.name || 'User'}</p>
-                        <p className="text-[11px] text-[#9AA9BC] truncate">
+                        <p className="font-semibold text-[#292720] truncate">{pay.user?.name || 'User'}</p>
+                        <p className="text-[11px] text-[#68665F] truncate">
                           {pay.planName} · {pay.receiptNumber}
                         </p>
                       </div>
                       <div className="text-right shrink-0">
-                        <p className="font-mono font-bold text-[#35C98A] tabular-nums">
+                        <p className="font-mono font-bold text-[#368467] tabular-nums">
                           {pay.formattedAmount}
                         </p>
-                        <p className="text-[10px] text-[#9AA9BC]">
+                        <p className="text-[10px] text-[#68665F]">
                           {new Date(pay.capturedAt || pay.createdAt).toLocaleDateString()}
                         </p>
                       </div>
@@ -651,15 +651,15 @@ const AdminDashboard = () => {
             }
           >
             {recentTransactions.length === 0 ? (
-              <div className="py-8 text-center text-xs text-[#9AA9BC]">
+              <div className="py-8 text-center text-xs text-[#68665F]">
                 {scope === 'live'
                   ? 'No verified live production transactions recorded yet.'
                   : 'No transactions recorded in this scope yet.'}
               </div>
             ) : (
-              <div className="overflow-x-auto rounded-xl border border-[#29374A]">
+              <div className="overflow-x-auto rounded-xl border border-[#E7E3DA]">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#0B1220] text-[#9AA9BC] border-b border-[#29374A]">
+                  <thead className="bg-[#F7F5F0] text-[#68665F] border-b border-[#E7E3DA]">
                     <tr>
                       <th className="py-3 px-3.5 font-semibold">Receipt / Gateway ID</th>
                       <th className="py-3 px-3.5 font-semibold">User</th>
@@ -671,33 +671,33 @@ const AdminDashboard = () => {
                       <th className="py-3 px-3.5 font-semibold">Date</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#29374A]">
+                  <tbody className="divide-y divide-[#E7E3DA]">
                     {recentTransactions.map((tx) => (
-                      <tr key={tx.id} className="hover:bg-[#1B293B]/60 transition-colors duration-micro">
+                      <tr key={tx.id} className="hover:bg-[#F1EFE9]/60 transition-colors duration-micro">
                         <td className="py-3 px-3.5">
-                          <div className="font-semibold text-[#F4F7FB]">{tx.receiptNumber}</div>
-                          <div className="text-[10px] font-mono text-[#9AA9BC]">
+                          <div className="font-semibold text-[#292720]">{tx.receiptNumber}</div>
+                          <div className="text-[10px] font-mono text-[#68665F]">
                             {tx.razorpayPaymentId || `REF-${tx.id}`}
                           </div>
                         </td>
                         <td className="py-3 px-3.5">
-                          <div className="font-medium text-[#F4F7FB]">{tx.user?.name || 'User'}</div>
-                          <div className="text-[11px] text-[#9AA9BC]">{tx.user?.email || '—'}</div>
+                          <div className="font-medium text-[#292720]">{tx.user?.name || 'User'}</div>
+                          <div className="text-[11px] text-[#68665F]">{tx.user?.email || '—'}</div>
                         </td>
-                        <td className="py-3 px-3.5 font-medium text-[#F4F7FB]">{tx.planName}</td>
+                        <td className="py-3 px-3.5 font-medium text-[#292720]">{tx.planName}</td>
                         <td className="py-3 px-3.5">
                           <AdminStatusBadge status={tx.billingMethod} />
                         </td>
                         <td className="py-3 px-3.5">
                           <AdminEnvironmentBadge gatewayMode={tx.gatewayMode} />
                         </td>
-                        <td className="py-3 px-3.5 font-mono font-bold text-[#F4F7FB] tabular-nums">
+                        <td className="py-3 px-3.5 font-mono font-bold text-[#292720] tabular-nums">
                           {tx.formattedAmount}
                         </td>
                         <td className="py-3 px-3.5">
                           <AdminStatusBadge status={tx.status} />
                         </td>
-                        <td className="py-3 px-3.5 text-[#9AA9BC]">
+                        <td className="py-3 px-3.5 text-[#68665F]">
                           {new Date(tx.createdAt).toLocaleDateString()}
                         </td>
                       </tr>

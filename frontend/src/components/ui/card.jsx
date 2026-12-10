@@ -2,11 +2,11 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 
 const cardVariants = {
-  default: 'rounded-2xl border border-[#29374A] bg-[#151F30] text-[#F4F7FB] shadow-card',
-  hairline: 'rounded-2xl border border-[#29374A] bg-[#151F30] text-[#F4F7FB]',
-  sunken: 'rounded-2xl border border-[#29374A]/70 bg-[#0B1220] text-[#F4F7FB]',
-  elevated: 'rounded-2xl border border-[#29374A] bg-[#1B293B] text-[#F4F7FB] shadow-elevated',
-  flush: 'rounded-none border-0 bg-[#151F30] text-[#F4F7FB]',
+  default: 'rounded-2xl border border-[#E7E3DA] bg-white text-[#292720] shadow-card',
+  hairline: 'rounded-2xl border border-[#E7E3DA] bg-white text-[#292720]',
+  sunken: 'rounded-2xl border border-[#E7E3DA] bg-[#F1EFE9] text-[#292720]',
+  elevated: 'rounded-2xl border border-[#D8D2C7] bg-white text-[#292720] shadow-elevated',
+  flush: 'rounded-none border-0 bg-white text-[#292720]',
 };
 
 const Card = React.forwardRef(({ className, variant = 'default', ...props }, ref) => (
@@ -39,7 +39,7 @@ CardHeader.displayName = 'CardHeader';
 const CardTitle = React.forwardRef(({ className, ...props }, ref) => (
   <h3
     ref={ref}
-    className={cn('font-display text-lg font-bold leading-snug tracking-tight text-[#F4F7FB]', className)}
+    className={cn('font-display text-lg font-bold leading-snug tracking-tight text-[#292720]', className)}
     {...props}
   />
 ));
@@ -48,7 +48,7 @@ CardTitle.displayName = 'CardTitle';
 const CardDescription = React.forwardRef(({ className, ...props }, ref) => (
   <p
     ref={ref}
-    className={cn('text-sm text-[#9AA9BC]', className)}
+    className={cn('text-sm text-[#68665F]', className)}
     {...props}
   />
 ));

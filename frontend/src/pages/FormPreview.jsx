@@ -659,10 +659,10 @@ const FormPreview = () => {
 
   if (loading) {
     return (
-      <div className="h-dvh max-h-dvh bg-[#0B1220] flex flex-col justify-center items-center px-4">
+      <div className="h-dvh max-h-dvh bg-[#F7F5F0] flex flex-col justify-center items-center px-4">
         <div className="flex flex-col items-center space-y-4">
-          <div className="w-10 h-10 border-4 border-[#45CDBB] border-t-transparent rounded-full animate-spin" />
-          <p className="text-sm font-semibold text-[#F4F7FB]">Loading form preview &amp; theme...</p>
+          <div className="w-10 h-10 border-4 border-[#D97757] border-t-transparent rounded-full animate-spin" />
+          <p className="text-sm font-semibold text-[#292720]">Loading form preview &amp; theme...</p>
         </div>
       </div>
     );
@@ -670,11 +670,11 @@ const FormPreview = () => {
 
   if (error || !form) {
     return (
-      <div className="h-dvh max-h-dvh bg-[#0B1220] flex flex-col justify-center items-center px-4">
-        <Card className="max-w-md w-full p-8 text-center bg-[#151F30] border-[#29374A]">
-          <AlertCircle className="w-12 h-12 text-[#EF747B] mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-[#F4F7FB] mb-2">Error Loading Form</h2>
-          <p className="text-sm text-[#9AA9BC] mb-6">{error || 'Form could not be found.'}</p>
+      <div className="h-dvh max-h-dvh bg-[#F7F5F0] flex flex-col justify-center items-center px-4">
+        <Card className="max-w-md w-full p-8 text-center bg-[#FFFFFF] border-[#E7E3DA]">
+          <AlertCircle className="w-12 h-12 text-[#C45C55] mx-auto mb-4" />
+          <h2 className="text-xl font-bold text-[#292720] mb-2">Error Loading Form</h2>
+          <p className="text-sm text-[#68665F] mb-6">{error || 'Form could not be found.'}</p>
           <Link to={`/forms/${formId}/builder`}>
             <Button className="w-full font-semibold">Back to Form Studio</Button>
           </Link>
@@ -783,15 +783,15 @@ const FormPreview = () => {
   };
 
   return (
-    <div className="h-dvh max-h-dvh w-full flex flex-col overflow-hidden bg-[#0B1220]">
+    <div className="h-dvh max-h-dvh w-full flex flex-col overflow-hidden bg-[#F7F5F0]">
       {/* TWO-LEVEL RESPONSIVE STUDIO TOOLBAR */}
-      <header className="bg-[#101A2B] text-[#F4F7FB] border-b border-[#29374A] shrink-0 z-30 shadow-md">
+      <header className="bg-[#F1EFE9] text-[#292720] border-b border-[#E7E3DA] shrink-0 z-30 shadow-md">
         {/* ROW 1: Back Navigation, Form Title, Mode Indicator & Mobile More Menu */}
-        <div className="px-3 sm:px-5 lg:px-6 py-2.5 flex items-center justify-between gap-2.5 sm:gap-4 border-b border-white/10">
+        <div className="px-3 sm:px-5 lg:px-6 py-2.5 flex items-center justify-between gap-2.5 sm:gap-4 border-b border-[#E7E3DA]">
           <div className="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
             <Link
               to={`/forms/${formId}/builder`}
-              className="h-9 px-2.5 sm:px-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-semibold text-slate-200 hover:text-white inline-flex items-center gap-1.5 transition-colors shrink-0"
+              className="h-9 px-2.5 sm:px-3.5 rounded-xl bg-white hover:bg-[#F7F5F0] border border-[#D8D2C7] text-xs font-semibold text-[#292720] inline-flex items-center gap-1.5 transition-colors shrink-0"
               title="Back to Studio"
             >
               <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
@@ -799,11 +799,11 @@ const FormPreview = () => {
               <span className="sm:hidden">Studio</span>
             </Link>
 
-            <div className="h-4 w-px bg-white/15 hidden sm:block shrink-0" />
+            <div className="h-4 w-px bg-[#D8D2C7] hidden sm:block shrink-0" />
 
             <h1
               title={form?.title || 'Form Preview'}
-              className="font-bold text-xs sm:text-sm lg:text-[15px] text-white truncate min-w-0 flex-1"
+              className="font-bold text-xs sm:text-sm lg:text-[15px] text-[#292720] truncate min-w-0 flex-1"
             >
               {form?.title || 'Form Preview'}
             </h1>
@@ -814,13 +814,13 @@ const FormPreview = () => {
             <span
               className={`hidden sm:inline-flex items-center gap-1.5 text-[11px] py-1 px-3 rounded-full font-semibold border transition-colors ${
                 viewMode === 'edit'
-                  ? 'bg-[#45CDBB]/12 text-[#45CDBB] border-[#45CDBB]/30'
-                  : 'bg-[#1B293B] text-[#F4F7FB] border-[#29374A]'
+                  ? 'bg-[#D97757]/12 text-[#D97757] border-[#D97757]/30'
+                  : 'bg-[#F1EFE9] text-[#292720] border-[#E7E3DA]'
               }`}
             >
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
-                  viewMode === 'edit' ? 'bg-[#45CDBB]' : 'bg-[#35C98A]'
+                  viewMode === 'edit' ? 'bg-[#D97757]' : 'bg-[#368467]'
                 }`}
               />
               {viewMode === 'edit' ? 'Edit Mode' : 'Preview Mode'}
@@ -834,11 +834,11 @@ const FormPreview = () => {
                     type="button"
                     aria-label="More actions"
                     title="Theme & Form Actions"
-                    className="relative h-9 w-9 rounded-xl bg-[#1B293B] hover:bg-[#29374A] border border-[#29374A] text-[#F4F7FB] inline-flex items-center justify-center transition-colors cursor-pointer"
+                    className="relative h-9 w-9 rounded-xl bg-[#F1EFE9] hover:bg-[#E7E3DA] border border-[#E7E3DA] text-[#292720] inline-flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <MoreHorizontal className="h-4 w-4" />
                     {(hasUnsavedChanges || hasFormChanges) && (
-                      <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#45CDBB] ring-2 ring-[#101A2B]" />
+                      <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#D97757] ring-2 ring-[#F1EFE9]" />
                     )}
                   </button>
                 </DropdownMenuTrigger>
@@ -848,11 +848,11 @@ const FormPreview = () => {
                     className="justify-between font-semibold"
                   >
                     <span className="flex items-center gap-2">
-                      <Palette className="h-4 w-4 text-[#45CDBB]" />
+                      <Palette className="h-4 w-4 text-[#D97757]" />
                       <span>{themeSidebarOpen ? 'Hide Theme Settings' : 'Theme Settings'}</span>
                     </span>
                     {currentPreset !== 'minimal' && (
-                      <span className="h-2 w-2 rounded-full bg-[#35C98A]" />
+                      <span className="h-2 w-2 rounded-full bg-[#368467]" />
                     )}
                   </DropdownMenuItem>
 
@@ -867,14 +867,14 @@ const FormPreview = () => {
                   >
                     <span className="flex items-center gap-2">
                       {savingTheme ? (
-                        <Loader2 className="h-4 w-4 animate-spin text-[#35C98A]" />
+                        <Loader2 className="h-4 w-4 animate-spin text-[#368467]" />
                       ) : (
-                        <Save className="h-4 w-4 text-[#35C98A]" />
+                        <Save className="h-4 w-4 text-[#368467]" />
                       )}
                       <span>{savingTheme ? 'Saving Theme...' : 'Save Theme'}</span>
                     </span>
                     {hasUnsavedChanges && (
-                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#35C98A]/15 text-[#35C98A]">
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#368467]/15 text-[#368467]">
                         Unsaved
                       </span>
                     )}
@@ -885,7 +885,7 @@ const FormPreview = () => {
                   {viewMode === 'edit' ? (
                     <>
                       <DropdownMenuItem onClick={openAddFieldModal} className="font-semibold">
-                        <Plus className="h-4 w-4 mr-2 text-[#45CDBB]" />
+                        <Plus className="h-4 w-4 mr-2 text-[#D97757]" />
                         Add Field
                       </DropdownMenuItem>
                       <DropdownMenuItem
@@ -898,11 +898,11 @@ const FormPreview = () => {
                         }`}
                       >
                         <span className="flex items-center gap-2">
-                          <Save className="h-4 w-4 text-[#6D9EFF]" />
+                          <Save className="h-4 w-4 text-[#4D766B]" />
                           <span>{savingForm ? 'Saving Changes...' : 'Save Changes'}</span>
                         </span>
                         {hasFormChanges && (
-                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#E9B45B]/15 text-[#E9B45B]">
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#B98137]/15 text-[#B98137]">
                             Unsaved
                           </span>
                         )}
@@ -910,7 +910,7 @@ const FormPreview = () => {
                     </>
                   ) : (
                     <DropdownMenuItem onClick={handleResetAnswers} className="font-semibold">
-                      <RotateCcw className="h-4 w-4 mr-2 text-[#9AA9BC]" />
+                      <RotateCcw className="h-4 w-4 mr-2 text-[#68665F]" />
                       Clear Answers
                     </DropdownMenuItem>
                   )}
@@ -921,16 +921,16 @@ const FormPreview = () => {
         </div>
 
         {/* ROW 2: Mode Switcher, Device Selector, Primary Actions & Overflow Menu */}
-        <div className="px-3 sm:px-5 lg:px-6 py-2 bg-[#151F30] border-t border-[#29374A] flex items-center justify-between gap-2 sm:gap-3">
+        <div className="px-3 sm:px-5 lg:px-6 py-2 bg-[#FFFFFF] border-t border-[#E7E3DA] flex items-center justify-between gap-2 sm:gap-3">
           {/* Left: Preview / Edit Form Segmented Control */}
-          <div className="flex items-center bg-[#0B1220] p-1 rounded-xl border border-[#29374A] shrink-0">
+          <div className="flex items-center bg-[#F7F5F0] p-1 rounded-xl border border-[#E7E3DA] shrink-0">
             <button
               type="button"
               onClick={() => setViewMode('preview')}
               className={`h-8 px-2.5 sm:px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors duration-micro cursor-pointer ${
                 viewMode === 'preview'
-                  ? 'bg-[#1B293B] text-[#F4F7FB] border border-[#29374A]'
-                  : 'text-[#9AA9BC] hover:text-[#F4F7FB]'
+                  ? 'bg-[#F1EFE9] text-[#292720] border border-[#E7E3DA]'
+                  : 'text-[#68665F] hover:text-[#292720]'
               }`}
             >
               <Eye className="h-3.5 w-3.5 shrink-0" />
@@ -941,14 +941,14 @@ const FormPreview = () => {
               onClick={() => setViewMode('edit')}
               className={`h-8 px-2.5 sm:px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors duration-micro cursor-pointer ${
                 viewMode === 'edit'
-                  ? 'bg-[#45CDBB] text-[#0B1220]'
-                  : 'text-[#9AA9BC] hover:text-[#F4F7FB]'
+                  ? 'bg-[#D97757] text-white'
+                  : 'text-[#68665F] hover:text-[#292720]'
               }`}
             >
               <Edit className="h-3.5 w-3.5 shrink-0" />
               <span>Edit Form</span>
               {hasFormChanges && (
-                <span className="h-1.5 w-1.5 rounded-full bg-[#0B1220] animate-pulse" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#F7F5F0] animate-pulse" />
               )}
             </button>
           </div>
@@ -957,7 +957,7 @@ const FormPreview = () => {
           <div
             role="group"
             aria-label="Device preview selector"
-            className="flex items-center bg-[#0B1220] p-1 rounded-xl border border-[#29374A] shrink-0"
+            className="flex items-center bg-[#F7F5F0] p-1 rounded-xl border border-[#E7E3DA] shrink-0"
           >
             {[
               { id: 'desktop', label: 'Desktop', icon: Monitor },
@@ -976,8 +976,8 @@ const FormPreview = () => {
                   aria-pressed={isSelected}
                   className={`h-8 w-8 xl:w-auto xl:px-3 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-[#45CDBB] text-[#0B1220] shadow-xs font-bold'
-                      : 'text-slate-300 hover:text-white hover:bg-white/10'
+                      ? 'bg-[#D97757] text-white shadow-xs font-bold'
+                      : 'text-[#68665F] hover:text-[#292720] hover:bg-white/70'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -996,7 +996,7 @@ const FormPreview = () => {
                   variant="outline"
                   size="sm"
                   onClick={openAddFieldModal}
-                  className="h-9 px-3 rounded-xl text-xs font-semibold bg-white/10 border-white/20 text-white hover:bg-white/20 hover:text-white"
+                  className="h-9 px-3 rounded-xl text-xs font-semibold bg-white border-[#D8D2C7] text-[#292720] hover:bg-[#F7F5F0]"
                 >
                   <Plus className="h-3.5 w-3.5 mr-1.5" />
                   Add Field
@@ -1008,8 +1008,8 @@ const FormPreview = () => {
                   disabled={savingForm || !hasFormChanges}
                   className={`h-9 px-3.5 rounded-xl font-bold text-xs transition-colors duration-micro inline-flex items-center gap-1.5 ${
                     hasFormChanges
-                      ? 'bg-[#45CDBB] hover:bg-[#5EE0CE] text-[#0B1220]'
-                      : 'bg-[#1B293B] text-[#9AA9BC] border border-[#29374A] cursor-not-allowed'
+                      ? 'bg-[#D97757] hover:bg-[#C76546] text-white'
+                      : 'bg-[#F1EFE9] text-[#68665F] border border-[#E7E3DA] cursor-not-allowed'
                   }`}
                   title={hasFormChanges ? 'Save form details and field changes' : 'No unsaved field changes'}
                 >
@@ -1037,7 +1037,7 @@ const FormPreview = () => {
                 variant="ghost"
                 size="sm"
                 onClick={handleResetAnswers}
-                className="hidden lg:inline-flex h-9 px-3 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10"
+                className="hidden lg:inline-flex h-9 px-3 rounded-xl text-xs font-semibold text-[#68665F] hover:text-[#292720] hover:bg-white"
                 title="Clear test inputs"
               >
                 <RotateCcw className="h-3.5 w-3.5 mr-1.5" />
@@ -1045,7 +1045,7 @@ const FormPreview = () => {
               </Button>
             )}
 
-            <div className="hidden lg:block h-5 w-px bg-white/15 mx-0.5" />
+            <div className="hidden lg:block h-5 w-px bg-[#D8D2C7] mx-0.5" />
 
             {/* Save Theme Button (Tablet & Desktop) */}
             <Button
@@ -1054,8 +1054,8 @@ const FormPreview = () => {
               disabled={savingTheme || !hasUnsavedChanges}
               className={`h-9 px-3.5 rounded-xl font-semibold text-xs shadow-xs transition-all inline-flex items-center gap-1.5 ${
                 hasUnsavedChanges
-                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                  : 'bg-white/10 text-slate-300/60 border border-white/10 cursor-not-allowed hover:bg-white/10'
+                  ? 'bg-[#368467] hover:bg-[#2C6E56] text-white'
+                  : 'bg-white text-[#918E85] border border-[#E7E3DA] cursor-not-allowed hover:bg-white'
               }`}
               title={hasUnsavedChanges ? 'Save customized theme to database' : 'Theme is up to date'}
             >
@@ -1081,14 +1081,14 @@ const FormPreview = () => {
               onClick={() => setThemeSidebarOpen(!themeSidebarOpen)}
               className={`h-9 px-3.5 rounded-xl font-semibold text-xs transition-colors duration-micro inline-flex items-center gap-1.5 ${
                 themeSidebarOpen
-                  ? 'bg-[#45CDBB] text-[#0B1220] hover:bg-[#5EE0CE]'
-                  : 'bg-[#1B293B] text-[#F4F7FB] border border-[#29374A] hover:bg-[#29374A]'
+                  ? 'bg-[#D97757] text-white hover:bg-[#C76546]'
+                  : 'bg-[#F1EFE9] text-[#292720] border border-[#E7E3DA] hover:bg-[#E7E3DA]'
               }`}
             >
               <Palette className="h-3.5 w-3.5 text-current shrink-0" />
               <span>Theme Settings</span>
               {currentPreset !== 'minimal' && (
-                <span className="h-2 w-2 rounded-full bg-[#35C98A] animate-pulse" />
+                <span className="h-2 w-2 rounded-full bg-[#368467] animate-pulse" />
               )}
             </Button>
 
@@ -1100,11 +1100,11 @@ const FormPreview = () => {
                     type="button"
                     aria-label="More editor actions"
                     title="More actions"
-                    className="relative h-9 w-9 rounded-xl bg-[#1B293B] hover:bg-[#29374A] border border-[#29374A] text-[#F4F7FB] inline-flex items-center justify-center transition-colors cursor-pointer"
+                    className="relative h-9 w-9 rounded-xl bg-[#F1EFE9] hover:bg-[#E7E3DA] border border-[#E7E3DA] text-[#292720] inline-flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <MoreHorizontal className="h-4 w-4" />
                     {viewMode === 'edit' && hasFormChanges && (
-                      <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#45CDBB] ring-2 ring-[#101A2B]" />
+                      <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#D97757] ring-2 ring-[#F1EFE9]" />
                     )}
                   </button>
                 </DropdownMenuTrigger>
@@ -1112,7 +1112,7 @@ const FormPreview = () => {
                   {viewMode === 'edit' ? (
                     <>
                       <DropdownMenuItem onClick={openAddFieldModal} className="font-semibold">
-                        <Plus className="h-4 w-4 mr-2 text-[#45CDBB]" />
+                        <Plus className="h-4 w-4 mr-2 text-[#D97757]" />
                         Add Field
                       </DropdownMenuItem>
                       <DropdownMenuItem
@@ -1125,11 +1125,11 @@ const FormPreview = () => {
                         }`}
                       >
                         <span className="flex items-center gap-2">
-                          <Save className="h-4 w-4 text-[#6D9EFF]" />
+                          <Save className="h-4 w-4 text-[#4D766B]" />
                           <span>{savingForm ? 'Saving Changes...' : 'Save Changes'}</span>
                         </span>
                         {hasFormChanges && (
-                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#E9B45B]/15 text-[#E9B45B]">
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#B98137]/15 text-[#B98137]">
                             Unsaved
                           </span>
                         )}
@@ -1137,7 +1137,7 @@ const FormPreview = () => {
                     </>
                   ) : (
                     <DropdownMenuItem onClick={handleResetAnswers} className="font-semibold">
-                      <RotateCcw className="h-4 w-4 mr-2 text-[#9AA9BC]" />
+                      <RotateCcw className="h-4 w-4 mr-2 text-[#68665F]" />
                       Clear Answers
                     </DropdownMenuItem>
                   )}
@@ -1215,28 +1215,28 @@ const FormPreview = () => {
           <div
             className={`mx-auto transition-all duration-300 space-y-5 ${
               viewportMode === 'mobile'
-                ? 'max-w-sm rounded-3xl p-3 border-[5px] border-[#29374A] bg-[#101A2B]/60 shadow-2xl'
+                ? 'max-w-sm rounded-3xl p-3 border-[5px] border-[#E7E3DA] bg-[#F1EFE9]/60 shadow-2xl'
                 : viewportMode === 'tablet'
-                ? 'max-w-xl rounded-3xl p-4 border-[4px] border-[#29374A] bg-[#101A2B]/40 shadow-xl'
+                ? 'max-w-xl rounded-3xl p-4 border-[4px] border-[#E7E3DA] bg-[#F1EFE9]/40 shadow-xl'
                 : 'max-w-2xl'
             }`}
           >
             {viewportMode !== 'desktop' && (
-              <div className="flex items-center justify-between px-3 py-1.5 rounded-full bg-[#101A2B] border border-[#29374A] text-[#F4F7FB] text-[11px] font-semibold">
+              <div className="flex items-center justify-between px-3 py-1.5 rounded-full bg-[#F1EFE9] border border-[#E7E3DA] text-[#292720] text-[11px] font-semibold">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#45CDBB]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#D97757]" />
                   {viewportMode === 'mobile' ? 'Mobile Device Frame' : 'Tablet Device Frame'}
                 </span>
-                <span className="font-mono text-[#45CDBB]">
+                <span className="font-mono text-[#D97757]">
                   {viewportMode === 'mobile' ? '390px' : '768px'}
                 </span>
               </div>
             )}
             {/* EDIT MODE INFORMATIONAL BANNER */}
             {viewMode === 'edit' && (
-              <div className="p-3.5 rounded-xl border border-[#45CDBB]/30 bg-[#151F30] text-[#F4F7FB] text-xs flex items-center justify-between">
+              <div className="p-3.5 rounded-xl border border-[#D97757]/30 bg-[#FFFFFF] text-[#292720] text-xs flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-[#45CDBB] animate-pulse shrink-0" />
+                  <span className="h-2 w-2 rounded-full bg-[#D97757] animate-pulse shrink-0" />
                   <span className="font-semibold">
                     Edit Mode active: Reorder, configure, or add questions directly in this preview.
                   </span>
@@ -1488,7 +1488,7 @@ const FormPreview = () => {
                             type="button"
                             onClick={() => openEditFieldModal(field)}
                             title="Edit field settings"
-                            className="p-1 rounded-lg text-[#45CDBB] hover:text-[#5EE0CE] hover:bg-[#1B293B] transition flex items-center gap-1 px-1.5 text-xs font-semibold"
+                            className="p-1 rounded-lg text-[#D97757] hover:text-[#C76546] hover:bg-[#F1EFE9] transition flex items-center gap-1 px-1.5 text-xs font-semibold"
                           >
                             <Edit className="w-3.5 h-3.5" />
                             <span className="hidden sm:inline">Edit</span>
@@ -1945,8 +1945,8 @@ const FormPreview = () => {
                       disabled={savingForm || !hasFormChanges}
                       className={`h-10 px-5 text-xs font-bold transition-colors duration-micro flex items-center gap-1.5 ${
                         hasFormChanges
-                          ? 'bg-[#45CDBB] hover:bg-[#5EE0CE] text-[#0B1220]'
-                          : 'bg-[#1B293B] text-[#9AA9BC] border border-[#29374A] cursor-not-allowed'
+                          ? 'bg-[#D97757] hover:bg-[#C76546] text-white'
+                          : 'bg-[#F1EFE9] text-[#68665F] border border-[#E7E3DA] cursor-not-allowed'
                       }`}
                     >
                       {savingForm ? (
@@ -1994,8 +1994,8 @@ const FormPreview = () => {
       <Dialog open={editDetailsOpen} onOpenChange={setEditDetailsOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-[#F4F7FB] font-semibold">
-              <Pencil className="w-5 h-5 text-[#45CDBB]" />
+            <DialogTitle className="flex items-center gap-2 text-[#292720] font-semibold">
+              <Pencil className="w-5 h-5 text-[#D97757]" />
               <span>Edit Form Information</span>
             </DialogTitle>
             <DialogDescription>
@@ -2005,8 +2005,8 @@ const FormPreview = () => {
 
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <Label htmlFor="preview-edit-title" className="text-xs font-semibold text-[#F4F7FB]">
-                Form Title <span className="text-[#EF747B]">*</span>
+              <Label htmlFor="preview-edit-title" className="text-xs font-semibold text-[#292720]">
+                Form Title <span className="text-[#C45C55]">*</span>
               </Label>
               <Input
                 id="preview-edit-title"
@@ -2018,7 +2018,7 @@ const FormPreview = () => {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="preview-edit-desc" className="text-xs font-semibold text-[#F4F7FB]">
+              <Label htmlFor="preview-edit-desc" className="text-xs font-semibold text-[#292720]">
                 Form Description (Optional)
               </Label>
               <Textarea
@@ -2060,15 +2060,15 @@ const FormPreview = () => {
       <Dialog open={fieldModalOpen} onOpenChange={setFieldModalOpen}>
         <DialogContent className="max-w-lg max-h-[88vh] overflow-y-auto cf-scrollbar">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-[#F4F7FB] font-semibold">
+            <DialogTitle className="flex items-center gap-2 text-[#292720] font-semibold">
               {editingField ? (
                 <>
-                  <Edit className="w-5 h-5 text-[#45CDBB]" />
+                  <Edit className="w-5 h-5 text-[#D97757]" />
                   <span>Edit Question Field</span>
                 </>
               ) : (
                 <>
-                  <Plus className="w-5 h-5 text-[#45CDBB]" />
+                  <Plus className="w-5 h-5 text-[#D97757]" />
                   <span>Add New Question Field</span>
                 </>
               )}
@@ -2079,7 +2079,7 @@ const FormPreview = () => {
           </DialogHeader>
 
           {modalFieldError && (
-            <div className="p-3 bg-[#EF747B]/10 border border-[#EF747B]/30 text-[#EF747B] text-xs rounded-xl flex items-center gap-2">
+            <div className="p-3 bg-[#C45C55]/10 border border-[#C45C55]/30 text-[#C45C55] text-xs rounded-xl flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{modalFieldError}</span>
             </div>
@@ -2088,8 +2088,8 @@ const FormPreview = () => {
           <div className="space-y-4 py-2">
             {/* Field Label */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-[#F4F7FB]">
-                Question Label <span className="text-[#EF747B]">*</span>
+              <Label className="text-xs font-semibold text-[#292720]">
+                Question Label <span className="text-[#C45C55]">*</span>
               </Label>
               <Input
                 value={fieldLabel}
@@ -2102,7 +2102,7 @@ const FormPreview = () => {
             {/* Label Icon & Live Preview */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <Label className="text-xs font-semibold text-[#F4F7FB] flex items-center gap-1.5">
+                <Label className="text-xs font-semibold text-[#292720] flex items-center gap-1.5">
                   <span>Question Icon</span>
                   {(() => {
                     const IconComp = getFieldIconComponent({
@@ -2110,15 +2110,15 @@ const FormPreview = () => {
                       type: fieldType,
                       options: { icon: fieldCustomIcon },
                     });
-                    if (!IconComp) return <span className="text-[10px] text-[#9AA9BC] font-normal">(No icon)</span>;
+                    if (!IconComp) return <span className="text-[10px] text-[#68665F] font-normal">(No icon)</span>;
                     return (
-                      <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-[#45CDBB]/12 text-[#45CDBB] border border-[#45CDBB]/25">
+                      <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-[#D97757]/12 text-[#D97757] border border-[#D97757]/25">
                         <IconComp className="w-3.5 h-3.5" />
                       </span>
                     );
                   })()}
                 </Label>
-                <span className="text-[10px] text-[#9AA9BC]">Auto-detects from label</span>
+                <span className="text-[10px] text-[#68665F]">Auto-detects from label</span>
               </div>
               <Select
                 value={fieldCustomIcon}
@@ -2136,8 +2136,8 @@ const FormPreview = () => {
             {/* Field Input Type Grid */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <Label className="text-xs font-semibold text-[#F4F7FB]">Input Type</Label>
-                <span className="text-[11px] text-[#45CDBB] font-semibold">
+                <Label className="text-xs font-semibold text-[#292720]">Input Type</Label>
+                <span className="text-[11px] text-[#D97757] font-semibold">
                   {SUPPORTED_FIELD_TYPES.find((t) => t.value === fieldType)?.label}
                 </span>
               </div>
@@ -2152,18 +2152,18 @@ const FormPreview = () => {
                       onClick={() => setFieldType(t.value)}
                       className={`p-2.5 rounded-xl border text-left transition-colors duration-micro flex flex-col justify-between cursor-pointer ${
                         isSelected
-                          ? 'border-[#45CDBB] bg-[#45CDBB]/12 text-[#F4F7FB]'
-                          : 'border-[#29374A] bg-[#0B1220] text-[#F4F7FB] hover:bg-[#1B293B]'
+                          ? 'border-[#D97757] bg-[#D97757]/12 text-[#292720]'
+                          : 'border-[#E7E3DA] bg-[#F7F5F0] text-[#292720] hover:bg-[#F1EFE9]'
                       }`}
                     >
                       <div className="flex items-center justify-between w-full mb-1.5">
-                        <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-[#45CDBB]' : 'text-[#9AA9BC]'}`} />
-                        {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-[#45CDBB]" />}
+                        <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-[#D97757]' : 'text-[#68665F]'}`} />
+                        {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-[#D97757]" />}
                       </div>
-                      <span className="text-[11px] font-semibold leading-snug block text-[#F4F7FB]">
+                      <span className="text-[11px] font-semibold leading-snug block text-[#292720]">
                         {t.label}
                       </span>
-                      <span className="text-[10px] text-[#9AA9BC] block leading-tight mt-0.5">
+                      <span className="text-[10px] text-[#68665F] block leading-tight mt-0.5">
                         {t.desc}
                       </span>
                     </button>
@@ -2175,7 +2175,7 @@ const FormPreview = () => {
             {/* Placeholder (for non-choice & non-file) */}
             {!CHOICE_TYPES.includes(fieldType) && fieldType !== 'file' && (
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-[#F4F7FB]">
+                <Label className="text-xs font-semibold text-[#292720]">
                   {fieldType === 'date' ? 'Help Text / Description (Optional)' : 'Placeholder (Optional)'}
                 </Label>
                 <Input
@@ -2197,15 +2197,15 @@ const FormPreview = () => {
 
             {/* Choice Options Manager (select, radio, checkbox) */}
             {CHOICE_TYPES.includes(fieldType) && (
-              <div className="space-y-2 pt-2 border-t border-[#29374A]">
+              <div className="space-y-2 pt-2 border-t border-[#E7E3DA]">
                 <div className="flex items-center justify-between">
-                  <Label className="text-xs font-semibold text-[#F4F7FB]">Options / Choices</Label>
+                  <Label className="text-xs font-semibold text-[#292720]">Options / Choices</Label>
                   <Button
                     type="button"
                     size="sm"
                     variant="ghost"
                     onClick={() => setFieldOptions([...fieldOptions, `Option ${fieldOptions.length + 1}`])}
-                    className="h-8 text-xs text-[#45CDBB] hover:text-[#5EE0CE] hover:bg-[#45CDBB]/10 px-2.5 font-semibold"
+                    className="h-8 text-xs text-[#D97757] hover:text-[#C76546] hover:bg-[#D97757]/10 px-2.5 font-semibold"
                   >
                     <Plus className="w-3.5 h-3.5 mr-1" /> Add Option
                   </Button>
@@ -2227,7 +2227,7 @@ const FormPreview = () => {
                         <button
                           type="button"
                           onClick={() => setFieldOptions(fieldOptions.filter((_, idx) => idx !== i))}
-                          className="p-2 text-[#9AA9BC] hover:text-[#EF747B] rounded-lg hover:bg-[#EF747B]/10"
+                          className="p-2 text-[#68665F] hover:text-[#C45C55] rounded-lg hover:bg-[#C45C55]/10"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -2240,8 +2240,8 @@ const FormPreview = () => {
 
             {/* File Upload Configuration */}
             {fieldType === 'file' && (
-              <div className="space-y-3 pt-2 border-t border-[#29374A]">
-                <Label className="text-xs font-semibold text-[#F4F7FB] block">Allowed Extensions</Label>
+              <div className="space-y-3 pt-2 border-t border-[#E7E3DA]">
+                <Label className="text-xs font-semibold text-[#292720] block">Allowed Extensions</Label>
                 <div className="grid grid-cols-3 gap-2">
                   {AVAILABLE_EXTENSIONS.map((ext) => {
                     const isChecked = fieldAllowedExtensions.includes(ext);
@@ -2250,8 +2250,8 @@ const FormPreview = () => {
                         key={ext}
                         className={`flex items-center gap-2 p-2 rounded-xl border text-xs cursor-pointer transition-colors duration-micro ${
                           isChecked
-                            ? 'border-[#45CDBB] bg-[#45CDBB]/12 font-semibold text-[#F4F7FB]'
-                            : 'border-[#29374A] hover:bg-[#1B293B] text-[#9AA9BC]'
+                            ? 'border-[#D97757] bg-[#D97757]/12 font-semibold text-[#292720]'
+                            : 'border-[#E7E3DA] hover:bg-[#F1EFE9] text-[#68665F]'
                         }`}
                       >
                         <Checkbox
@@ -2272,7 +2272,7 @@ const FormPreview = () => {
                 </div>
 
                 <div className="space-y-1.5 pt-1">
-                  <Label className="text-xs font-semibold text-[#F4F7FB]">Max File Size (MB)</Label>
+                  <Label className="text-xs font-semibold text-[#292720]">Max File Size (MB)</Label>
                   <div className="flex gap-2">
                     {PRESET_FILE_SIZES.map((mb) => (
                       <button
@@ -2281,8 +2281,8 @@ const FormPreview = () => {
                         onClick={() => setFieldMaxFileSizeMB(mb)}
                         className={`flex-1 py-2 rounded-xl text-xs font-mono font-semibold border transition-colors duration-micro cursor-pointer ${
                           fieldMaxFileSizeMB === mb
-                            ? 'bg-[#45CDBB] text-[#0B1220] border-[#45CDBB]'
-                            : 'bg-[#0B1220] text-[#F4F7FB] border-[#29374A] hover:bg-[#1B293B]'
+                            ? 'bg-[#D97757] text-white border-[#D97757]'
+                            : 'bg-[#F7F5F0] text-[#292720] border-[#E7E3DA] hover:bg-[#F1EFE9]'
                         }`}
                       >
                         {mb} MB
@@ -2294,10 +2294,10 @@ const FormPreview = () => {
             )}
 
             {/* Required Question Toggle */}
-            <div className="pt-2 border-t border-[#29374A] flex items-center justify-between">
+            <div className="pt-2 border-t border-[#E7E3DA] flex items-center justify-between">
               <div>
-                <Label className="text-xs font-semibold text-[#F4F7FB] block">Required Question</Label>
-                <p className="text-[11px] text-[#9AA9BC]">Respondents cannot submit without answering</p>
+                <Label className="text-xs font-semibold text-[#292720] block">Required Question</Label>
+                <p className="text-[11px] text-[#68665F]">Respondents cannot submit without answering</p>
               </div>
               <Checkbox
                 checked={fieldRequired}
@@ -2339,7 +2339,7 @@ const FormPreview = () => {
               <span>Delete Field</span>
             </DialogTitle>
             <DialogDescription className="mt-2 text-sm leading-relaxed">
-              Are you sure you want to remove <strong className="text-[#F4F7FB] font-bold">"{fieldToDelete?.label}"</strong>?
+              Are you sure you want to remove <strong className="text-[#292720] font-bold">"{fieldToDelete?.label}"</strong>?
               This question will be deleted when you click Save Changes.
             </DialogDescription>
           </DialogHeader>

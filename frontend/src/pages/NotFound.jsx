@@ -8,20 +8,20 @@ const NotFound = () => {
   const { isAuthenticated } = useAuth();
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-[#0B1220] flex items-center justify-center p-6">
-      <div className="max-w-md w-full rounded-2xl border border-[#29374A] bg-[#151F30] p-8 sm:p-10 text-center space-y-5 shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
-        <div className="mx-auto w-14 h-14 rounded-2xl bg-[#45CDBB]/15 border border-[#45CDBB]/30 text-[#45CDBB] flex items-center justify-center">
+    <div className="min-h-[calc(100vh-4rem)] bg-[#F7F5F0] flex items-center justify-center p-6">
+      <div className="max-w-md w-full rounded-2xl border border-[#E7E3DA] bg-[#FFFFFF] p-8 sm:p-10 text-center space-y-5 shadow-[0_20px_50px_rgba(41,39,32,0.08)]">
+        <div className="mx-auto w-14 h-14 rounded-2xl bg-[#D97757]/15 border border-[#D97757]/30 text-[#D97757] flex items-center justify-center">
           <Compass className="w-7 h-7" />
         </div>
 
         <div className="space-y-2">
-          <span className="inline-block font-mono text-xs font-bold uppercase tracking-widest text-[#45CDBB]">
+          <span className="inline-block font-mono text-xs font-bold uppercase tracking-widest text-[#D97757]">
             Error 404
           </span>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#F4F7FB] tracking-tight">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#292720] tracking-tight">
             Page not found
           </h1>
-          <p className="text-xs sm:text-sm text-[#9AA9BC] leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#68665F] leading-relaxed">
             The CloudForms page or link you followed does not exist or may have been moved.
           </p>
         </div>

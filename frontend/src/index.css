@@ -4,84 +4,78 @@
 
 @layer base {
   :root {
-    /* CloudForms Phase 1 Design System Tokens */
-    --cf-bg: #0B1220;
-    --cf-sidebar: #101A2B;
-    --cf-surface: #151F30;
-    --cf-elevated: #1B293B;
-    --cf-border: #29374A;
-    --cf-text: #F4F7FB;
-    --cf-text-muted: #9AA9BC;
-    --cf-teal: #45CDBB;
-    --cf-teal-hover: #35B3A2;
-    --cf-blue: #6D9EFF;
-    --cf-success: #35C98A;
-    --cf-warning: #E9B45B;
-    --cf-danger: #EF747B;
+    /* CloudForms Warm-Light Editorial Design System */
+    --cf-bg: #F7F5F0;
+    --cf-sidebar: #F1EFE9;
+    --cf-surface: #FFFFFF;
+    --cf-elevated: #FFFFFF;
+    --cf-border: #E7E3DA;
+    --cf-border-strong: #D8D2C7;
+    --cf-text: #292720;
+    --cf-text-secondary: #68665F;
+    --cf-text-muted: #918E85;
+    --cf-primary: #D97757;
+    --cf-primary-hover: #C76546;
+    --cf-primary-soft: #F8E9E2;
+    --cf-secondary: #4D766B;
+    --cf-secondary-soft: #E8F0EB;
+    --cf-success: #368467;
+    --cf-warning: #B98137;
+    --cf-danger: #C45C55;
+    --cf-focus-ring: rgba(217, 119, 87, 0.28);
 
     /* Motion System Tokens */
     --cf-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
     --cf-dur-micro: 180ms;
     --cf-dur-panel: 280ms;
 
-    --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-    --background: 220 49% 8%;
-    --foreground: 214 44% 97%;
+    --background: 43 33% 95%;
+    --foreground: 44 13% 14%;
 
-    --card: 218 39% 14%;
-    --card-foreground: 214 44% 97%;
+    --card: 0 0% 100%;
+    --card-foreground: 44 13% 14%;
 
-    --popover: 213 37% 17%;
-    --popover-foreground: 214 44% 97%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 44 13% 14%;
 
-    /* Primary Brand Teal #45CDBB */
-    --primary: 172 58% 54%;
-    --primary-foreground: 220 49% 8%;
+    /* Primary Warm Terracotta #D97757 */
+    --primary: 15 63% 59%;
+    --primary-foreground: 0 0% 100%;
 
-    /* Secondary Elevated Graphite #1B293B */
-    --secondary: 213 37% 17%;
-    --secondary-foreground: 214 44% 97%;
+    /* Secondary Warm Stone #F1EFE9 */
+    --secondary: 45 20% 93%;
+    --secondary-foreground: 44 13% 14%;
 
-    --muted: 218 39% 14%;
-    --muted-foreground: 214 21% 67%;
+    --muted: 45 20% 93%;
+    --muted-foreground: 46 4% 39%;
 
-    /* Secondary Blue #6D9EFF */
-    --accent: 220 100% 71%;
-    --accent-foreground: 220 49% 8%;
+    /* Secondary Sage #4D766B */
+    --accent: 164 21% 38%;
+    --accent-foreground: 0 0% 100%;
 
-    /* Danger #EF747B */
-    --destructive: 357 80% 70%;
-    --destructive-foreground: 220 49% 8%;
+    /* Danger #C45C55 */
+    --destructive: 4 49% 55%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 215 29% 23%;
-    --input: 215 29% 23%;
-    --ring: 172 58% 54%;
+    --border: 42 22% 88%;
+    --input: 39 18% 81%;
+    --ring: 15 63% 59%;
 
     --radius: 0.625rem;
   }
 }
 
 select {
-  color-scheme: dark;
-}
-
-select[data-dark="false"],
-input[data-dark="false"],
-textarea[data-dark="false"] {
   color-scheme: light;
 }
 
 select option {
-  background-color: #151F30;
-  color: #F4F7FB;
-}
-
-select[data-dark="false"] option {
-  background-color: #ffffff;
-  color: #172033;
+  background-color: #FFFFFF;
+  color: #292720;
 }
 
 @layer base {
@@ -90,10 +84,10 @@ select[data-dark="false"] option {
   }
   html {
     scroll-behavior: smooth;
-    color-scheme: dark;
+    color-scheme: light;
   }
   body {
-    @apply bg-[#0B1220] text-[#F4F7FB] antialiased;
+    @apply bg-[#F7F5F0] text-[#292720] antialiased;
     font-family: var(--font-sans);
     font-feature-settings: "rlig" 1, "calt" 1;
   }
@@ -102,13 +96,13 @@ select[data-dark="false"] option {
     letter-spacing: -0.02em;
   }
   .cf-dot-grid {
-    background-color: #0B1220;
-    background-image: radial-gradient(rgba(154, 169, 188, 0.16) 1px, transparent 1px);
+    background-color: #F7F5F0;
+    background-image: radial-gradient(rgba(41, 39, 32, 0.11) 1px, transparent 1px);
     background-size: 18px 18px;
   }
   ::selection {
-    background-color: rgba(69, 205, 187, 0.24);
-    color: #F4F7FB;
+    background-color: rgba(217, 119, 87, 0.22);
+    color: #292720;
   }
 }
 
@@ -125,7 +119,7 @@ select[data-dark="false"] option {
 .cf-scrollbar,
 .cf-sidebar-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(154, 169, 188, 0.28) transparent;
+  scrollbar-color: rgba(104, 102, 95, 0.28) transparent;
 }
 
 .cf-scrollbar::-webkit-scrollbar,
@@ -142,13 +136,13 @@ select[data-dark="false"] option {
 
 .cf-scrollbar::-webkit-scrollbar-thumb,
 .cf-sidebar-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(154, 169, 188, 0.28);
+  background-color: rgba(104, 102, 95, 0.28);
   border-radius: 9999px;
 }
 
 .cf-scrollbar::-webkit-scrollbar-thumb:hover,
 .cf-sidebar-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(69, 205, 187, 0.45);
+  background-color: rgba(217, 119, 87, 0.55);
 }
 
 @keyframes cf-float-slow {

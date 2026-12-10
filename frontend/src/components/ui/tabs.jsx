@@ -25,7 +25,7 @@ const TabsList = React.forwardRef(({ className, ...props }, ref) => (
   <div
     ref={ref}
     className={cn(
-      'inline-flex flex-wrap min-h-10 items-center gap-1 rounded-lg bg-[#0B1220] p-1 text-[#9AA9BC] border border-[#29374A]',
+      'inline-flex flex-wrap min-h-10 items-center gap-1 rounded-[10px] bg-[#F1EFE9] p-1 text-[#68665F] border border-[#E7E3DA]',
       className
     )}
     {...props}
@@ -43,10 +43,10 @@ const TabsTrigger = React.forwardRef(({ className, value: triggerValue, children
       type="button"
       onClick={() => onValueChange(triggerValue)}
       className={cn(
-        'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition-all duration-micro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#45CDBB] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1220] disabled:pointer-events-none disabled:opacity-50 cursor-pointer',
+        'inline-flex items-center justify-center whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-micro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97757] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F7F5F0] disabled:pointer-events-none disabled:opacity-50 cursor-pointer',
         isActive
-          ? 'bg-[#1B293B] text-[#45CDBB] shadow-2xs font-semibold'
-          : 'text-[#9AA9BC] hover:text-[#F4F7FB] hover:bg-[#151F30]',
+          ? 'bg-white text-[#292720] shadow-2xs font-semibold border border-[#E7E3DA]'
+          : 'text-[#68665F] hover:text-[#292720] hover:bg-white/60',
         className
       )}
       {...props}
@@ -65,7 +65,7 @@ const TabsContent = React.forwardRef(({ className, value: contentValue, children
     <div
       ref={ref}
       className={cn(
-        'mt-4 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#45CDBB] focus-visible:ring-offset-2',
+        'mt-4 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97757] focus-visible:ring-offset-2',
         className
       )}
       {...props}

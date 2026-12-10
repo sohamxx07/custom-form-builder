@@ -64,10 +64,10 @@ const AdminRevenue = () => {
 
   const scopeBadgeColor =
     scope === 'live'
-      ? 'bg-[#35C98A]/12 text-[#35C98A] border-[#35C98A]/30'
+      ? 'bg-[#368467]/12 text-[#368467] border-[#368467]/30'
       : scope === 'test'
-      ? 'bg-[#E9B45B]/12 text-[#E9B45B] border-[#E9B45B]/30'
-      : 'bg-[#6D9EFF]/12 text-[#6D9EFF] border-[#6D9EFF]/30';
+      ? 'bg-[#B98137]/12 text-[#B98137] border-[#B98137]/30'
+      : 'bg-[#4D766B]/12 text-[#4D766B] border-[#4D766B]/30';
 
   return (
     <AdminShell
@@ -109,10 +109,10 @@ const AdminRevenue = () => {
           />
 
           {scope !== 'live' && (
-            <div className="rounded-xl border border-[#E9B45B]/30 bg-[#E9B45B]/10 px-4 py-3 flex items-start gap-3 text-xs text-[#F4F7FB]">
-              <AlertTriangle className="h-4 w-4 text-[#E9B45B] shrink-0 mt-0.5" />
-              <p className="text-[#9AA9BC] leading-relaxed">
-                <strong className="text-[#E9B45B]">
+            <div className="rounded-xl border border-[#B98137]/30 bg-[#B98137]/10 px-4 py-3 flex items-start gap-3 text-xs text-[#292720]">
+              <AlertTriangle className="h-4 w-4 text-[#B98137] shrink-0 mt-0.5" />
+              <p className="text-[#68665F] leading-relaxed">
+                <strong className="text-[#B98137]">
                   {scope === 'test'
                     ? 'Test & Synthetic Revenue View:'
                     : 'Combined Audit View (Non-Production Included):'}
@@ -194,16 +194,16 @@ const AdminRevenue = () => {
             }
           >
             {recentTransactions.length === 0 ? (
-              <p className="py-8 text-center text-xs text-[#9AA9BC]">
+              <p className="py-8 text-center text-xs text-[#68665F]">
                 {scope === 'live'
                   ? 'No verified live production transactions recorded yet.'
                   : 'No transactions recorded in this scope yet.'}
               </p>
             ) : (
               <>
-                <div className="hidden md:block overflow-x-auto rounded-xl border border-[#29374A]">
+                <div className="hidden md:block overflow-x-auto rounded-xl border border-[#E7E3DA]">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#0B1220] text-[#9AA9BC] border-b border-[#29374A]">
+                    <thead className="bg-[#F7F5F0] text-[#68665F] border-b border-[#E7E3DA]">
                       <tr>
                         <th className="py-2.5 px-3.5 font-semibold">Receipt</th>
                         <th className="py-2.5 px-3.5 font-semibold">User</th>
@@ -215,20 +215,20 @@ const AdminRevenue = () => {
                         <th className="py-2.5 px-3.5 font-semibold">Date</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#29374A]">
+                    <tbody className="divide-y divide-[#E7E3DA]">
                       {recentTransactions.map((tx) => (
-                        <tr key={tx.id} className="hover:bg-[#1B293B]/60 transition-colors duration-micro">
-                          <td className="py-2.5 px-3.5 font-mono font-semibold text-[#F4F7FB]">{tx.receiptNumber}</td>
+                        <tr key={tx.id} className="hover:bg-[#F1EFE9]/60 transition-colors duration-micro">
+                          <td className="py-2.5 px-3.5 font-mono font-semibold text-[#292720]">{tx.receiptNumber}</td>
                           <td className="py-2.5 px-3.5">
-                            <div className="font-medium text-[#F4F7FB]">{tx.user?.name || 'User'}</div>
-                            <div className="text-[11px] text-[#9AA9BC]">{tx.user?.email || '—'}</div>
+                            <div className="font-medium text-[#292720]">{tx.user?.name || 'User'}</div>
+                            <div className="text-[11px] text-[#68665F]">{tx.user?.email || '—'}</div>
                           </td>
-                          <td className="py-2.5 px-3.5 text-[#F4F7FB]">{tx.planName}</td>
+                          <td className="py-2.5 px-3.5 text-[#292720]">{tx.planName}</td>
                           <td className="py-2.5 px-3.5"><AdminStatusBadge status={tx.billingMethod} /></td>
                           <td className="py-2.5 px-3.5"><AdminEnvironmentBadge gatewayMode={tx.gatewayMode} /></td>
-                          <td className="py-2.5 px-3.5 font-mono font-bold text-[#F4F7FB] tabular-nums">{tx.formattedAmount}</td>
+                          <td className="py-2.5 px-3.5 font-mono font-bold text-[#292720] tabular-nums">{tx.formattedAmount}</td>
                           <td className="py-2.5 px-3.5"><AdminStatusBadge status={tx.status} /></td>
-                          <td className="py-2.5 px-3.5 text-[#9AA9BC]">{new Date(tx.createdAt).toLocaleDateString()}</td>
+                          <td className="py-2.5 px-3.5 text-[#68665F]">{new Date(tx.createdAt).toLocaleDateString()}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -240,14 +240,14 @@ const AdminRevenue = () => {
                   {recentTransactions.map((tx) => (
                     <div
                       key={tx.id}
-                      className="rounded-xl border border-[#29374A] bg-[#0B1220]/70 p-4 space-y-2.5 text-xs"
+                      className="rounded-xl border border-[#E7E3DA] bg-[#F7F5F0]/70 p-4 space-y-2.5 text-xs"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="font-mono font-semibold text-[#F4F7FB] truncate">{tx.receiptNumber}</p>
-                          <p className="text-[11px] text-[#9AA9BC] truncate">{tx.user?.name || 'User'} · {tx.planName}</p>
+                          <p className="font-mono font-semibold text-[#292720] truncate">{tx.receiptNumber}</p>
+                          <p className="text-[11px] text-[#68665F] truncate">{tx.user?.name || 'User'} · {tx.planName}</p>
                         </div>
-                        <span className="font-mono font-bold text-[#F4F7FB] shrink-0">{tx.formattedAmount}</span>
+                        <span className="font-mono font-bold text-[#292720] shrink-0">{tx.formattedAmount}</span>
                       </div>
                       <div className="flex items-center flex-wrap gap-1.5">
                         <AdminStatusBadge status={tx.status} />
