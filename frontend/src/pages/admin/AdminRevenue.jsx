@@ -64,21 +64,21 @@ const AdminRevenue = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <AdminStatCard
               label="Total Gross Collected Revenue"
-              value={r.formattedGrossCollected || '₹0.00'}
+              value={r.formattedGrossCollected || 'Ã¢â€šÂ¹0.00'}
               hint={`${p.totalSuccessfulPayments ?? 0} verified captured payments`}
               icon={IndianRupee}
               tone="emerald"
             />
             <AdminStatCard
               label="Refunded Payments (Adjustment)"
-              value={r.formattedRefundedAmount || '₹0.00'}
+              value={r.formattedRefundedAmount || 'Ã¢â€šÂ¹0.00'}
               hint={`${p.totalRefundedPayments ?? 0} refunded transactions excluded from gross`}
               icon={RotateCcw}
               tone="rose"
             />
             <AdminStatCard
               label="Net Collected Revenue"
-              value={r.formattedNetRevenue || '₹0.00'}
+              value={r.formattedNetRevenue || 'Ã¢â€šÂ¹0.00'}
               hint="Gross captured minus recorded refunds"
               icon={TrendingUp}
               tone="indigo"
@@ -88,41 +88,41 @@ const AdminRevenue = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <AdminStatCard
               label="Monthly Plan Revenue"
-              value={r.formattedMonthlyRevenue || '₹0.00'}
+              value={r.formattedMonthlyRevenue || 'Ã¢â€šÂ¹0.00'}
               hint="Captured Pro Monthly payments"
               icon={Calendar}
               tone="indigo"
             />
             <AdminStatCard
               label="Yearly Plan Revenue"
-              value={r.formattedYearlyRevenue || '₹0.00'}
+              value={r.formattedYearlyRevenue || 'Ã¢â€šÂ¹0.00'}
               hint="Captured Pro Yearly payments"
               icon={Calendar}
               tone="cyan"
             />
             <AdminStatCard
               label="Manual Renewal Revenue"
-              value={r.formattedManualRevenue || '₹0.00'}
+              value={r.formattedManualRevenue || 'Ã¢â€šÂ¹0.00'}
               hint={`${p.manualRenewalPurchases ?? 0} verified manual orders`}
               icon={CreditCard}
               tone="emerald"
             />
             <AdminStatCard
               label="AutoPay Revenue"
-              value={r.formattedAutopayRevenue || '₹0.00'}
+              value={r.formattedAutopayRevenue || 'Ã¢â€šÂ¹0.00'}
               hint={`${p.autopayCapturedPayments ?? 0} captured recurring payments`}
               icon={Repeat}
               tone="cyan"
             />
           </div>
 
-          <Card className="border-[#E3E7F0] bg-white shadow-card rounded-xl">
+          <Card className="border-white/[0.08] bg-[#141D33] shadow-[0_1px_3px_rgba(16,24,40,0.04)] rounded-2xl">
             <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3">
               <div>
-                <CardTitle className="text-base font-bold text-[#172033]">
+                <CardTitle className="text-base font-bold text-white">
                   Recent Transactions
                 </CardTitle>
-                <CardDescription className="text-xs text-[#68738A]">
+                <CardDescription className="text-xs text-[#94A3B8]">
                   Latest payments ordered chronologically. Pending and failed charges are never counted toward collected revenue.
                 </CardDescription>
               </div>
@@ -135,15 +135,15 @@ const AdminRevenue = () => {
             </CardHeader>
             <CardContent className="pt-0">
               {recentTransactions.length === 0 ? (
-                <p className="py-8 text-center text-xs text-[#68738A]">
+                <p className="py-8 text-center text-xs text-[#94A3B8]">
                   {scope === 'live'
                     ? 'No verified live production transactions recorded yet.'
                     : 'No transactions recorded in this scope yet.'}
                 </p>
               ) : (
-                <div className="overflow-x-auto rounded-lg border border-[#E3E7F0]">
+                <div className="overflow-x-auto rounded-lg border border-white/[0.08]">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#F5F6FA] text-[#68738A] border-b border-[#E3E7F0]">
+                    <thead className="bg-[#0B1120] text-[#94A3B8] border-b border-white/[0.08]">
                       <tr>
                         <th className="py-2.5 px-3 font-semibold">Receipt</th>
                         <th className="py-2.5 px-3 font-semibold">User</th>
@@ -155,20 +155,20 @@ const AdminRevenue = () => {
                         <th className="py-2.5 px-3 font-semibold">Date</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E3E7F0]/70">
+                    <tbody className="divide-y divide-white/[0.08]/70">
                       {recentTransactions.map((tx) => (
-                        <tr key={tx.id} className="hover:bg-[#F5F6FA]/80">
-                          <td className="py-2.5 px-3 font-mono font-semibold text-[#172033]">{tx.receiptNumber}</td>
+                        <tr key={tx.id} className="hover:bg-[#0B1120]/80">
+                          <td className="py-2.5 px-3 font-mono font-semibold text-white">{tx.receiptNumber}</td>
                           <td className="py-2.5 px-3">
-                            <div className="font-medium text-[#172033]">{tx.user?.name || 'User'}</div>
-                            <div className="text-[11px] text-[#68738A]">{tx.user?.email || '—'}</div>
+                            <div className="font-medium text-white">{tx.user?.name || 'User'}</div>
+                            <div className="text-[11px] text-[#94A3B8]">{tx.user?.email || 'Ã¢â‚¬â€'}</div>
                           </td>
-                          <td className="py-2.5 px-3 text-[#172033]">{tx.planName}</td>
+                          <td className="py-2.5 px-3 text-white">{tx.planName}</td>
                           <td className="py-2.5 px-3"><AdminStatusBadge status={tx.billingMethod} /></td>
                           <td className="py-2.5 px-3"><AdminEnvironmentBadge gatewayMode={tx.gatewayMode} /></td>
-                          <td className="py-2.5 px-3 font-bold text-[#172033] tabular-nums">{tx.formattedAmount}</td>
+                          <td className="py-2.5 px-3 font-bold text-white tabular-nums">{tx.formattedAmount}</td>
                           <td className="py-2.5 px-3"><AdminStatusBadge status={tx.status} /></td>
-                          <td className="py-2.5 px-3 text-[#68738A]">{new Date(tx.createdAt).toLocaleDateString()}</td>
+                          <td className="py-2.5 px-3 text-[#94A3B8]">{new Date(tx.createdAt).toLocaleDateString()}</td>
                         </tr>
                       ))}
                     </tbody>

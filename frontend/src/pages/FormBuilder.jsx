@@ -176,10 +176,24 @@ const FormBuilder = () => {
 
     try {
       const response = await api.post(`/forms/${formId}/publish`);
-      setForm(response.data.data);
+      const publishedForm = response.data.data;
+      setForm(publishedForm);
       const msg = response.data.message || 'Form published successfully!';
       setPublishSuccess(msg);
-      toast.success(msg);
+      if (publishedForm?.status === 'published') {
+        try {
+          if (!window.localStorage.getItem('cf_milestone_first_publish')) {
+            window.localStorage.setItem('cf_milestone_first_publish', '1');
+            toast.success('Milestone unlocked: Your first form is live! Share the public link to start collecting responses.');
+          } else {
+            toast.success(msg);
+          }
+        } catch {
+          toast.success(msg);
+        }
+      } else {
+        toast.success(msg);
+      }
     } catch (err) {
       const msg = err.response?.data?.message || 'Failed to publish form. Please try again.';
       setPublishError(msg);
@@ -469,11 +483,11 @@ const FormBuilder = () => {
     return (
       <WorkspaceShell activeFormId={formId}>
         <div className="min-h-[65vh] flex flex-col justify-center items-center px-4">
-          <div className="h-12 w-12 rounded-2xl bg-white border border-[#E3E7F0] shadow-card flex items-center justify-center mb-3">
+          <div className="h-12 w-12 rounded-2xl bg-[#141D33] border border-white/[0.08] shadow-card flex items-center justify-center mb-3">
             <Loader2 className="w-6 h-6 animate-spin text-[#635BDB]" />
           </div>
-          <p className="text-[#172033] text-sm font-semibold">Loading Form Studio...</p>
-          <p className="text-[#68738A] text-xs mt-1">Preparing your field workspace</p>
+          <p className="text-white text-sm font-semibold">Loading Form Studio...</p>
+          <p className="text-[#94A3B8] text-xs mt-1">Preparing your field workspace</p>
         </div>
       </WorkspaceShell>
     );
@@ -482,8 +496,8 @@ const FormBuilder = () => {
   if (error && !form) {
     return (
       <WorkspaceShell>
-        <div className="max-w-lg mx-auto my-12 bg-white rounded-2xl border border-[#E3E7F0] p-8 text-center shadow-card space-y-4">
-          <p className="text-base font-bold text-[#172033]">Unable to Load Form</p>
+        <div className="max-w-lg mx-auto my-12 bg-[#141D33] rounded-2xl border border-white/[0.08] p-8 text-center shadow-card space-y-4">
+          <p className="text-base font-bold text-white">Unable to Load Form</p>
           <p className="text-xs text-rose-600">{error}</p>
           <Link to="/dashboard">
             <Button variant="outline" size="sm">
@@ -498,170 +512,101 @@ const FormBuilder = () => {
 
   return (
     <WorkspaceShell
+      variant="studio"
+      pageTitle={form?.title || 'Form Studio'}
       activeFormId={formId}
       activeFormTitle={form?.title}
-      headerActions={
-        <div className="hidden md:flex items-center gap-2">
-          <Link to={`/forms/${formId}/responses`}>
-            <Button variant="outline" size="sm" className="h-9 text-xs font-semibold">
-              <BarChart3 className="h-3.5 w-3.5 mr-1.5 text-[#20B8C5]" />
-              Responses
-            </Button>
-          </Link>
-          <Button
-            size="sm"
-            variant={form?.status === 'published' ? 'success' : 'default'}
-            onClick={handlePublishForm}
-            disabled={publishing || fields.length === 0}
-            className="h-9 text-xs font-semibold"
-          >
-            {publishing ? (
-              <>
-                <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
-                Publishing...
-              </>
-            ) : form?.status === 'published' ? (
-              <>
-                <Rocket className="h-3.5 w-3.5 mr-1.5" />
-                Republish
-              </>
-            ) : (
-              <>
-                <Rocket className="h-3.5 w-3.5 mr-1.5" />
-                Publish Form
-              </>
-            )}
-          </Button>
-        </div>
-      }
     >
-      <div className="max-w-[1440px] mx-auto space-y-6">
-        {/* TOP STUDIO HEADER CARD */}
-        <div className="rounded-2xl overflow-hidden shadow-card border border-[#E3E7F0] bg-white">
-          <div className="relative overflow-hidden bg-[#14213D] px-6 py-5 sm:px-8 sm:py-6 text-white">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-20 -right-16 h-56 w-56 rounded-full blur-3xl opacity-35"
-              style={{ background: 'radial-gradient(circle, #635BDB 0%, transparent 70%)' }}
-            />
-            <div className="relative flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-              <div className="flex items-start gap-4 flex-1 min-w-0">
-                <div className="h-11 w-11 rounded-xl bg-white/10 border border-white/15 text-[#20B8C5] flex items-center justify-center shrink-0 mt-0.5">
-                  <SquarePen className="h-5 w-5" />
-                </div>
-                <div className="flex-1 min-w-0 space-y-1">
-                  <div className="flex items-center flex-wrap gap-2.5">
-                    <h1
-                      title={form?.title || 'Form Builder'}
-                      className="text-xl sm:text-2xl font-bold tracking-tight text-white leading-snug line-clamp-2 max-w-2xl"
-                    >
-                      {form?.title || 'Form Builder'}
-                    </h1>
-                    {form?.status === 'published' ? (
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 shrink-0">
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                        Published
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30 shrink-0">
-                        Draft
-                      </span>
-                    )}
-                  </div>
-                  <p
-                    title={form?.description || undefined}
-                    className="text-xs sm:text-sm text-slate-300 line-clamp-2 leading-relaxed max-w-2xl"
-                  >
-                    {form?.description ||
-                      'Create powerful forms with our easy-to-use interactive field studio'}
-                  </p>
-                </div>
-              </div>
-
-              {/* Hero Action Buttons */}
-              <div className="flex items-center flex-wrap gap-2 shrink-0">
-                <Link to={`/forms/${formId}/preview`}>
-                  <Button type="button" variant="secondary" size="sm" className="h-9 text-xs">
-                    <Eye className="h-3.5 w-3.5 text-[#635BDB]" />
-                    <span>Preview Form</span>
-                  </Button>
-                </Link>
-
-                <Link to={`/forms/${formId}/preview`}>
-                  <button
-                    type="button"
-                    className="h-9 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white inline-flex items-center gap-1.5 transition-all cursor-pointer"
-                  >
-                    <Palette className="h-3.5 w-3.5 text-[#20B8C5]" />
-                    <span>Theme Settings</span>
-                  </button>
-                </Link>
-
-                <Link to={`/forms/${formId}/edit`}>
-                  <button
-                    type="button"
-                    className="h-9 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white inline-flex items-center gap-1.5 transition-all cursor-pointer"
-                  >
-                    <Edit className="h-3.5 w-3.5 text-slate-200" />
-                    <span>Edit Info</span>
-                  </button>
-                </Link>
-
-                <Link to={`/forms/${formId}/responses`} className="md:hidden">
-                  <button
-                    type="button"
-                    className="h-9 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white inline-flex items-center gap-1.5 transition-all cursor-pointer"
-                  >
-                    <BarChart3 className="h-3.5 w-3.5 text-[#20B8C5]" />
-                    <span>Responses</span>
-                  </button>
-                </Link>
-
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={handlePublishForm}
-                  disabled={publishing || fields.length === 0}
-                  variant={form?.status === 'published' ? 'success' : 'default'}
-                  className="md:hidden h-9 text-xs"
-                >
-                  <Rocket className="h-3.5 w-3.5" />
-                  <span>{form?.status === 'published' ? 'Republish' : 'Publish Form'}</span>
-                </Button>
-              </div>
+      <div className="flex-1 min-h-0 flex flex-col">
+        {/* FLUSH STUDIO TOP TOOLBAR */}
+        <div className="bg-[#141D33] border-b border-white/[0.08] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <Link
+              to="/forms"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#94A3B8] hover:text-white px-2.5 py-1.5 rounded-lg hover:bg-[#0B1120] transition-colors shrink-0"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">My Forms</span>
+            </Link>
+            <div className="h-4 w-px bg-[#E3E7F0] hidden sm:block" />
+            <div className="flex items-center gap-2 min-w-0">
+              <h1
+                title={form?.title || 'Form Studio'}
+                className="text-sm sm:text-base font-bold text-white truncate max-w-[160px] sm:max-w-xs"
+              >
+                {form?.title || 'Form Studio'}
+              </h1>
+              {form?.status === 'published' ? (
+                <Badge variant="success" className="text-[10px] px-2 py-0 shrink-0">
+                  Published
+                </Badge>
+              ) : (
+                <Badge variant="warning" className="text-[10px] px-2 py-0 shrink-0">
+                  Draft
+                </Badge>
+              )}
+              <Link
+                to={`/forms/${formId}/edit`}
+                title="Edit Form Info"
+                className="p-1.5 rounded-md text-[#94A3B8] hover:text-[#635BDB] hover:bg-[#EEEAFE]/70 transition-colors shrink-0"
+              >
+                <Edit className="h-3.5 w-3.5" />
+              </Link>
             </div>
           </div>
 
-          {/* Published Public Share Strip */}
-          {form?.status === 'published' && form?.slug && (
-            <div className="px-6 sm:px-8 py-3 bg-[#E7F8FA]/80 border-t border-[#B9ECEF] flex flex-col md:flex-row md:items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 flex-1 min-w-0">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#117A84] shrink-0">
-                  Live Link
-                </span>
-                <div
-                  title={`${window.location.origin}/public/forms/${form.slug}`}
-                  className="bg-white border border-[#B9ECEF] rounded-xl px-3 py-2 text-xs font-mono text-[#172033] truncate select-all flex-1 min-w-0"
-                >
-                  {`${window.location.origin}/public/forms/${form.slug}`}
-                </div>
-              </div>
-              <div className="flex items-center flex-wrap gap-2 shrink-0">
+          {/* Center Studio Mode Switcher */}
+          <div className="hidden lg:flex items-center bg-[#0B1120] border border-white/[0.08] rounded-lg p-0.5 text-xs font-semibold">
+            <span className="px-3 py-1 rounded-md bg-[#141D33] text-[#635BDB] shadow-2xs">
+              Build
+            </span>
+            <Link
+              to={`/forms/${formId}/preview`}
+              className="px-3 py-1 rounded-md text-[#94A3B8] hover:text-white transition-colors inline-flex items-center gap-1.5"
+            >
+              <Palette className="h-3.5 w-3.5" />
+              <span>Preview &amp; Theme</span>
+            </Link>
+            <Link
+              to={`/forms/${formId}/responses`}
+              className="px-3 py-1 rounded-md text-[#94A3B8] hover:text-white transition-colors inline-flex items-center gap-1.5"
+            >
+              <BarChart3 className="h-3.5 w-3.5" />
+              <span>Responses</span>
+            </Link>
+          </div>
+
+          {/* Right Publish & Share Controls */}
+          <div className="flex items-center gap-2 shrink-0">
+            <span
+              aria-live="polite"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#0F172A] px-2.5 py-1 text-[11px] font-medium text-[#94A3B8]"
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  reordering || savingField ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'
+                }`}
+              />
+              {reordering || savingField ? 'Saving...' : 'Saved'}
+            </span>
+            {form?.status === 'published' && form?.slug && (
+              <>
                 <Button
+                  type="button"
                   variant="outline"
                   size="sm"
                   onClick={copyPublicLink}
-                  className="bg-white text-[#117A84] border-[#B9ECEF] hover:bg-[#E7F8FA] text-xs h-9 px-4 rounded-xl"
+                  className="h-8 px-2.5 text-xs"
                 >
                   {copiedLink ? (
                     <>
-                      <Check className="h-3.5 w-3.5 mr-1.5 text-emerald-600" />
-                      Copied!
+                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      <span className="hidden sm:inline">Copied</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="h-3.5 w-3.5 mr-1.5" />
-                      Copy Link
+                      <Copy className="h-3.5 w-3.5" />
+                      <span className="hidden sm:inline">Copy Link</span>
                     </>
                   )}
                 </Button>
@@ -669,200 +614,214 @@ const FormBuilder = () => {
                   href={`/public/forms/${form.slug}`}
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="hidden sm:inline-flex"
                 >
-                  <Button size="sm" variant="cyan" className="text-xs h-9 px-4 rounded-xl">
-                    <ExternalLink className="h-3.5 w-3.5 mr-1.5" />
-                    View Live
+                  <Button variant="outline" size="sm" className="h-8 px-2.5 text-xs">
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    <span>Live</span>
                   </Button>
                 </a>
-              </div>
-            </div>
-          )}
+              </>
+            )}
+
+            <Link to={`/forms/${formId}/preview`} className="lg:hidden">
+              <Button type="button" variant="outline" size="sm" className="h-8 px-2.5 text-xs">
+                <Eye className="h-3.5 w-3.5" />
+              </Button>
+            </Link>
+
+            <Button
+              type="button"
+              size="sm"
+              variant={form?.status === 'published' ? 'success' : 'default'}
+              onClick={handlePublishForm}
+              disabled={publishing || fields.length === 0}
+              className="h-8 px-3.5 text-xs font-semibold"
+            >
+              {publishing ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <span>Publishing...</span>
+                </>
+              ) : form?.status === 'published' ? (
+                <>
+                  <Rocket className="h-3.5 w-3.5" />
+                  <span>Republish</span>
+                </>
+              ) : (
+                <>
+                  <Rocket className="h-3.5 w-3.5" />
+                  <span>Publish Form</span>
+                </>
+              )}
+            </Button>
+          </div>
         </div>
 
-        {/* Publish Alerts */}
+        {/* Inline Publish Status Strips */}
         {publishSuccess && (
-          <div className="p-4 bg-[#ECFDF5] border border-[#16A36A]/30 text-[#14532D] rounded-2xl text-xs sm:text-sm flex items-center justify-between shadow-sm">
-            <div className="flex items-center space-x-2">
-              <Check className="h-4 w-4 text-[#16A36A] shrink-0" />
-              <span className="font-semibold">{publishSuccess}</span>
-            </div>
+          <div className="px-4 sm:px-6 py-2 bg-emerald-50 border-b border-emerald-200 text-emerald-800 text-xs flex items-center justify-between shrink-0">
+            <span className="flex items-center gap-2 font-semibold">
+              <Check className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+              {publishSuccess}
+            </span>
             <button
+              type="button"
               onClick={() => setPublishSuccess('')}
-              className="text-xs font-bold text-[#16A36A] hover:underline ml-4"
+              className="font-bold text-emerald-700 hover:underline cursor-pointer"
             >
               Dismiss
             </button>
           </div>
         )}
-
         {publishError && (
-          <div className="p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-2xl text-xs sm:text-sm flex items-center justify-between shadow-sm">
-            <span className="font-medium">⚠️ {publishError}</span>
+          <div className="px-4 sm:px-6 py-2 bg-rose-50 border-b border-rose-200 text-rose-700 text-xs flex items-center justify-between shrink-0">
+            <span className="font-medium">{publishError}</span>
             <button
+              type="button"
               onClick={() => setPublishError('')}
-              className="text-xs font-bold text-rose-600 hover:underline ml-4"
+              className="font-bold text-rose-600 hover:underline cursor-pointer"
             >
               Dismiss
             </button>
           </div>
         )}
 
-        {/* 3-ZONE STUDIO WORKSPACE: LEFT TOOLBOX + CENTRAL CANVAS + RIGHT PROPERTIES */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* ZONE 1: LEFT TOOLBOX — CATEGORIZED FIELD PALETTE */}
+        {/* FLUSH 3-PANE SPLIT WORKSPACE */}
+        <div className="flex-1 min-h-0 flex flex-col lg:flex-row lg:overflow-hidden">
+          {/* PANE 1: LEFT FIELD TOOLBOX */}
           <aside
             aria-label="Field Toolbox"
-            className="lg:col-span-4 xl:col-span-3 xl:sticky xl:top-20"
+            className="w-full lg:w-64 xl:w-[272px] bg-[#141D33] border-b lg:border-b-0 lg:border-r border-white/[0.08] flex flex-col shrink-0 min-h-0"
           >
-            <div className="rounded-2xl border border-[#E3E7F0] bg-[#FAFBFD] shadow-card flex flex-col overflow-hidden xl:max-h-[calc(100dvh-6.25rem)]">
-              <div className="px-4 py-3.5 border-b border-[#E3E7F0] bg-white flex items-center justify-between gap-2 shrink-0">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="h-8 w-8 rounded-lg bg-[#EEEAFE] text-[#635BDB] border border-[#DDD5FA] flex items-center justify-center shrink-0">
-                    <Sparkles className="h-4 w-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <h2 className="text-sm font-bold text-[#172033] leading-tight">
-                      Field Toolbox
-                    </h2>
-                    <p className="text-[11px] text-[#68738A] truncate">
-                      Pick an input component
-                    </p>
-                  </div>
-                </div>
-              </div>
+            <div className="px-4 py-3 border-b border-white/[0.08] flex items-center justify-between shrink-0">
+              <span className="text-xs font-bold uppercase tracking-wider text-white">
+                Field Library
+              </span>
+              <span className="text-[10px] font-semibold text-[#94A3B8]">
+                11 types
+              </span>
+            </div>
 
-              <div className="flex-auto min-h-0 overflow-y-auto cf-scrollbar p-3.5 space-y-4">
-                {FIELD_CATEGORIES.map((categoryName) => {
-                  const categoryFields = SUPPORTED_FIELD_TYPES.filter(
-                    (item) => item.category === categoryName
-                  );
-                  return (
-                    <div key={categoryName} className="space-y-2">
-                      <p className="px-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[#68738A]">
-                        {categoryName}
-                      </p>
-                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1.5">
-                        {categoryFields.map((t) => {
-                          const Icon = t.icon;
-                          const isSelected = type === t.value;
-                          return (
-                            <button
-                              key={t.value}
-                              type="button"
-                              onClick={() => {
-                                setType(t.value);
-                                if (!editingFieldId) {
-                                  setTimeout(() => labelInputRef.current?.focus({ preventScroll: true }), 50);
-                                }
-                              }}
-                              title={`${t.label} — ${t.desc}`}
-                              className={`p-2 rounded-xl border text-left transition-all duration-150 flex items-center gap-2.5 cursor-pointer min-w-0 ${
+            <div className="flex-1 min-h-0 overflow-y-auto cf-scrollbar p-3 space-y-4">
+              {FIELD_CATEGORIES.map((categoryName) => {
+                const categoryFields = SUPPORTED_FIELD_TYPES.filter(
+                  (item) => item.category === categoryName
+                );
+                return (
+                  <div key={categoryName} className="space-y-1">
+                    <p className="px-2 text-[10px] font-bold uppercase tracking-[0.1em] text-[#94A3B8] mb-1.5">
+                      {categoryName}
+                    </p>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1">
+                      {categoryFields.map((t) => {
+                        const Icon = t.icon;
+                        const isSelected = type === t.value;
+                        return (
+                          <button
+                            key={t.value}
+                            type="button"
+                            onClick={() => {
+                              setType(t.value);
+                              if (!editingFieldId) {
+                                setTimeout(() => labelInputRef.current?.focus({ preventScroll: true }), 50);
+                              }
+                            }}
+                            title={`${t.label} â€” ${t.desc}`}
+                            className={`px-2.5 py-2 rounded-lg text-left transition-colors flex items-center gap-2.5 cursor-pointer min-w-0 ${
+                              isSelected
+                                ? 'bg-[#EEEAFE] text-[#4B42B8] font-semibold'
+                                : 'text-white hover:bg-[#0B1120]'
+                            }`}
+                          >
+                            <span
+                              className={`h-7 w-7 rounded-md flex items-center justify-center shrink-0 transition-colors ${
                                 isSelected
-                                  ? 'border-[#635BDB] bg-[#EEEAFE] text-[#172033] shadow-xs ring-1 ring-[#635BDB]/70'
-                                  : 'border-[#E3E7F0] bg-white text-[#172033] hover:bg-[#F5F6FA] hover:border-[#635BDB]/45'
+                                  ? 'bg-[#635BDB] text-white'
+                                  : 'bg-[#0B1120] text-[#635BDB] border border-white/[0.08]'
                               }`}
                             >
-                              <div
-                                className={`h-7 w-7 rounded-lg flex items-center justify-center transition-colors shrink-0 ${
-                                  isSelected
-                                    ? 'bg-[#635BDB] text-white shadow-2xs'
-                                    : 'bg-[#EEEAFE] text-[#635BDB]'
-                                }`}
-                              >
-                                <Icon className="w-3.5 h-3.5" />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <span className="text-xs font-bold leading-tight block text-[#172033] truncate">
-                                  {t.label}
-                                </span>
-                                <span className="text-[10px] text-[#68738A] leading-tight mt-0.5 block truncate">
-                                  {t.desc}
-                                </span>
-                              </div>
-                              {isSelected && (
-                                <span className="h-2 w-2 rounded-full bg-[#20B8C5] shrink-0" />
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
+                              <Icon className="w-3.5 h-3.5" />
+                            </span>
+                            <div className="flex-1 min-w-0">
+                              <span className="text-xs font-semibold leading-tight block truncate">
+                                {t.label}
+                              </span>
+                              <span className="text-[10px] text-[#94A3B8] leading-tight block truncate">
+                                {t.desc}
+                              </span>
+                            </div>
+                          </button>
+                        );
+                      })}
                     </div>
-                  );
-                })}
-              </div>
+                  </div>
+                );
+              })}
             </div>
           </aside>
 
-          {/* ZONE 2: CENTRAL EDITING CANVAS — CONFIGURED FIELDS PAPER SHEET */}
+          {/* PANE 2: CENTRAL DOT-GRID CANVAS WITH COHESIVE PAPER FORM SHEET */}
           <section
             aria-label="Form Canvas"
-            className="lg:col-span-8 xl:col-span-5"
+            className="flex-1 min-w-0 min-h-0 overflow-y-auto cf-scrollbar cf-dot-grid p-4 sm:p-6 lg:p-8"
           >
-            <div className="rounded-2xl border border-[#E3E7F0] bg-white shadow-card flex flex-col overflow-hidden xl:max-h-[calc(100dvh-6.25rem)]">
-              {/* Sticky Canvas Header */}
-              <div className="px-4 py-3.5 sm:px-5 border-b border-[#E3E7F0] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white shrink-0">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="h-8 w-8 rounded-lg bg-[#E7F8FA] text-[#117A84] flex items-center justify-center border border-[#B9ECEF] shrink-0">
-                    <Layers className="h-4 w-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <h2 className="text-sm sm:text-base font-bold text-[#172033] leading-tight">
-                      Configured Fields ({fields.length})
-                    </h2>
-                    <p className="text-[11px] text-[#68738A]">
-                      Select any card to inspect or drag to reorder
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-                  {reordering ? (
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#EEEAFE] text-[#4B42B8] border border-[#DDD5FA]">
-                      <Loader2 className="h-3 w-3 animate-spin" />
-                      Saving order...
-                    </span>
-                  ) : fields.length > 1 ? (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-lg bg-[#F5F6FA] text-[#68738A] border border-[#E3E7F0]">
-                      <GripVertical className="h-3 w-3 text-[#635BDB]" />
-                      Drag / arrows
-                    </span>
-                  ) : null}
-                </div>
+            <div className="max-w-xl mx-auto space-y-4">
+              {/* Reorder Status Strip */}
+              <div className="flex items-center justify-between text-xs text-[#94A3B8] px-1">
+                <span className="font-semibold text-white">
+                  Form Sheet Â· {fields.length} {fields.length === 1 ? 'field' : 'fields'}
+                </span>
+                {reordering ? (
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#635BDB]">
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                    Saving order...
+                  </span>
+                ) : fields.length > 1 ? (
+                  <span className="inline-flex items-center gap-1 text-[11px]">
+                    <GripVertical className="h-3 w-3 text-[#635BDB]" />
+                    Drag or use arrows to reorder
+                  </span>
+                ) : null}
               </div>
 
-              {/* Dot-Grid Canvas Scroll Area */}
-              <div
-                className="flex-auto min-h-0 overflow-y-auto overflow-x-hidden overscroll-y-contain cf-scrollbar p-4 sm:p-5 space-y-3.5"
-                style={{
-                  backgroundColor: '#F5F6FA',
-                  backgroundImage: 'radial-gradient(#D5DCE9 1px, transparent 1px)',
-                  backgroundSize: '18px 18px',
-                }}
-              >
+              {/* COHESIVE PAPER FORM SHEET */}
+              <div className="bg-[#141D33] rounded-2xl border border-white/[0.08] shadow-card overflow-hidden">
+                {/* Sheet Top Accent & Title Header */}
+                <div className="h-1.5 w-full bg-gradient-to-r from-[#14213D] via-[#635BDB] to-[#20B8C5]" />
+                <div className="px-5 py-4 sm:px-6 border-b border-white/[0.08]">
+                  <h2 className="text-base sm:text-lg font-bold text-white truncate">
+                    {form?.title || 'Untitled Form'}
+                  </h2>
+                  <p className="text-xs text-[#94A3B8] mt-0.5 line-clamp-2">
+                    {form?.description || 'Click any field below to edit its label, rules, and validation.'}
+                  </p>
+                </div>
+
                 {fields.length === 0 ? (
-                  <div className="border-2 border-dashed border-[#DDD5FA] bg-white rounded-2xl p-8 sm:p-10 text-center space-y-3 shadow-xs">
-                    <div className="w-12 h-12 bg-[#EEEAFE] text-[#635BDB] rounded-2xl flex items-center justify-center mx-auto border border-[#DDD5FA]">
-                      <Sparkles className="h-6 w-6" />
+                  <div className="p-10 text-center space-y-3">
+                    <div className="w-11 h-11 bg-[#EEEAFE] text-[#635BDB] rounded-xl flex items-center justify-center mx-auto border border-[#DDD5FA]">
+                      <Sparkles className="h-5 w-5" />
                     </div>
-                    <h3 className="font-bold text-[#172033] text-base">
-                      No Fields Added Yet
+                    <h3 className="font-bold text-white text-sm">
+                      Your form canvas is empty
                     </h3>
-                    <p className="text-xs text-[#68738A] max-w-xs mx-auto leading-relaxed">
-                      Pick a field type from the <strong>Toolbox</strong> on the left and configure its label on the right.
+                    <p className="text-xs text-[#94A3B8] max-w-xs mx-auto leading-relaxed">
+                      Choose a field type from the <strong>Field Library</strong> on the left and configure its label in the inspector on the right.
                     </p>
                     <Button
                       type="button"
                       variant="secondary"
+                      size="sm"
                       onClick={focusAddField}
-                      className="mt-2 h-9 px-4 rounded-xl text-xs font-semibold"
+                      className="h-8 px-3.5 text-xs font-semibold"
                     >
-                      <Plus className="h-4 w-4 mr-1.5" />
+                      <Plus className="h-3.5 w-3.5 mr-1" />
                       Create First Field
                     </Button>
                   </div>
                 ) : (
-                  <div className="space-y-3.5">
+                  <div className="divide-y divide-white/[0.08]">
                     {fields.map((field, idx) => {
                       const isCurrentEditing = editingFieldId === field.id;
                       const isDragging = draggedIndex === idx;
@@ -880,69 +839,49 @@ const FormBuilder = () => {
                           onDragOver={(e) => canReorder && handleDragOver(e, idx)}
                           onDrop={() => canReorder && handleDrop(idx)}
                           onDragEnd={handleDragEnd}
-                          className={`group relative rounded-2xl border bg-white transition-all duration-150 ${
+                          onClick={() => startEditingField(field)}
+                          className={`group relative px-5 py-4 sm:px-6 transition-colors cursor-pointer ${
                             isCurrentEditing
-                              ? 'border-[#635BDB] ring-2 ring-[#635BDB]/20 shadow-md'
+                              ? 'bg-[#EEEAFE]/35 ring-2 ring-inset ring-[#635BDB]'
                               : isDragTarget
-                              ? 'border-[#20B8C5] border-dashed ring-2 ring-[#20B8C5]/25 bg-[#E7F8FA]/40'
-                              : 'border-[#E3E7F0] hover:border-[#635BDB]/50 shadow-2xs hover:shadow-card-hover'
-                          } ${isDragging ? 'opacity-50 scale-[0.99]' : ''}`}
+                              ? 'bg-[#E7F8FA]/60 outline-dashed outline-2 -outline-offset-2 outline-[#20B8C5]'
+                              : 'hover:bg-[#0F172A]'
+                          } ${isDragging ? 'opacity-50' : ''}`}
                         >
-                          {/* Left Accent Bar */}
-                          <div
-                            className={`absolute inset-y-0 left-0 w-1 rounded-l-2xl transition-colors ${
-                              isCurrentEditing
-                                ? 'bg-[#635BDB]'
-                                : 'bg-[#635BDB]/35 group-hover:bg-[#635BDB]'
-                            }`}
-                          />
-
-                          <div className="p-3.5 sm:p-4 pl-4 sm:pl-5 space-y-2.5">
-                            {/* Top Summary Row */}
-                            <div className="flex flex-wrap items-start justify-between gap-x-2.5 gap-y-2">
-                              <div className="flex items-start gap-2 flex-1 min-w-[175px]">
+                          <div className="space-y-2.5">
+                            {/* Field Row Header */}
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex items-start gap-2.5 min-w-0 flex-1">
                                 {canReorder && (
-                                  <Tooltip content="Drag card to reorder" side="right">
+                                  <Tooltip content="Drag to reorder" side="right">
                                     <span
-                                      className="mt-1.5 h-6 w-5 inline-flex items-center justify-center rounded-md text-[#68738A] hover:text-[#635BDB] hover:bg-[#EEEAFE] cursor-grab active:cursor-grabbing transition-colors shrink-0"
-                                      title="Drag card to reorder"
-                                      aria-label="Drag card to reorder"
+                                      onClick={(e) => e.stopPropagation()}
+                                      className="mt-0.5 h-5 w-4 inline-flex items-center justify-center text-[#94A0B8] hover:text-[#635BDB] cursor-grab active:cursor-grabbing shrink-0"
+                                      aria-label="Drag to reorder"
                                     >
                                       <GripVertical className="h-3.5 w-3.5" />
                                     </span>
                                   </Tooltip>
                                 )}
 
-                                <div className="h-8 w-8 rounded-lg bg-[#EEEAFE] text-[#635BDB] border border-[#DDD5FA] flex items-center justify-center shrink-0 mt-0.5">
-                                  {FieldIconComp ? (
-                                    <FieldIconComp className="w-3.5 h-3.5" />
-                                  ) : (
-                                    <Type className="w-3.5 h-3.5" />
-                                  )}
-                                </div>
-
-                                <div className="flex-1 min-w-0 space-y-1">
-                                  <h3
-                                    title={field.label}
-                                    className="text-sm font-bold text-[#172033] leading-snug line-clamp-2 [overflow-wrap:break-word]"
-                                  >
-                                    {field.label}
-                                  </h3>
-
+                                <div className="min-w-0 flex-1">
                                   <div className="flex items-center flex-wrap gap-1.5">
-                                    <span className="text-[10px] font-mono font-bold bg-[#EEEAFE] text-[#4B42B8] px-1.5 py-0.5 rounded shrink-0">
-                                      #{idx + 1}
-                                    </span>
-                                    <span className="text-[11px] text-[#68738A] font-medium">
-                                      {typeMeta.label || field.type}
+                                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-white">
+                                      {FieldIconComp && (
+                                        <FieldIconComp className="w-3.5 h-3.5 text-[#635BDB] shrink-0" />
+                                      )}
+                                      <span className="break-words">{field.label}</span>
                                     </span>
                                     {field.required && (
-                                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#E7F8FA] text-[#117A84] border border-[#B9ECEF] shrink-0">
-                                        Required
+                                      <span className="text-rose-500 font-bold text-xs" title="Required">
+                                        *
                                       </span>
                                     )}
+                                    <span className="text-[10px] font-mono text-[#94A3B8] bg-[#0B1120] border border-white/[0.08] px-1.5 py-0.2 rounded">
+                                      {typeMeta.label || field.type}
+                                    </span>
                                     {isCurrentEditing && (
-                                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#635BDB] text-white shrink-0">
+                                      <span className="text-[10px] font-bold px-2 py-0.2 rounded-full bg-[#635BDB] text-white">
                                         Editing
                                       </span>
                                     )}
@@ -950,37 +889,35 @@ const FormBuilder = () => {
                                 </div>
                               </div>
 
-                              {/* Action Controls */}
-                              <div className="flex items-center gap-1 shrink-0 ml-auto pt-0.5">
+                              {/* Inline Quick Action Controls */}
+                              <div className="flex items-center gap-1 shrink-0">
                                 {canReorder && (
-                                  <div className="h-7 inline-flex items-center border border-[#E3E7F0] rounded-lg bg-[#F5F6FA] p-0.5">
-                                    <Tooltip
-                                      content={idx === 0 ? 'First field' : 'Move field up'}
-                                      side={idx === 0 ? 'bottom' : 'top'}
-                                    >
+                                  <div className="h-7 inline-flex items-center border border-white/[0.08] rounded-md bg-[#141D33] p-0.5">
+                                    <Tooltip content={idx === 0 ? 'First field' : 'Move up'}>
                                       <button
                                         type="button"
-                                        onClick={() => moveFieldByStep(idx, -1)}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          moveFieldByStep(idx, -1);
+                                        }}
                                         disabled={idx === 0 || reordering}
-                                        title="Move field up"
                                         aria-label="Move field up"
-                                        className="h-6 w-6 inline-flex items-center justify-center text-[#68738A] hover:text-[#635BDB] disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed rounded hover:bg-white transition-colors"
+                                        className="h-6 w-6 inline-flex items-center justify-center text-[#94A3B8] hover:text-[#635BDB] disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed rounded hover:bg-[#0B1120]"
                                       >
                                         <ChevronUp className="h-3.5 w-3.5" />
                                       </button>
                                     </Tooltip>
                                     <div className="w-px h-3 bg-[#E3E7F0]" />
-                                    <Tooltip
-                                      content={idx === fields.length - 1 ? 'Last field' : 'Move field down'}
-                                      side={idx === 0 ? 'bottom' : 'top'}
-                                    >
+                                    <Tooltip content={idx === fields.length - 1 ? 'Last field' : 'Move down'}>
                                       <button
                                         type="button"
-                                        onClick={() => moveFieldByStep(idx, 1)}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          moveFieldByStep(idx, 1);
+                                        }}
                                         disabled={idx === fields.length - 1 || reordering}
-                                        title="Move field down"
                                         aria-label="Move field down"
-                                        className="h-6 w-6 inline-flex items-center justify-center text-[#68738A] hover:text-[#635BDB] disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed rounded hover:bg-white transition-colors"
+                                        className="h-6 w-6 inline-flex items-center justify-center text-[#94A3B8] hover:text-[#635BDB] disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed rounded hover:bg-[#0B1120]"
                                       >
                                         <ChevronDown className="h-3.5 w-3.5" />
                                       </button>
@@ -988,156 +925,127 @@ const FormBuilder = () => {
                                   </div>
                                 )}
 
-                                <Tooltip content="Edit in Properties">
-                                  <button
-                                    type="button"
-                                    onClick={() => startEditingField(field)}
-                                    className="h-7 px-2 rounded-lg border border-[#E3E7F0] bg-white hover:border-[#635BDB] hover:bg-[#EEEAFE]/70 text-[11px] font-semibold text-[#172033] hover:text-[#4B42B8] shadow-2xs transition-all inline-flex items-center gap-1 cursor-pointer"
-                                  >
-                                    <Edit className="h-3 w-3 text-[#635BDB]" />
-                                    <span>Edit</span>
-                                  </button>
-                                </Tooltip>
-
                                 <Tooltip content="Delete Field">
                                   <button
                                     type="button"
-                                    onClick={() => setFieldToDelete(field)}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setFieldToDelete(field);
+                                    }}
                                     aria-label={`Delete ${field.label}`}
-                                    className="h-7 w-7 rounded-lg border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-600 shadow-2xs transition-all inline-flex items-center justify-center cursor-pointer"
+                                    className="h-7 w-7 rounded-md border border-transparent hover:border-rose-200 hover:bg-rose-50 text-[#94A3B8] hover:text-rose-600 transition-colors inline-flex items-center justify-center cursor-pointer"
                                   >
-                                    <Trash2 className="h-3 w-3" />
+                                    <Trash2 className="h-3.5 w-3.5" />
                                   </button>
                                 </Tooltip>
                               </div>
                             </div>
 
-                            {/* Compact Live Field Preview */}
-                            <div className="bg-[#F5F6FA] p-2.5 rounded-xl border border-[#E3E7F0]">
+                            {/* Clean Live Input Preview inside the Sheet */}
+                            <div>
                               {field.type === 'text' && (
                                 <Input
                                   disabled
+                                  density="compact"
                                   placeholder={field.placeholder || 'Short text answer'}
-                                  className="h-8 text-xs bg-white text-[#68738A] cursor-not-allowed rounded-lg border-[#E3E7F0]"
+                                  className="bg-[#0F172A] text-[#94A3B8] cursor-pointer"
                                 />
                               )}
-
                               {field.type === 'pan' && (
                                 <div className="relative">
                                   <Input
                                     disabled
+                                    density="compact"
                                     placeholder={field.placeholder || 'e.g. ABCDE1234F'}
-                                    className="h-8 text-xs bg-white text-[#68738A] cursor-not-allowed rounded-lg border-[#E3E7F0] font-mono tracking-wider pl-8 uppercase"
+                                    className="bg-[#0F172A] text-[#94A3B8] font-mono tracking-wider pl-8 uppercase cursor-pointer"
                                   />
-                                  <CreditCard className="w-3.5 h-3.5 text-[#20B8C5] absolute left-2.5 top-2.5 pointer-events-none" />
+                                  <CreditCard className="w-3.5 h-3.5 text-[#20B8C5] absolute left-2.5 top-2 pointer-events-none" />
                                 </div>
                               )}
-
                               {field.type === 'aadhaar' && (
                                 <div className="relative">
                                   <Input
                                     disabled
+                                    density="compact"
                                     placeholder={field.placeholder || 'e.g. 2345 6789 0123'}
-                                    className="h-8 text-xs bg-white text-[#68738A] cursor-not-allowed rounded-lg border-[#E3E7F0] font-mono tracking-wider pl-8"
+                                    className="bg-[#0F172A] text-[#94A3B8] font-mono tracking-wider pl-8 cursor-pointer"
                                   />
-                                  <Fingerprint className="w-3.5 h-3.5 text-[#20B8C5] absolute left-2.5 top-2.5 pointer-events-none" />
+                                  <Fingerprint className="w-3.5 h-3.5 text-[#20B8C5] absolute left-2.5 top-2 pointer-events-none" />
                                 </div>
                               )}
-
                               {field.type === 'email' && (
                                 <Input
                                   disabled
+                                  density="compact"
                                   placeholder={field.placeholder || 'name@example.com'}
-                                  className="h-8 text-xs bg-white text-[#68738A] cursor-not-allowed rounded-lg border-[#E3E7F0]"
+                                  className="bg-[#0F172A] text-[#94A3B8] cursor-pointer"
                                 />
                               )}
-
                               {field.type === 'number' && (
                                 <Input
                                   disabled
+                                  density="compact"
                                   placeholder={field.placeholder || '0'}
-                                  className="h-8 text-xs bg-white text-[#68738A] cursor-not-allowed rounded-lg border-[#E3E7F0]"
+                                  className="bg-[#0F172A] text-[#94A3B8] cursor-pointer"
                                 />
                               )}
-
                               {field.type === 'date' && (
-                                <div className="flex items-center space-x-2 bg-white px-3 py-1.5 rounded-lg border border-[#E3E7F0] text-xs text-[#68738A]">
+                                <div className="h-8 flex items-center space-x-2 bg-[#0F172A] px-3 rounded-lg border border-white/12 text-xs text-[#94A3B8]">
                                   <CalendarDays className="w-3.5 h-3.5 text-[#635BDB]" />
-                                  <span>{field.placeholder || 'YYYY-MM-DD (Date Picker)'}</span>
+                                  <span>{field.placeholder || 'YYYY-MM-DD'}</span>
                                 </div>
                               )}
-
                               {field.type === 'textarea' && (
                                 <Textarea
                                   disabled
                                   rows={2}
                                   placeholder={field.placeholder || 'Multi-line paragraph answer...'}
-                                  className="min-h-[52px] text-xs bg-white text-[#68738A] cursor-not-allowed rounded-lg border-[#E3E7F0]"
+                                  className="min-h-[54px] text-xs bg-[#0F172A] text-[#94A3B8] cursor-pointer"
                                 />
                               )}
-
                               {field.type === 'select' && (
-                                <Select
-                                  disabled
-                                  className="h-8 text-xs bg-white text-[#68738A] cursor-not-allowed rounded-lg border-[#E3E7F0]"
-                                >
-                                  <option>-- Select an option ({(field.options || []).length} choices) --</option>
+                                <Select disabled density="compact" className="bg-[#0F172A] text-[#94A3B8]">
+                                  <option>Select an option ({(field.options || []).length} choices)</option>
                                   {Array.isArray(field.options) &&
-                                    field.options.map((opt, i) => (
-                                      <option key={i}>{opt}</option>
-                                    ))}
+                                    field.options.map((opt, i) => <option key={i}>{opt}</option>)}
                                 </Select>
                               )}
-
                               {field.type === 'radio' && (
                                 <div className="flex flex-wrap gap-1.5">
                                   {Array.isArray(field.options) &&
                                     field.options.map((opt, i) => (
-                                      <div
+                                      <span
                                         key={i}
-                                        className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg border border-[#E3E7F0] bg-white text-[11px] text-[#172033] max-w-full"
+                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-white/[0.08] bg-[#0F172A] text-[11px] text-white"
                                       >
-                                        <span className="h-3 w-3 rounded-full border border-[#635BDB] flex items-center justify-center shrink-0">
-                                          {i === 0 && (
-                                            <span className="h-1.5 w-1.5 rounded-full bg-[#635BDB]" />
-                                          )}
-                                        </span>
-                                        <span className="break-words min-w-0">{opt}</span>
-                                      </div>
+                                        <span className="h-2.5 w-2.5 rounded-full border border-[#635BDB]" />
+                                        {opt}
+                                      </span>
                                     ))}
                                 </div>
                               )}
-
                               {field.type === 'checkbox' && (
                                 <div className="flex flex-wrap gap-1.5">
                                   {Array.isArray(field.options) &&
                                     field.options.map((opt, i) => (
-                                      <div
+                                      <span
                                         key={i}
-                                        className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg border border-[#E3E7F0] bg-white text-[11px] text-[#172033] max-w-full"
+                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-white/[0.08] bg-[#0F172A] text-[11px] text-white"
                                       >
-                                        <span className="h-3 w-3 rounded border border-[#635BDB] flex items-center justify-center shrink-0">
-                                          {i === 0 && (
-                                            <Check className="h-2.5 w-2.5 text-[#635BDB]" />
-                                          )}
-                                        </span>
-                                        <span className="break-words min-w-0">{opt}</span>
-                                      </div>
+                                        <span className="h-2.5 w-2.5 rounded border border-[#635BDB]" />
+                                        {opt}
+                                      </span>
                                     ))}
                                 </div>
                               )}
-
                               {field.type === 'file' && (
-                                <div className="border border-dashed border-[#DDD5FA] rounded-lg p-2 flex flex-wrap items-center justify-between gap-2 bg-white text-[11px]">
-                                  <div className="flex items-center gap-1.5 text-[#172033] font-medium min-w-0">
+                                <div className="border border-dashed border-[#DDD5FA] rounded-lg px-3 py-2 flex items-center justify-between gap-2 bg-[#0F172A] text-[11px]">
+                                  <span className="flex items-center gap-1.5 text-white font-medium truncate">
                                     <Upload className="h-3.5 w-3.5 text-[#635BDB] shrink-0" />
-                                    <span className="break-words">
-                                      Allowed:{' '}
-                                      {(field.options?.allowedExtensions || ['PDF', 'JPG', 'PNG'])
-                                        .join(', ')
-                                        .toUpperCase()}
-                                    </span>
-                                  </div>
+                                    {(field.options?.allowedExtensions || ['PDF', 'JPG', 'PNG'])
+                                      .join(', ')
+                                      .toUpperCase()}
+                                  </span>
                                   <span className="text-[10px] font-bold text-[#635BDB] shrink-0">
                                     Max {field.options?.maxFileSizeMB || 5} MB
                                   </span>
@@ -1155,406 +1063,334 @@ const FormBuilder = () => {
                   <button
                     type="button"
                     onClick={focusAddField}
-                    className="w-full rounded-2xl border-2 border-dashed border-[#DDD5FA] hover:border-[#635BDB] bg-white/85 hover:bg-[#EEEAFE]/75 p-4 text-center transition-all group cursor-pointer"
+                    className="w-full py-3.5 border-t border-dashed border-[#DDD5FA] bg-[#0F172A] hover:bg-[#EEEAFE]/50 text-xs font-semibold text-[#635BDB] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
-                    <div className="h-8 w-8 rounded-full bg-[#635BDB] text-white flex items-center justify-center mx-auto mb-1.5 shadow-sm group-hover:scale-105 transition-transform">
-                      <Plus className="h-4 w-4" />
-                    </div>
-                    <p className="text-xs font-bold text-[#172033]">Add Another Field</p>
-                    <p className="text-[11px] text-[#68738A] mt-0.5">
-                      Select from Toolbox or edit properties on the right
-                    </p>
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Add Another Field</span>
                   </button>
                 )}
-
-                <div className="rounded-xl bg-[#EEEAFE]/90 border border-[#DDD5FA] px-3.5 py-2.5 flex items-center gap-2 text-[11px] text-[#172033]">
-                  <Lightbulb className="h-4 w-4 text-[#635BDB] shrink-0" />
-                  <span>
-                    <strong>Pro Tip:</strong> Drag field cards or use the arrow buttons to reorder questions.
-                  </span>
-                </div>
               </div>
             </div>
           </section>
 
-          {/* ZONE 3: RIGHT PROPERTIES PANEL — INSPECTOR & SAVE CTA */}
+          {/* PANE 3: RIGHT PROPERTIES INSPECTOR */}
           <aside
             aria-label="Field Properties Panel"
-            className="lg:col-span-12 xl:col-span-4 xl:sticky xl:top-20"
+            className="w-full lg:w-80 xl:w-[336px] bg-[#141D33] border-t lg:border-t-0 lg:border-l border-white/[0.08] flex flex-col shrink-0 min-h-0"
           >
-            <div className="rounded-2xl border border-[#E3E7F0] bg-white shadow-card flex flex-col overflow-hidden xl:max-h-[calc(100dvh-6.25rem)]">
-              {/* Fixed Inspector Header */}
-              <div className="px-4 py-3.5 sm:px-5 border-b border-[#E3E7F0] flex items-center justify-between gap-2 bg-[#F5F6FA] shrink-0">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="h-8 w-8 rounded-lg bg-[#14213D] text-[#20B8C5] flex items-center justify-center shrink-0">
-                    <SlidersHorizontal className="h-4 w-4" />
+            <div className="px-4 py-3 border-b border-white/[0.08] flex items-center justify-between gap-2 shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <SlidersHorizontal className="h-4 w-4 text-[#635BDB] shrink-0" />
+                <h2 className="text-xs font-bold uppercase tracking-wider text-white truncate">
+                  {editingFieldId ? 'Edit Field' : 'Field Properties'}
+                </h2>
+              </div>
+              {editingFieldId && (
+                <button
+                  type="button"
+                  onClick={resetFieldEditor}
+                  className="text-[11px] font-semibold text-[#635BDB] hover:underline cursor-pointer shrink-0"
+                >
+                  Cancel Edit
+                </button>
+              )}
+            </div>
+
+            <form onSubmit={handleSaveField} className="flex-1 min-h-0 flex flex-col">
+              <div
+                ref={leftPanelBodyRef}
+                className="flex-1 min-h-0 overflow-y-auto cf-scrollbar divide-y divide-white/[0.08]"
+              >
+                {fieldError && (
+                  <div className="p-3 bg-rose-50 text-rose-700 text-xs font-medium border-b border-rose-200">
+                    {fieldError}
                   </div>
-                  <div className="min-w-0">
-                    <h2 className="text-sm sm:text-base font-bold text-[#172033] leading-tight">
-                      {editingFieldId ? 'Edit Field' : 'Field Properties'}
-                    </h2>
-                    <p className="text-[11px] text-[#68738A] truncate">
-                      {editingFieldId
-                        ? 'Updating selected field settings'
-                        : 'Configure label, rules & validation'}
-                    </p>
-                  </div>
+                )}
+
+                {/* Section: Selected Type */}
+                <div className="p-4 flex items-center justify-between bg-[#0F172A]">
+                  <span className="text-[11px] font-semibold text-[#94A3B8]">Input Type</span>
+                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#EEEAFE] text-[#4B42B8]">
+                    {SUPPORTED_FIELD_TYPES.find((t) => t.value === type)?.label}
+                  </span>
                 </div>
 
-                {editingFieldId && (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={resetFieldEditor}
-                    className="h-8 text-[11px] px-3 rounded-lg font-semibold shrink-0"
-                  >
-                    Cancel Edit
-                  </Button>
-                )}
-              </div>
-
-              {/* Scrollable Inspector Body */}
-              <form onSubmit={handleSaveField} className="flex-auto min-h-0 flex flex-col">
-                <div
-                  ref={leftPanelBodyRef}
-                  className="flex-auto min-h-0 overflow-y-auto overflow-x-hidden overscroll-y-contain cf-scrollbar p-4 sm:p-5 space-y-4"
-                >
-                  {fieldError && (
-                    <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium rounded-xl flex items-start space-x-2">
-                      <span>⚠️</span>
-                      <span>{fieldError}</span>
+                {/* Section: Label & Icon */}
+                <div className="p-4 space-y-3.5">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="field-label" className="text-xs font-semibold text-white">
+                      Field Label <span className="text-rose-500">*</span>
+                    </Label>
+                    <div className="relative">
+                      <Input
+                        ref={labelInputRef}
+                        id="field-label"
+                        type="text"
+                        density="compact"
+                        maxLength={100}
+                        value={label}
+                        onChange={(e) => setLabel(e.target.value)}
+                        placeholder="e.g. Full Name"
+                        required
+                        className="pr-12"
+                      />
+                      <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono text-[#94A3B8] pointer-events-none">
+                        {label.length}/100
+                      </span>
                     </div>
-                  )}
-
-                  {/* Active Input Type Pill */}
-                  <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#EEEAFE]/75 border border-[#DDD5FA]">
-                    <span className="text-[11px] font-semibold text-[#4B42B8]">
-                      Selected Type
-                    </span>
-                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#635BDB] text-white">
-                      {SUPPORTED_FIELD_TYPES.find((t) => t.value === type)?.label}
-                    </span>
                   </div>
 
-                  {/* Section 1: Label & Icon */}
-                  <div className="space-y-3.5">
-                    <div className="space-y-1.5">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
                       <Label
-                        htmlFor="field-label"
-                        className="text-xs font-bold text-[#172033] flex items-center justify-between"
+                        htmlFor="field-icon-select"
+                        className="text-xs font-semibold text-white flex items-center gap-1.5"
                       >
-                        <span>
-                          Field Label <span className="text-rose-500">*</span>
-                        </span>
+                        <span>Field Icon</span>
+                        {LiveLabelIcon && <LiveLabelIcon className="w-3.5 h-3.5 text-[#635BDB]" />}
                       </Label>
-                      <div className="relative">
-                        <Input
-                          ref={labelInputRef}
-                          id="field-label"
-                          type="text"
-                          maxLength={100}
-                          value={label}
-                          onChange={(e) => setLabel(e.target.value)}
-                          placeholder="e.g. Full Name"
-                          required
-                          className="h-10 pr-14 text-sm bg-[#F5F6FA]"
-                        />
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-medium text-[#68738A] pointer-events-none">
-                          {label.length}/100
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between">
-                        <Label
-                          htmlFor="field-icon-select"
-                          className="text-xs font-bold text-[#172033] flex items-center gap-2"
-                        >
-                          <span>Field Icon</span>
-                          {LiveLabelIcon && (
-                            <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-[#EEEAFE] text-[#635BDB] border border-[#DDD5FA]">
-                              <LiveLabelIcon className="w-3 h-3" />
-                            </span>
-                          )}
-                        </Label>
-                        <button
-                          type="button"
-                          onClick={() => setCustomIcon('auto')}
-                          className="text-[11px] font-semibold text-[#635BDB] hover:underline cursor-pointer"
-                        >
-                          Auto-suggest
-                        </button>
-                      </div>
-
-                      <Select
-                        id="field-icon-select"
-                        value={customIcon}
-                        onChange={(e) => setCustomIcon(e.target.value)}
-                        className="h-10 text-xs bg-[#F5F6FA]"
-                      >
-                        {AVAILABLE_FIELD_ICONS.map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {item.label}
-                          </option>
-                        ))}
-                      </Select>
-                    </div>
-                  </div>
-
-                  {/* Section 2: Type-Specific Rules (Choice Options / File Upload) */}
-                  {CHOICE_TYPES.includes(type) && (
-                    <div className="space-y-2.5 bg-[#F5F6FA] p-3.5 rounded-xl border border-[#E3E7F0]">
-                      <div className="flex items-center justify-between">
-                        <Label className="text-xs font-bold text-[#172033]">
-                          Options List <span className="text-rose-500">*</span>
-                        </Label>
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          size="sm"
-                          onClick={addOption}
-                          className="h-7 text-[11px] px-2.5 rounded-lg font-semibold"
-                        >
-                          <Plus className="h-3 w-3 mr-1" /> Add
-                        </Button>
-                      </div>
-
-                      <div className="space-y-2">
-                        {options.map((opt, optIdx) => (
-                          <div key={optIdx} className="flex items-center space-x-2">
-                            <span className="text-xs font-mono font-semibold text-[#635BDB] w-5 text-center">
-                              {optIdx + 1}.
-                            </span>
-                            <Input
-                              type="text"
-                              value={opt}
-                              onChange={(e) => handleOptionChange(optIdx, e.target.value)}
-                              placeholder={`Option ${optIdx + 1}`}
-                              className="h-8 rounded-lg text-xs bg-white"
-                            />
-                            {options.length > 1 && (
-                              <button
-                                type="button"
-                                onClick={() => removeOption(optIdx)}
-                                className="h-8 w-8 shrink-0 inline-flex items-center justify-center text-[#68738A] hover:text-rose-600 rounded-lg hover:bg-rose-50 transition cursor-pointer"
-                                title="Remove Option"
-                                aria-label="Remove Option"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
-                              </button>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {type === 'file' && (
-                    <div className="space-y-3 bg-[#EEEAFE]/55 p-3.5 rounded-xl border border-[#DDD5FA]">
-                      <div className="flex items-center justify-between gap-2">
-                        <Label className="text-xs font-bold text-[#172033]">
-                          Allowed Extensions <span className="text-rose-500">*</span>
-                        </Label>
-                        <div className="flex items-center space-x-1">
-                          <button
-                            type="button"
-                            onClick={selectImagesOnly}
-                            className="text-[11px] font-semibold text-[#635BDB] px-2 py-0.5 rounded-lg hover:bg-white transition cursor-pointer"
-                          >
-                            Images Only
-                          </button>
-                          <span className="text-[#DDD5FA]">•</span>
-                          <button
-                            type="button"
-                            onClick={selectAllExtensions}
-                            className="text-[11px] font-semibold text-[#68738A] hover:text-[#172033] px-2 py-0.5 rounded-lg hover:bg-white transition cursor-pointer"
-                          >
-                            All
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-3 gap-1.5">
-                        {AVAILABLE_EXTENSIONS.map((ext) => {
-                          const isSelected = allowedExtensions.includes(ext);
-                          return (
-                            <button
-                              key={ext}
-                              type="button"
-                              onClick={() => toggleExtension(ext)}
-                              className={`py-1.5 px-1.5 rounded-lg text-[11px] font-bold border transition text-center cursor-pointer ${
-                                isSelected
-                                  ? 'bg-[#635BDB] text-white border-[#635BDB] shadow-xs'
-                                  : 'bg-white text-[#172033] border-[#E3E7F0] hover:bg-[#F5F6FA]'
-                              }`}
-                            >
-                              {isSelected ? '✓ ' : ''}.{ext.toLowerCase()}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      <div>
-                        <div className="flex items-center justify-between mb-1.5">
-                          <Label className="text-xs font-bold text-[#172033]">
-                            Max File Size (MB)
-                          </Label>
-                          <span className="text-xs font-bold text-[#635BDB]">
-                            {maxFileSizeMB} MB
-                          </span>
-                        </div>
-                        <div className="flex items-center space-x-1.5">
-                          {PRESET_FILE_SIZES.map((sz) => (
-                            <button
-                              key={sz}
-                              type="button"
-                              onClick={() => setMaxFileSizeMB(sz)}
-                              className={`flex-1 py-1.5 text-xs rounded-lg border font-semibold transition cursor-pointer ${
-                                Number(maxFileSizeMB) === sz
-                                  ? 'bg-[#635BDB] text-white border-[#635BDB]'
-                                  : 'bg-white text-[#172033] border-[#E3E7F0] hover:bg-[#F5F6FA]'
-                              }`}
-                            >
-                              {sz} MB
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Section 3: Required Toggle + Collapsible Advanced Options */}
-                  <div className="space-y-3 pt-1">
-                    <label
-                      htmlFor="required-toggle"
-                      className="flex items-center justify-between p-3 rounded-xl border border-[#E3E7F0] bg-[#F5F6FA] hover:border-[#635BDB]/50 transition-colors cursor-pointer"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <Checkbox
-                          id="required-toggle"
-                          checked={required}
-                          onChange={(e) => setRequired(e.target.checked)}
-                        />
-                        <div>
-                          <span className="text-xs font-bold text-[#172033] block">
-                            Mandatory / Required Field
-                          </span>
-                          <span className="text-[11px] text-[#68738A]">
-                            Respondents must fill before submitting
-                          </span>
-                        </div>
-                      </div>
-                      {required && (
-                        <Badge className="text-[10px] py-0 px-2">Required</Badge>
-                      )}
-                    </label>
-
-                    <div className="rounded-xl border border-[#E3E7F0] bg-[#F5F6FA]/70 overflow-hidden">
                       <button
                         type="button"
-                        onClick={() => setAdvancedOpen(!advancedOpen)}
-                        className="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-bold text-[#172033] hover:bg-[#EEEAFE]/50 transition-colors cursor-pointer"
+                        onClick={() => setCustomIcon('auto')}
+                        className="text-[11px] font-semibold text-[#635BDB] hover:underline cursor-pointer"
                       >
-                        <span className="flex items-center gap-2">
-                          <SlidersHorizontal className="h-3.5 w-3.5 text-[#635BDB]" />
-                          <span>Advanced Options</span>
-                          {placeholder && (
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#EEEAFE] text-[#4B42B8]">
-                              Configured
-                            </span>
-                          )}
-                        </span>
-                        {advancedOpen ? (
-                          <ChevronUp className="h-4 w-4 text-[#68738A]" />
-                        ) : (
-                          <ChevronDown className="h-4 w-4 text-[#68738A]" />
-                        )}
+                        Auto
                       </button>
-
-                      {advancedOpen && (
-                        <div className="p-3.5 pt-2 border-t border-[#E3E7F0] space-y-3 bg-white">
-                          {!CHOICE_TYPES.includes(type) && type !== 'file' && (
-                            <div className="space-y-1.5">
-                              <Label
-                                htmlFor="field-placeholder"
-                                className="text-xs font-semibold text-[#172033]"
-                              >
-                                {type === 'date'
-                                  ? 'Help Text / Description (Optional)'
-                                  : 'Placeholder Text (Optional)'}
-                              </Label>
-                              <Input
-                                id="field-placeholder"
-                                type="text"
-                                value={placeholder}
-                                onChange={(e) => setPlaceholder(e.target.value)}
-                                placeholder={
-                                  type === 'date'
-                                    ? 'e.g. Choose your date of birth'
-                                    : type === 'pan'
-                                    ? 'e.g. ABCDE1234F'
-                                    : type === 'aadhaar'
-                                    ? 'e.g. 2345 6789 0123'
-                                    : 'e.g. Enter your response...'
-                                }
-                                className="h-9 text-xs bg-[#F5F6FA]"
-                              />
-                            </div>
-                          )}
-
-                          {editingFieldId && (
-                            <div className="space-y-1.5">
-                              <Label
-                                htmlFor="field-sort-order"
-                                className="text-xs font-semibold text-[#172033]"
-                              >
-                                Display Position
-                              </Label>
-                              <Input
-                                id="field-sort-order"
-                                type="number"
-                                min={0}
-                                value={sortOrder}
-                                onChange={(e) => setSortOrder(e.target.value)}
-                                className="h-9 text-xs bg-[#F5F6FA]"
-                              />
-                            </div>
-                          )}
-                        </div>
-                      )}
                     </div>
+                    <Select
+                      id="field-icon-select"
+                      density="compact"
+                      value={customIcon}
+                      onChange={(e) => setCustomIcon(e.target.value)}
+                    >
+                      {AVAILABLE_FIELD_ICONS.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.label}
+                        </option>
+                      ))}
+                    </Select>
                   </div>
                 </div>
 
-                {/* Sticky Bottom Primary CTA */}
-                <div className="p-4 border-t border-[#E3E7F0] bg-[#F5F6FA]/90 shrink-0">
-                  <Button
-                    type="submit"
-                    disabled={submittingField}
-                    className="w-full h-11 rounded-xl font-bold text-sm"
+                {/* Section: Type-Specific Rules */}
+                {CHOICE_TYPES.includes(type) && (
+                  <div className="p-4 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-xs font-semibold text-white">
+                        Options List <span className="text-rose-500">*</span>
+                      </Label>
+                      <button
+                        type="button"
+                        onClick={addOption}
+                        className="text-[11px] font-semibold text-[#635BDB] hover:underline inline-flex items-center gap-0.5 cursor-pointer"
+                      >
+                        <Plus className="h-3 w-3" /> Add Option
+                      </button>
+                    </div>
+                    <div className="space-y-1.5">
+                      {options.map((opt, optIdx) => (
+                        <div key={optIdx} className="flex items-center gap-1.5">
+                          <span className="text-[11px] font-mono text-[#94A3B8] w-4 text-center">
+                            {optIdx + 1}.
+                          </span>
+                          <Input
+                            type="text"
+                            density="compact"
+                            value={opt}
+                            onChange={(e) => handleOptionChange(optIdx, e.target.value)}
+                            placeholder={`Option ${optIdx + 1}`}
+                          />
+                          {options.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => removeOption(optIdx)}
+                              className="h-8 w-8 shrink-0 inline-flex items-center justify-center text-[#94A3B8] hover:text-rose-600 rounded-md hover:bg-rose-50 cursor-pointer"
+                              aria-label="Remove Option"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {type === 'file' && (
+                  <div className="p-4 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-xs font-semibold text-white">
+                        Allowed Extensions <span className="text-rose-500">*</span>
+                      </Label>
+                      <div className="flex items-center gap-2 text-[11px]">
+                        <button
+                          type="button"
+                          onClick={selectImagesOnly}
+                          className="font-semibold text-[#635BDB] hover:underline cursor-pointer"
+                        >
+                          Images
+                        </button>
+                        <button
+                          type="button"
+                          onClick={selectAllExtensions}
+                          className="font-semibold text-[#94A3B8] hover:text-white cursor-pointer"
+                        >
+                          All
+                        </button>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {AVAILABLE_EXTENSIONS.map((ext) => {
+                        const isSelected = allowedExtensions.includes(ext);
+                        return (
+                          <button
+                            key={ext}
+                            type="button"
+                            onClick={() => toggleExtension(ext)}
+                            className={`py-1.5 px-1.5 rounded-md text-[11px] font-semibold border transition text-center cursor-pointer ${
+                              isSelected
+                                ? 'bg-[#635BDB] text-white border-[#635BDB]'
+                                : 'bg-[#141D33] text-white border-white/[0.08] hover:bg-[#0B1120]'
+                            }`}
+                          >
+                            .{ext.toLowerCase()}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <Label className="text-xs font-semibold text-white">Max File Size</Label>
+                        <span className="text-xs font-bold text-[#635BDB]">{maxFileSizeMB} MB</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        {PRESET_FILE_SIZES.map((sz) => (
+                          <button
+                            key={sz}
+                            type="button"
+                            onClick={() => setMaxFileSizeMB(sz)}
+                            className={`flex-1 py-1.5 text-[11px] rounded-md border font-semibold transition cursor-pointer ${
+                              Number(maxFileSizeMB) === sz
+                                ? 'bg-[#635BDB] text-white border-[#635BDB]'
+                                : 'bg-[#141D33] text-white border-white/[0.08] hover:bg-[#0B1120]'
+                            }`}
+                          >
+                            {sz} MB
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Section: Validation & Advanced */}
+                <div className="p-4 space-y-3">
+                  <label
+                    htmlFor="required-toggle"
+                    className="flex items-center justify-between gap-2 cursor-pointer"
                   >
-                    {submittingField ? (
-                      <>
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                        Saving Field...
-                      </>
-                    ) : editingFieldId ? (
-                      <>
-                        <Check className="h-4 w-4 mr-2" />
-                        Update Field
-                      </>
-                    ) : (
-                      <>
-                        <Plus className="h-4 w-4 mr-2" />
-                        Add Field to Form
-                      </>
+                    <div>
+                      <span className="text-xs font-semibold text-white block">
+                        Required Field
+                      </span>
+                      <span className="text-[11px] text-[#94A3B8]">
+                        Must be filled before submission
+                      </span>
+                    </div>
+                    <Checkbox
+                      id="required-toggle"
+                      checked={required}
+                      onChange={(e) => setRequired(e.target.checked)}
+                    />
+                  </label>
+
+                  <div className="pt-2 border-t border-white/[0.08]/70">
+                    <button
+                      type="button"
+                      onClick={() => setAdvancedOpen(!advancedOpen)}
+                      className="w-full py-1.5 flex items-center justify-between text-xs font-semibold text-white hover:text-[#635BDB] cursor-pointer"
+                    >
+                      <span>Advanced Options</span>
+                      {advancedOpen ? (
+                        <ChevronUp className="h-3.5 w-3.5 text-[#94A3B8]" />
+                      ) : (
+                        <ChevronDown className="h-3.5 w-3.5 text-[#94A3B8]" />
+                      )}
+                    </button>
+
+                    {advancedOpen && (
+                      <div className="pt-2.5 space-y-3">
+                        {!CHOICE_TYPES.includes(type) && type !== 'file' && (
+                          <div className="space-y-1">
+                            <Label htmlFor="field-placeholder" className="text-[11px] font-semibold text-[#94A3B8]">
+                              {type === 'date' ? 'Help Text' : 'Placeholder Text'}
+                            </Label>
+                            <Input
+                              id="field-placeholder"
+                              type="text"
+                              density="compact"
+                              value={placeholder}
+                              onChange={(e) => setPlaceholder(e.target.value)}
+                              placeholder={
+                                type === 'date'
+                                  ? 'e.g. Choose your date of birth'
+                                  : type === 'pan'
+                                  ? 'e.g. ABCDE1234F'
+                                  : type === 'aadhaar'
+                                  ? 'e.g. 2345 6789 0123'
+                                  : 'e.g. Enter your response...'
+                              }
+                            />
+                          </div>
+                        )}
+
+                        {editingFieldId && (
+                          <div className="space-y-1">
+                            <Label htmlFor="field-sort-order" className="text-[11px] font-semibold text-[#94A3B8]">
+                              Display Position
+                            </Label>
+                            <Input
+                              id="field-sort-order"
+                              type="number"
+                              density="compact"
+                              min={0}
+                              value={sortOrder}
+                              onChange={(e) => setSortOrder(e.target.value)}
+                            />
+                          </div>
+                        )}
+                      </div>
                     )}
-                  </Button>
+                  </div>
                 </div>
-              </form>
-            </div>
+              </div>
+
+              {/* Docked Primary Save CTA */}
+              <div className="p-3.5 border-t border-white/[0.08] bg-[#0F172A] shrink-0">
+                <Button
+                  type="submit"
+                  disabled={submittingField}
+                  className="w-full h-10 rounded-lg font-semibold text-xs"
+                >
+                  {submittingField ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
+                      Saving Field...
+                    </>
+                  ) : editingFieldId ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 mr-1.5" />
+                      Update Field
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="h-3.5 w-3.5 mr-1.5" />
+                      Add Field to Form
+                    </>
+                  )}
+                </Button>
+              </div>
+            </form>
           </aside>
         </div>
 
@@ -1568,7 +1404,7 @@ const FormBuilder = () => {
               </DialogTitle>
               <DialogDescription>
                 Are you sure you want to remove{' '}
-                <strong className="text-[#172033] font-semibold">
+                <strong className="text-white font-semibold">
                   "{fieldToDelete?.label}"
                 </strong>{' '}
                 from this form?

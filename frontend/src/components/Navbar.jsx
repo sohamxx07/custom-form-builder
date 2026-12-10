@@ -76,7 +76,7 @@ const Navbar = () => {
     : 'CF';
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-[#E3E7F0]/90 bg-white/85 backdrop-blur-xl shadow-2xs transition-colors">
+    <header className="sticky top-0 z-50 w-full border-b border-white/[0.08] bg-[#0A0F1E]/85 backdrop-blur-xl transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between gap-4">
           {/* Brand Logo & Name */}
@@ -85,7 +85,7 @@ const Navbar = () => {
               to={isAuthenticated ? '/dashboard' : '/'}
               className="flex items-center gap-2.5 transition-opacity hover:opacity-90 group shrink-0"
             >
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl overflow-hidden bg-[#EEEAFE] border border-[#DDD5FA] p-1 group-hover:scale-105 transition-transform">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl overflow-hidden bg-white/[0.08] border border-white/15 p-1 group-hover:scale-105 transition-transform">
                 <img
                   src="/logo.png"
                   alt="CloudForms Logo"
@@ -93,10 +93,10 @@ const Navbar = () => {
                 />
               </div>
               <div className="flex flex-col">
-                <span className="text-base sm:text-lg font-bold tracking-tight text-[#14213D] leading-none">
+                <span className="font-display text-base sm:text-lg font-bold tracking-tight text-white leading-none">
                   CloudForms
                 </span>
-                <span className="text-[10px] font-semibold text-[#635BDB] tracking-wide mt-0.5">
+                <span className="text-[10px] font-semibold text-[#20B8C5] tracking-wide mt-0.5">
                   Form Studio
                 </span>
               </div>
@@ -107,40 +107,40 @@ const Navbar = () => {
               <nav className="hidden md:flex items-center space-x-1" aria-label="Main navigation">
                 <Link
                   to="/#features"
-                  className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#635BDB]/40 ${
+                  className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C5]/40 ${
                     isLinkActive('/', '#features')
-                      ? 'bg-[#EEEAFE] text-[#4B42B8] font-semibold'
-                      : 'text-[#68738A] hover:text-[#172033] hover:bg-[#F5F6FA]'
+                      ? 'bg-white/[0.09] text-white font-semibold'
+                      : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
                   }`}
                 >
                   Features
                 </Link>
                 <Link
                   to="/#how-it-works"
-                  className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#635BDB]/40 ${
+                  className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C5]/40 ${
                     isLinkActive('/', '#how-it-works')
-                      ? 'bg-[#EEEAFE] text-[#4B42B8] font-semibold'
-                      : 'text-[#68738A] hover:text-[#172033] hover:bg-[#F5F6FA]'
+                      ? 'bg-white/[0.09] text-white font-semibold'
+                      : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
                   }`}
                 >
                   How It Works
                 </Link>
                 <Link
                   to="/pricing"
-                  className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#635BDB]/40 ${
+                  className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C5]/40 ${
                     location.pathname === '/pricing'
-                      ? 'bg-[#EEEAFE] text-[#4B42B8] font-semibold'
-                      : 'text-[#68738A] hover:text-[#172033] hover:bg-[#F5F6FA]'
+                      ? 'bg-white/[0.09] text-white font-semibold'
+                      : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
                   }`}
                 >
                   Pricing
                 </Link>
                 <Link
                   to="/#faq"
-                  className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#635BDB]/40 ${
+                  className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#20B8C5]/40 ${
                     isLinkActive('/', '#faq')
-                      ? 'bg-[#EEEAFE] text-[#4B42B8] font-semibold'
-                      : 'text-[#68738A] hover:text-[#172033] hover:bg-[#F5F6FA]'
+                      ? 'bg-white/[0.09] text-white font-semibold'
+                      : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
                   }`}
                 >
                   FAQ
@@ -282,7 +282,7 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="md:hidden p-2 rounded-lg text-[#172033] hover:bg-[#EEEAFE] focus:outline-none cursor-pointer"
+                className="md:hidden p-2 rounded-lg text-slate-200 hover:bg-white/10 focus:outline-none cursor-pointer"
                 aria-label="Toggle navigation menu"
               >
                 {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -294,20 +294,20 @@ const Navbar = () => {
 
       {/* Mobile Navigation Drawer / Menu */}
       {mobileMenuOpen && !isPublicForm && (
-        <div className="md:hidden border-t border-[#E3E7F0] bg-white px-4 pt-3 pb-6 space-y-1.5">
+        <div className="md:hidden border-t border-white/10 bg-[#0E1526] px-4 pt-3 pb-6 space-y-1.5">
           {!isAuthenticated ? (
             <>
               <Link
                 to="/#features"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#172033] hover:bg-[#EEEAFE]"
+                className="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/[0.08]"
               >
                 Features
               </Link>
               <Link
                 to="/#how-it-works"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#172033] hover:bg-[#EEEAFE]"
+                className="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/[0.08]"
               >
                 How It Works
               </Link>
@@ -316,8 +316,8 @@ const Navbar = () => {
                 onClick={() => setMobileMenuOpen(false)}
                 className={`block px-3.5 py-2.5 rounded-lg text-sm font-medium ${
                   location.pathname === '/pricing'
-                    ? 'bg-[#EEEAFE] text-[#4B42B8] font-semibold'
-                    : 'text-[#172033] hover:bg-[#EEEAFE]'
+                    ? 'bg-white/[0.1] text-white font-semibold'
+                    : 'text-slate-200 hover:bg-white/[0.08]'
                 }`}
               >
                 Pricing
@@ -325,11 +325,11 @@ const Navbar = () => {
               <Link
                 to="/#faq"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#172033] hover:bg-[#EEEAFE]"
+                className="block px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/[0.08]"
               >
                 FAQ
               </Link>
-              <div className="pt-3 border-t border-[#E3E7F0] flex flex-col gap-2">
+              <div className="pt-3 border-t border-white/10 flex flex-col gap-2">
                 <Link to="/login" onClick={() => setMobileMenuOpen(false)}>
                   <Button variant="outline" className="w-full">
                     Sign In

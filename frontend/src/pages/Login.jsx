@@ -86,73 +86,85 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 sm:p-6 lg:p-10 bg-[#F5F6FA]">
-      <div className="w-full max-w-4xl bg-white rounded-2xl border border-[#E3E7F0] shadow-brand-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-        {/* Left Side: Midnight Blue Brand Panel with Subtle Indigo-Cyan Glow */}
-        <div
-          className="lg:col-span-5 p-8 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden"
-          style={{
-            background: 'linear-gradient(155deg, #14213D 0%, #1C2D56 68%, #263E70 100%)',
-          }}
-        >
-          <div className="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-[#635BDB]/25 blur-3xl pointer-events-none" />
-          <div className="absolute -left-10 -bottom-12 w-40 h-40 rounded-full bg-[#20B8C5]/15 blur-3xl pointer-events-none" />
+    <div className="min-h-[calc(100vh-4rem)] bg-[#0A0F1E] text-[#F1F5F9] grid grid-cols-1 lg:grid-cols-12">
+      {/* Left Side: Full-Bleed Editorial Midnight Navy Canvas */}
+      <div
+        className="hidden lg:flex lg:col-span-5 p-10 xl:p-14 text-white flex-col justify-between relative overflow-hidden border-r border-white/[0.08]"
+        style={{
+          background: 'linear-gradient(155deg, #070B16 0%, #0E1526 60%, #141D33 100%)',
+        }}
+      >
+        <div className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-[#635BDB]/25 blur-3xl pointer-events-none" />
+        <div className="absolute -left-12 -bottom-16 w-56 h-56 rounded-full bg-[#20B8C5]/15 blur-3xl pointer-events-none" />
 
-          <div className="relative space-y-6">
-            <Link to="/" className="inline-flex items-center space-x-2.5">
-              <div className="h-9 w-9 rounded-xl bg-white flex items-center justify-center p-1 shadow-sm">
-                <img src="/logo.png" alt="CloudForms" className="h-full w-full object-contain" />
-              </div>
-              <span className="text-lg font-bold tracking-tight text-white">CloudForms</span>
-            </Link>
-
-            <div className="pt-2 space-y-2">
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight leading-snug">
-                Welcome back to your workspace.
-              </h1>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Sign in to create interactive forms, customize themes, inspect submissions, and export responses to Excel.
-              </p>
+        <div className="relative space-y-8">
+          <Link to="/" className="inline-flex items-center space-x-2.5">
+            <div className="h-9 w-9 rounded-xl bg-white flex items-center justify-center p-1 shadow-sm">
+              <img src="/logo.png" alt="CloudForms" className="h-full w-full object-contain" />
             </div>
+            <span className="font-display text-lg font-bold tracking-tight text-white">CloudForms</span>
+          </Link>
 
-            <div className="space-y-3 pt-2 text-xs sm:text-sm text-slate-200">
-              <div className="flex items-center space-x-2.5">
-                <CheckCircle2 className="h-4 w-4 text-[#20B8C5] shrink-0" />
+          <div className="space-y-3 max-w-sm">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#20B8C5]">
+              Creator Workspace
+            </p>
+            <h1 className="font-display text-3xl xl:text-4xl font-bold tracking-tight leading-[1.12]">
+              Welcome back to your workspace.
+            </h1>
+            <p className="text-sm text-slate-300 leading-relaxed">
+              Build validated forms in a 3-pane studio, publish instant links, and export clean Excel workbooks.
+            </p>
+          </div>
+
+          {/* Subtle Architectural Workspace Preview Card */}
+          <div className="rounded-2xl border border-white/15 bg-white/[0.05] backdrop-blur-sm p-5 space-y-3 max-w-sm">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold text-white">Workspace Readiness</span>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                Encrypted
+              </span>
+            </div>
+            <div className="space-y-2 text-xs text-slate-200">
+              <div className="flex items-center gap-2.5">
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#20B8C5] shrink-0" />
                 <span>Manage draft &amp; published forms</span>
               </div>
-              <div className="flex items-center space-x-2.5">
-                <CheckCircle2 className="h-4 w-4 text-[#20B8C5] shrink-0" />
+              <div className="flex items-center gap-2.5">
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#20B8C5] shrink-0" />
                 <span>Filter &amp; export responses as .xlsx</span>
               </div>
-              <div className="flex items-center space-x-2.5">
-                <CheckCircle2 className="h-4 w-4 text-[#20B8C5] shrink-0" />
+              <div className="flex items-center gap-2.5">
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#20B8C5] shrink-0" />
                 <span>Share instant public links with respondents</span>
               </div>
             </div>
           </div>
-
-          <div className="relative mt-8 pt-5 border-t border-white/10 space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#20B8C5]">
-              <ShieldCheck className="h-4 w-4" />
-              <span>Protected Workspace</span>
-            </div>
-            <p className="text-xs text-slate-300/85 leading-relaxed">
-              Secured with JWT sessions, Google reCAPTCHA v3 bot defense, and AES-256-GCM field encryption.
-            </p>
-          </div>
         </div>
 
-        {/* Right Side: Sign In Form */}
-        <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
-          <div className="max-w-md w-full mx-auto space-y-6">
-            <div className="space-y-1">
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#172033]">
-                Sign In to CloudForms
-              </h2>
-              <p className="text-xs sm:text-sm text-[#68738A]">
-                Enter your registered credentials to access your dashboard.
-              </p>
-            </div>
+        <div className="relative pt-6 border-t border-white/10 space-y-1.5 max-w-sm">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#20B8C5]">
+            <ShieldCheck className="h-4 w-4" />
+            <span>Protected Workspace</span>
+          </div>
+          <p className="text-xs text-slate-300/85 leading-relaxed">
+            Secured with JWT sessions, Google reCAPTCHA v3 bot defense, and AES-256-GCM field encryption.
+          </p>
+        </div>
+      </div>
+
+      {/* Right Side: Dark Premium Sign In Stage */}
+      <div className="lg:col-span-7 bg-[#0E1526] p-6 sm:p-10 lg:p-14 flex flex-col justify-center">
+        <div className="max-w-[420px] w-full mx-auto space-y-6">
+          <div className="space-y-1.5">
+            <h2 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-white">
+              Sign In to CloudForms
+            </h2>
+            <p className="text-xs sm:text-sm text-[#94A3B8]">
+              Enter your registered credentials to access your dashboard.
+            </p>
+          </div>
 
             {error && (
               <AlertBanner variant="error" title="Sign-in failed">
@@ -176,9 +188,9 @@ const Login = () => {
 
               <div className="relative flex items-center justify-center my-3">
                 <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-[#E3E7F0]" />
+                  <div className="w-full border-t border-white/10" />
                 </div>
-                <div className="relative bg-white px-3 text-[11px] uppercase text-[#68738A] font-semibold tracking-wider">
+                <div className="relative bg-[#0E1526] px-3 text-[11px] uppercase text-[#94A3B8] font-semibold tracking-wider">
                   Or sign in with email
                 </div>
               </div>
@@ -186,11 +198,11 @@ const Login = () => {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="email" className="text-xs font-semibold text-[#172033]">
+                <Label htmlFor="email" className="text-xs font-semibold text-slate-200">
                   Email Address
                 </Label>
                 <div className="relative">
-                  <Mail className="absolute left-3.5 top-3 h-4 w-4 text-[#68738A] pointer-events-none" />
+                  <Mail className="absolute left-3.5 top-3 h-4 w-4 text-slate-400 pointer-events-none" />
                   <Input
                     id="email"
                     type="email"
@@ -205,11 +217,11 @@ const Login = () => {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="password" className="text-xs font-semibold text-[#172033]">
+                <Label htmlFor="password" className="text-xs font-semibold text-slate-200">
                   Password
                 </Label>
                 <div className="relative">
-                  <Lock className="absolute left-3.5 top-3 h-4 w-4 text-[#68738A] pointer-events-none" />
+                  <Lock className="absolute left-3.5 top-3 h-4 w-4 text-slate-400 pointer-events-none" />
                   <Input
                     id="password"
                     type={showPassword ? 'text' : 'password'}
@@ -223,7 +235,7 @@ const Login = () => {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-3 text-[#68738A] hover:text-[#635BDB] focus:outline-none cursor-pointer"
+                    className="absolute right-3.5 top-3 text-slate-400 hover:text-[#20B8C5] focus:outline-none cursor-pointer"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -250,11 +262,11 @@ const Login = () => {
               </Button>
             </form>
 
-            <div className="pt-4 border-t border-[#E3E7F0] text-center text-xs text-[#68738A]">
+            <div className="pt-4 border-t border-white/10 text-center text-xs text-[#94A3B8]">
               Don&apos;t have an account yet?{' '}
               <Link
                 to="/register"
-                className="text-[#635BDB] hover:text-[#5249CC] font-semibold hover:underline ml-1"
+                className="text-[#20B8C5] hover:text-[#7CE5EE] font-semibold hover:underline ml-1"
               >
                 Create an account &rarr;
               </Link>
@@ -262,7 +274,6 @@ const Login = () => {
           </div>
         </div>
       </div>
-    </div>
   );
 };
 

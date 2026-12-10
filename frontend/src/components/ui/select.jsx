@@ -2,8 +2,8 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 import { ChevronDown } from 'lucide-react';
 
-const Select = React.forwardRef(({ className, style, children, ...props }, ref) => {
-  const isDark = props['data-dark'] === 'true' || props['data-dark'] === true;
+const Select = React.forwardRef(({ className, style, children, density = 'default', ...props }, ref) => {
+  const isExplicitLight = props['data-dark'] === 'false' || props['data-dark'] === false;
 
   return (
     <div className="relative">
@@ -11,10 +11,11 @@ const Select = React.forwardRef(({ className, style, children, ...props }, ref) 
         ref={ref}
         style={style}
         className={cn(
-          'flex h-10 w-full appearance-none rounded-lg border px-3.5 py-2 pr-9 text-sm shadow-2xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#635BDB]/20 focus-visible:border-[#635BDB] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer font-medium',
-          isDark
-            ? 'border-white/10 bg-slate-900/40 text-slate-100 hover:border-white/20'
-            : 'border-[#D5DBE7] bg-white text-[#172033] hover:border-[#B8C2D4]',
+          'flex w-full appearance-none rounded-lg border pr-9 transition-colors duration-micro focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer font-medium',
+          density === 'compact' ? 'h-8 px-2.5 py-1.5 text-xs' : 'h-10 px-3.5 py-2 text-sm',
+          isExplicitLight
+            ? 'border-[#D5DBE7] bg-white text-[#172033] hover:border-[#B8C2D4] focus-visible:ring-[#45CDBB]/25 focus-visible:border-[#45CDBB]'
+            : 'border-[#29374A] bg-[#0B1220] text-[#F4F7FB] hover:border-[#3A4D66] focus-visible:ring-[#45CDBB]/25 focus-visible:border-[#45CDBB]',
           className
         )}
         {...props}
@@ -23,8 +24,8 @@ const Select = React.forwardRef(({ className, style, children, ...props }, ref) 
       </select>
       <ChevronDown
         className={cn(
-          'absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 pointer-events-none transition-colors',
-          isDark ? 'text-slate-400' : 'text-[#68738A]'
+          'absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 pointer-events-none transition-colors duration-micro',
+          isExplicitLight ? 'text-[#68738A]' : 'text-[#9AA9BC]'
         )}
       />
     </div>

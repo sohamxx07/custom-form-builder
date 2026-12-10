@@ -75,18 +75,18 @@ const AdminWebhooks = () => {
         </Button>
       }
     >
-      <div className="rounded-xl border border-[#DDD5FA] bg-[#EEEAFE]/75 px-4 py-2.5 text-xs text-[#172033] flex items-center gap-2 font-medium">
+      <div className="rounded-xl border border-[#DDD5FA] bg-[#EEEAFE]/75 px-4 py-2.5 text-xs text-white flex items-center gap-2 font-medium">
         <ShieldCheck className="h-4 w-4 shrink-0 text-[#635BDB]" />
         <span>
           Only structural gateway metadata (`eventId`, `eventType`, entity reference, and processing result) is shown.
         </span>
       </div>
 
-      <Card className="border-[#E3E7F0] bg-white shadow-card rounded-xl">
+      <Card className="border-white/[0.08] bg-[#141D33] shadow-[0_1px_3px_rgba(16,24,40,0.04)] rounded-2xl">
         <CardContent className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1 max-w-md">
             <div className="relative flex-1">
-              <Search className="h-4 w-4 text-[#68738A] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-4 w-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -103,7 +103,7 @@ const AdminWebhooks = () => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-9 rounded-lg border border-[#E3E7F0] bg-white px-3 text-xs font-medium text-[#172033] focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
+              className="h-9 rounded-lg border border-white/[0.08] bg-[#141D33] px-3 text-xs font-medium text-white focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
               aria-label="Filter by processing status"
             >
               <option value="all">All Statuses</option>
@@ -115,7 +115,7 @@ const AdminWebhooks = () => {
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="h-9 rounded-lg border border-[#E3E7F0] bg-white px-3 text-xs font-medium text-[#172033] focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
+              className="h-9 rounded-lg border border-white/[0.08] bg-[#141D33] px-3 text-xs font-medium text-white focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
               aria-label="Filter by event type"
             >
               <option value="all">All Event Types</option>
@@ -140,11 +140,11 @@ const AdminWebhooks = () => {
           description="Adjust your status or event type filter to see recorded events."
         />
       ) : (
-        <Card className="border-[#E3E7F0] bg-white shadow-card rounded-xl">
+        <Card className="border-white/[0.08] bg-[#141D33] shadow-[0_1px_3px_rgba(16,24,40,0.04)] rounded-2xl">
           <CardContent className="p-4 sm:p-5 space-y-4">
-            <div className="overflow-x-auto rounded-lg border border-[#E3E7F0]">
+            <div className="overflow-x-auto rounded-lg border border-white/[0.08]">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#F5F6FA] text-[#68738A] border-b border-[#E3E7F0]">
+                <thead className="bg-[#0B1120] text-[#94A3B8] border-b border-white/[0.08]">
                   <tr>
                     <th className="py-3 px-3 font-semibold">Event Type</th>
                     <th className="py-3 px-3 font-semibold">Gateway Event ID</th>
@@ -154,27 +154,27 @@ const AdminWebhooks = () => {
                     <th className="py-3 px-3 font-semibold">Processing Result (Sanitized)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E3E7F0]/70">
+                <tbody className="divide-y divide-white/[0.08]/70">
                   {events.map((ev) => (
-                    <tr key={ev.id} className="hover:bg-[#F5F6FA]/80">
-                      <td className="py-3 px-3 font-semibold text-[#172033]">{ev.eventType}</td>
-                      <td className="py-3 px-3 font-mono text-[11px] text-[#68738A]">{ev.eventId}</td>
+                    <tr key={ev.id} className="hover:bg-[#0B1120]/80">
+                      <td className="py-3 px-3 font-semibold text-white">{ev.eventType}</td>
+                      <td className="py-3 px-3 font-mono text-[11px] text-[#94A3B8]">{ev.eventId}</td>
                       <td className="py-3 px-3">
                         <AdminEnvironmentBadge gatewayMode={ev.gatewayMode} />
                       </td>
                       <td className="py-3 px-3">
                         <AdminStatusBadge status={ev.status} />
                       </td>
-                      <td className="py-3 px-3 text-[#68738A] whitespace-nowrap">
+                      <td className="py-3 px-3 text-[#94A3B8] whitespace-nowrap">
                         {new Date(ev.receivedAt).toLocaleString()}
                       </td>
-                      <td className="py-3 px-3 text-[11px] text-[#68738A]">
+                      <td className="py-3 px-3 text-[11px] text-[#94A3B8]">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="capitalize font-medium text-[#172033]">
+                          <span className="capitalize font-medium text-white">
                             Entity: {ev.processingResult?.entityType || 'unknown'}
                           </span>
                           {ev.processingResult?.gatewayEntityId && (
-                            <span className="font-mono text-[10px] bg-[#F5F6FA] px-2 py-0.5 rounded border border-[#E3E7F0]">
+                            <span className="font-mono text-[10px] bg-[#0B1120] px-2 py-0.5 rounded border border-white/[0.08]">
                               {ev.processingResult.gatewayEntityId}
                             </span>
                           )}

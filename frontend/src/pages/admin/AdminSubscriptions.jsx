@@ -75,11 +75,11 @@ const AdminSubscriptions = () => {
         </Button>
       }
     >
-      <Card className="border-[#E3E7F0] bg-white shadow-card rounded-xl">
+      <Card className="border-white/[0.08] bg-[#141D33] shadow-[0_1px_3px_rgba(16,24,40,0.04)] rounded-2xl">
         <CardContent className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1 max-w-md">
             <div className="relative flex-1">
-              <Search className="h-4 w-4 text-[#68738A] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-4 w-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -96,7 +96,7 @@ const AdminSubscriptions = () => {
             <select
               value={planFilter}
               onChange={(e) => setPlanFilter(e.target.value)}
-              className="h-9 rounded-lg border border-[#E3E7F0] bg-white px-3 text-xs font-medium text-[#172033] focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
+              className="h-9 rounded-lg border border-white/[0.08] bg-[#141D33] px-3 text-xs font-medium text-white focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
               aria-label="Filter by plan"
             >
               <option value="pro_only">Pro Subscriptions Only</option>
@@ -108,7 +108,7 @@ const AdminSubscriptions = () => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-9 rounded-lg border border-[#E3E7F0] bg-white px-3 text-xs font-medium text-[#172033] focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
+              className="h-9 rounded-lg border border-white/[0.08] bg-[#141D33] px-3 text-xs font-medium text-white focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
               aria-label="Filter by status"
             >
               <option value="all">All Statuses</option>
@@ -122,7 +122,7 @@ const AdminSubscriptions = () => {
             <select
               value={methodFilter}
               onChange={(e) => setMethodFilter(e.target.value)}
-              className="h-9 rounded-lg border border-[#E3E7F0] bg-white px-3 text-xs font-medium text-[#172033] focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
+              className="h-9 rounded-lg border border-white/[0.08] bg-[#141D33] px-3 text-xs font-medium text-white focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
               aria-label="Filter by billing method"
             >
               <option value="all">All Methods</option>
@@ -144,11 +144,11 @@ const AdminSubscriptions = () => {
           description="Clear or broaden your status and plan filters to view more records."
         />
       ) : (
-        <Card className="border-[#E3E7F0] bg-white shadow-card rounded-xl">
+        <Card className="border-white/[0.08] bg-[#141D33] shadow-[0_1px_3px_rgba(16,24,40,0.04)] rounded-2xl">
           <CardContent className="p-4 sm:p-5 space-y-4">
-            <div className="overflow-x-auto rounded-lg border border-[#E3E7F0]">
+            <div className="overflow-x-auto rounded-lg border border-white/[0.08]">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#F5F6FA] text-[#68738A] border-b border-[#E3E7F0]">
+                <thead className="bg-[#0B1120] text-[#94A3B8] border-b border-white/[0.08]">
                   <tr>
                     <th className="py-3 px-3 font-semibold">User</th>
                     <th className="py-3 px-3 font-semibold">Plan &amp; Interval</th>
@@ -161,16 +161,16 @@ const AdminSubscriptions = () => {
                     <th className="py-3 px-3 font-semibold">Gateway Sub ID</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-white/[0.06]">
                   {subscriptions.map((sub) => (
-                    <tr key={sub.id} className="hover:bg-[#F5F6FA] transition-colors">
+                    <tr key={sub.id} className="hover:bg-[#0B1120] transition-colors">
                       <td className="py-3 px-3">
-                        <div className="font-semibold text-slate-900">{sub.user?.name || 'User'}</div>
-                        <div className="text-[11px] text-slate-500">{sub.user?.email || '—'}</div>
+                        <div className="font-semibold text-white">{sub.user?.name || 'User'}</div>
+                        <div className="text-[11px] text-[#94A3B8]">{sub.user?.email || 'Ã¢â‚¬â€'}</div>
                       </td>
                       <td className="py-3 px-3">
-                        <div className="font-semibold text-slate-900">{sub.planName}</div>
-                        <div className="text-[11px] text-slate-500 capitalize">{sub.billingInterval}</div>
+                        <div className="font-semibold text-white">{sub.planName}</div>
+                        <div className="text-[11px] text-[#94A3B8] capitalize">{sub.billingInterval}</div>
                       </td>
                       <td className="py-3 px-3">
                         <div className="flex flex-col gap-1 items-start">
@@ -186,23 +186,23 @@ const AdminSubscriptions = () => {
                       <td className="py-3 px-3">
                         <AdminEnvironmentBadge gatewayMode={sub.gatewayMode} />
                       </td>
-                      <td className="py-3 px-3 text-slate-500">
-                        {sub.currentPeriodStart ? new Date(sub.currentPeriodStart).toLocaleDateString() : '—'}
+                      <td className="py-3 px-3 text-[#94A3B8]">
+                        {sub.currentPeriodStart ? new Date(sub.currentPeriodStart).toLocaleDateString() : 'Ã¢â‚¬â€'}
                       </td>
-                      <td className="py-3 px-3 text-slate-900 font-medium">
+                      <td className="py-3 px-3 text-white font-medium">
                         {sub.currentPeriodEnd ? new Date(sub.currentPeriodEnd).toLocaleDateString() : 'Lifetime'}
                       </td>
-                      <td className="py-3 px-3 text-[11px] text-slate-500">
+                      <td className="py-3 px-3 text-[11px] text-[#94A3B8]">
                         {sub.cancelAtPeriodEnd
                           ? 'Scheduled at cycle end'
                           : sub.cancelledAt
                           ? `Cancelled ${new Date(sub.cancelledAt).toLocaleDateString()}`
                           : sub.effectiveStatus === 'expired'
                           ? 'Access expired'
-                          : '—'}
+                          : 'Ã¢â‚¬â€'}
                       </td>
-                      <td className="py-3 px-3 font-mono text-[11px] text-slate-500">
-                        {sub.razorpaySubscriptionId || '—'}
+                      <td className="py-3 px-3 font-mono text-[11px] text-[#94A3B8]">
+                        {sub.razorpaySubscriptionId || 'Ã¢â‚¬â€'}
                       </td>
                     </tr>
                   ))}

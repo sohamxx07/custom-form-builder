@@ -109,123 +109,113 @@ const ResponsesOverview = () => {
       }}
     >
       <div className="max-w-[1440px] mx-auto space-y-6">
-        {/* Midnight Navy Header Banner */}
+        {/* Editorial Header Strip */}
         <section
           aria-label="Responses Overview Header"
-          className="relative overflow-hidden rounded-2xl bg-[#14213D] px-6 py-6 sm:px-8 sm:py-7 text-white shadow-card border border-white/10"
+          className="pb-5 border-b border-white/[0.08] flex flex-col lg:flex-row lg:items-center justify-between gap-4"
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -right-12 h-60 w-60 rounded-full blur-3xl opacity-35"
-            style={{ background: 'radial-gradient(circle, #635BDB 0%, transparent 70%)' }}
-          />
-          <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-            <div className="space-y-2 max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-[#20B8C5]/35 text-[11px] font-semibold text-[#9AF0F6]">
-                <BarChart3 className="h-3.5 w-3.5 text-[#20B8C5]" />
-                <span>Responses Hub</span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                Responses Overview
-              </h1>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Select any parent form below to inspect individual submissions, preview uploaded files, and export formatted Excel (.xlsx) workbooks.
-              </p>
-            </div>
+          <div className="space-y-1 max-w-2xl">
+            <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-white">
+              Responses Overview
+            </h1>
+            <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
+              Select any parent form below to inspect individual submissions, preview uploaded files, and export formatted Excel (.xlsx) workbooks.
+            </p>
+          </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-              <Link to="/forms">
-                <Button
-                  variant="outline"
-                  className="h-10 px-4 text-xs font-semibold bg-white/10 hover:bg-white/15 text-white border-white/20 hover:text-white"
-                >
-                  <FolderOpen className="h-4 w-4 mr-1.5 text-[#20B8C5]" />
-                  My Forms
-                </Button>
-              </Link>
-              <Link to="/forms/new">
-                <Button className="h-10 px-4 text-xs font-semibold">
-                  <Plus className="h-4 w-4 mr-1.5" />
-                  Create New Form
-                </Button>
-              </Link>
-            </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Link to="/forms">
+              <Button variant="outline" className="h-9 px-3.5 text-xs font-semibold">
+                <FolderOpen className="h-3.5 w-3.5 mr-1.5 text-[#635BDB]" />
+                My Forms
+              </Button>
+            </Link>
+            <Link to="/forms/new">
+              <Button className="h-9 px-4 text-xs font-semibold">
+                <Plus className="h-4 w-4 mr-1.5" />
+                Create New Form
+              </Button>
+            </Link>
           </div>
         </section>
 
-        {/* Overview KPI Row */}
+        {/* Unified 4-Column Overview KPI Bar */}
         <section aria-label="Responses Summary Metrics">
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
-            <Card className="border-[#E3E7F0] border-l-4 border-l-[#20B8C5] shadow-card bg-white rounded-xl">
-              <CardContent className="p-5 flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-semibold text-[#68738A]">Total Submissions</p>
-                  <p className="text-2xl font-bold text-[#172033] mt-1 tabular-nums">
-                    {loading ? '—' : stats.totalResponses.toLocaleString()}
-                  </p>
-                </div>
-                <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-[#E7F8FA] to-[#D1F2F5] text-[#117A84] border border-[#B9ECEF] flex items-center justify-center shrink-0">
-                  <Inbox className="h-5 w-5" />
-                </div>
-              </CardContent>
-            </Card>
+          <div className="bg-[#141D33] rounded-xl border border-white/[0.08] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08]">
+            <div className="p-5 flex items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium text-[#94A3B8] flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#20B8C5]" />
+                  Total Submissions
+                </p>
+                <p className="font-display text-3xl font-bold text-white mt-1 tabular-nums">
+                  {loading ? 'â€”' : stats.totalResponses.toLocaleString()}
+                </p>
+              </div>
+              <div className="h-9 w-9 rounded-lg bg-[#E7F8FA] text-[#117A84] flex items-center justify-center shrink-0">
+                <Inbox className="h-4 w-4" />
+              </div>
+            </div>
 
-            <Card className="border-[#E3E7F0] border-l-4 border-l-[#635BDB] shadow-card bg-white rounded-xl">
-              <CardContent className="p-5 flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-semibold text-[#68738A]">Forms With Responses</p>
-                  <p className="text-2xl font-bold text-[#172033] mt-1 tabular-nums">
-                    {loading ? '—' : stats.activeForms}
-                  </p>
-                </div>
-                <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-[#EEEAFE] to-[#E3DCFD] text-[#635BDB] border border-[#DDD5FA] flex items-center justify-center shrink-0">
-                  <BarChart3 className="h-5 w-5" />
-                </div>
-              </CardContent>
-            </Card>
+            <div className="p-5 flex items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium text-[#94A3B8] flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#635BDB]" />
+                  Forms With Responses
+                </p>
+                <p className="font-display text-3xl font-bold text-white mt-1 tabular-nums">
+                  {loading ? 'â€”' : stats.activeForms}
+                </p>
+              </div>
+              <div className="h-9 w-9 rounded-lg bg-[#EEEAFE] text-[#635BDB] flex items-center justify-center shrink-0">
+                <BarChart3 className="h-4 w-4" />
+              </div>
+            </div>
 
-            <Card className="border-[#E3E7F0] border-l-4 border-l-emerald-500 shadow-card bg-white rounded-xl">
-              <CardContent className="p-5 flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-semibold text-[#68738A]">Published Forms</p>
-                  <p className="text-2xl font-bold text-[#172033] mt-1 tabular-nums">
-                    {loading ? '—' : stats.publishedForms}
-                  </p>
-                </div>
-                <div className="h-11 w-11 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center shrink-0">
-                  <CheckCircle2 className="h-5 w-5" />
-                </div>
-              </CardContent>
-            </Card>
+            <div className="p-5 flex items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium text-[#94A3B8] flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  Published Forms
+                </p>
+                <p className="font-display text-3xl font-bold text-white mt-1 tabular-nums">
+                  {loading ? 'â€”' : stats.publishedForms}
+                </p>
+              </div>
+              <div className="h-9 w-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <CheckCircle2 className="h-4 w-4" />
+              </div>
+            </div>
 
-            <Card className="border-[#E3E7F0] border-l-4 border-l-[#14213D] shadow-card bg-white rounded-xl">
-              <CardContent className="p-5 flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-semibold text-[#68738A]">Total Forms</p>
-                  <p className="text-2xl font-bold text-[#172033] mt-1 tabular-nums">
-                    {loading ? '—' : stats.totalForms}
-                  </p>
-                </div>
-                <div className="h-11 w-11 rounded-xl bg-[#F5F6FA] text-[#14213D] border border-[#E3E7F0] flex items-center justify-center shrink-0">
-                  <FileText className="h-5 w-5" />
-                </div>
-              </CardContent>
-            </Card>
+            <div className="p-5 flex items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium text-[#94A3B8] flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#14213D]" />
+                  Total Forms
+                </p>
+                <p className="font-display text-3xl font-bold text-white mt-1 tabular-nums">
+                  {loading ? 'â€”' : stats.totalForms}
+                </p>
+              </div>
+              <div className="h-9 w-9 rounded-lg bg-[#0B1120] text-white flex items-center justify-center shrink-0">
+                <FileText className="h-4 w-4" />
+              </div>
+            </div>
           </div>
         </section>
 
         {/* Search & Filter Toolbar */}
-        <Card className="border-[#E3E7F0] shadow-card bg-white rounded-xl">
+        <Card className="border-white/[0.08] shadow-card bg-[#141D33] rounded-xl">
           <CardContent className="p-4 sm:p-5 space-y-4">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               <div className="relative flex-1 max-w-md">
-                <Search className="h-4 w-4 text-[#68738A] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="h-4 w-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2" />
                 <Input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search by parent form name..."
-                  className="pl-9 h-9 text-xs bg-[#F5F6FA]"
+                  className="pl-9 h-9 text-xs bg-[#0B1120]"
                 />
               </div>
 
@@ -243,7 +233,7 @@ const ResponsesOverview = () => {
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                       filterMode === tab.key
                         ? 'bg-[#635BDB] text-white shadow-2xs'
-                        : 'bg-[#F5F6FA] text-[#68738A] hover:text-[#172033] hover:bg-[#EEEAFE]/70'
+                        : 'bg-[#0B1120] text-[#94A3B8] hover:text-white hover:bg-[#EEEAFE]/70'
                     }`}
                   >
                     {tab.label}
@@ -253,9 +243,9 @@ const ResponsesOverview = () => {
             </div>
 
             {loading ? (
-              <div className="py-12 text-center space-y-2 text-xs text-[#68738A]">
+              <div className="py-12 text-center space-y-2 text-xs text-[#94A3B8]">
                 <RefreshCw className="h-5 w-5 animate-spin text-[#635BDB] mx-auto" />
-                <p className="font-semibold text-[#172033]">Loading forms and response counts...</p>
+                <p className="font-semibold text-white">Loading forms and response counts...</p>
               </div>
             ) : error ? (
               <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-6 text-center space-y-3">
@@ -266,10 +256,10 @@ const ResponsesOverview = () => {
                 </Button>
               </div>
             ) : forms.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#DDD5FA] bg-[#F5F6FA] p-10 text-center space-y-3">
+              <div className="rounded-2xl border border-dashed border-[#DDD5FA] bg-[#0B1120] p-10 text-center space-y-3">
                 <Inbox className="h-8 w-8 text-[#635BDB] mx-auto" />
-                <h2 className="text-base font-bold text-[#172033]">No forms created yet</h2>
-                <p className="text-xs text-[#68738A] max-w-md mx-auto">
+                <h2 className="text-base font-bold text-white">No forms created yet</h2>
+                <p className="text-xs text-[#94A3B8] max-w-md mx-auto">
                   Create and publish your first form to collect respondent submissions and view them here organized by form.
                 </p>
                 <Link to="/forms/new">
@@ -280,9 +270,9 @@ const ResponsesOverview = () => {
                 </Link>
               </div>
             ) : filteredForms.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[#E3E7F0] bg-[#F5F6FA] p-8 text-center space-y-2">
-                <p className="text-sm font-bold text-[#172033]">No matching forms</p>
-                <p className="text-xs text-[#68738A]">
+              <div className="rounded-xl border border-dashed border-white/[0.08] bg-[#0B1120] p-8 text-center space-y-2">
+                <p className="text-sm font-bold text-white">No matching forms</p>
+                <p className="text-xs text-[#94A3B8]">
                   Try clearing your search or switching the filter above.
                 </p>
                 <Button
@@ -305,7 +295,7 @@ const ResponsesOverview = () => {
                   return (
                     <div
                       key={form.id}
-                      className="rounded-2xl border border-[#E3E7F0] bg-white hover:border-[#635BDB]/50 hover:shadow-card-hover transition-all p-5 flex flex-col justify-between gap-4"
+                      className="rounded-2xl border border-white/[0.08] bg-[#141D33] hover:border-[#635BDB]/50 hover:shadow-card-hover transition-all p-5 flex flex-col justify-between gap-4"
                     >
                       <div className="space-y-3">
                         <div className="flex items-start justify-between gap-2.5">
@@ -316,12 +306,12 @@ const ResponsesOverview = () => {
                             <div className="min-w-0">
                               <Link
                                 to={`/forms/${form.id}/responses`}
-                                className="text-sm font-bold text-[#172033] hover:text-[#635BDB] transition-colors line-clamp-1"
+                                className="text-sm font-bold text-white hover:text-[#635BDB] transition-colors line-clamp-1"
                                 title={form.title}
                               >
                                 {form.title}
                               </Link>
-                              <p className="text-[11px] text-[#68738A] line-clamp-1 mt-0.5">
+                              <p className="text-[11px] text-[#94A3B8] line-clamp-1 mt-0.5">
                                 {form.description || 'No description provided'}
                               </p>
                             </div>
@@ -335,7 +325,7 @@ const ResponsesOverview = () => {
                           </Badge>
                         </div>
 
-                        <div className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#F5F6FA] border border-[#E3E7F0] text-xs">
+                        <div className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#0B1120] border border-white/[0.08] text-xs">
                           <Link
                             to={`/forms/${form.id}/responses`}
                             className="font-bold text-[#117A84] hover:text-[#635BDB] flex items-center gap-1.5 tabular-nums transition-colors"
@@ -346,7 +336,7 @@ const ResponsesOverview = () => {
                               {respCount === 1 ? 'Response' : 'Responses'}
                             </span>
                           </Link>
-                          <span className="text-[11px] text-[#68738A] flex items-center gap-1">
+                          <span className="text-[11px] text-[#94A3B8] flex items-center gap-1">
                             <Clock className="h-3 w-3" />
                             {formatRelativeTime(form.lastResponseAt || form.updatedAt || form.createdAt)}
                           </span>
@@ -377,7 +367,7 @@ const ResponsesOverview = () => {
                             className="h-9 w-9 rounded-xl"
                             aria-label={`Preview ${form.title}`}
                           >
-                            <Palette className="h-4 w-4 text-[#68738A]" />
+                            <Palette className="h-4 w-4 text-[#94A3B8]" />
                           </Button>
                         </Link>
                       </div>

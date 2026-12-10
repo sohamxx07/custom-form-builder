@@ -8,6 +8,13 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tooltip } from '@/components/ui/tooltip';
 import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -24,12 +31,15 @@ import {
   ChevronRight,
   Clock,
   Copy,
+  CopyPlus,
   Edit,
+  Eye,
   FileText,
   FolderOpen,
   Inbox,
   Layers,
   Loader2,
+  MoreHorizontal,
   Palette,
   Plus,
   RefreshCw,
@@ -44,9 +54,9 @@ import {
 const FORMS_PER_PAGE = 8;
 
 const ROW_ICON_TONES = [
-  { bg: 'bg-[#EEEAFE]', text: 'text-[#635BDB]', border: 'border-[#DDD5FA]' },
-  { bg: 'bg-[#E7F8FA]', text: 'text-[#117A84]', border: 'border-[#B9ECEF]' },
-  { bg: 'bg-slate-100', text: 'text-[#14213D]', border: 'border-[#E3E7F0]' },
+  { bg: 'bg-[#45CDBB]/12', text: 'text-[#45CDBB]', border: 'border-[#45CDBB]/25' },
+  { bg: 'bg-[#6D9EFF]/12', text: 'text-[#6D9EFF]', border: 'border-[#6D9EFF]/25' },
+  { bg: 'bg-[#1B293B]', text: 'text-[#F4F7FB]', border: 'border-[#29374A]' },
 ];
 
 function formatRelativeTime(dateInput) {
@@ -74,12 +84,14 @@ const MyForms = () => {
   const [error, setError] = useState('');
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') || '');
   const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'published' | 'draft'
+  const [sortBy, setSortBy] = useState('updated'); // 'updated' | 'responses' | 'name'
   const [page, setPage] = useState(1);
 
   const [subscription, setSubscription] = useState(null);
   const [subLoading, setSubLoading] = useState(true);
 
   const [publishingId, setPublishingId] = useState(null);
+  const [duplicatingId, setDuplicatingId] = useState(null);
   const [copiedId, setCopiedId] = useState(null);
   const [actionBanner, setActionBanner] = useState(null); // { type: 'success' | 'error', message, studioFormId? }
 
@@ -133,10 +145,10 @@ const MyForms = () => {
   const formLimit = subscription?.plan?.formLimit ?? 5;
   const remainingForms = subscription?.usage?.remainingForms ?? 5;
 
-  // Existing search + status filter logic
+  // Existing search + status filter + sort logic
   const filteredForms = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return forms.filter((form) => {
+    const filtered = forms.filter((form) => {
       const matchesQuery =
         !q ||
         form.title.toLowerCase().includes(q) ||
@@ -146,13 +158,25 @@ const MyForms = () => {
       if (statusFilter === 'draft') return form.status !== 'published';
       return true;
     });
-  }, [forms, searchQuery, statusFilter]);
+    return [...filtered].sort((a, b) => {
+      if (sortBy === 'responses') {
+        const diff = Number(b.responseCount || 0) - Number(a.responseCount || 0);
+        if (diff !== 0) return diff;
+      } else if (sortBy === 'name') {
+        return String(a.title || '').localeCompare(String(b.title || ''));
+      }
+      return (
+        new Date(b.updatedAt || b.createdAt).getTime() -
+        new Date(a.updatedAt || a.createdAt).getTime()
+      );
+    });
+  }, [forms, searchQuery, statusFilter, sortBy]);
 
   const totalPages = Math.max(1, Math.ceil(filteredForms.length / FORMS_PER_PAGE));
 
   useEffect(() => {
     setPage(1);
-  }, [searchQuery, statusFilter]);
+  }, [searchQuery, statusFilter, sortBy]);
 
   useEffect(() => {
     if (page > totalPages) {
@@ -208,15 +232,80 @@ const MyForms = () => {
   const handleCopyShareLink = (form) => {
     if (!form?.slug) return;
     const url = `${window.location.origin}/public/forms/${form.slug}`;
-    navigator.clipboard.writeText(url).then(() => {
-      setCopiedId(form.id);
+    navigator.clipboard
+      .writeText(url)
+      .then(() => {
+        setCopiedId(form.id);
+        setActionBanner({
+          type: 'success',
+          message: `Public form link for "${form.title}" copied to clipboard.`,
+        });
+        toast.success('Public link copied to clipboard.');
+        setTimeout(() => setCopiedId((curr) => (curr === form.id ? null : curr)), 2500);
+      })
+      .catch(() => {
+        toast.error('Could not access clipboard. Please copy the public link from Preview.');
+      });
+  };
+
+  const handleDuplicateForm = async (form) => {
+    if (!form || duplicatingId) return;
+    setDuplicatingId(form.id);
+    setActionBanner(null);
+    try {
+      const detailRes = await api.get(`/forms/${form.id}`);
+      const source = detailRes.data?.data;
+      if (!source) throw new Error('Source form details could not be loaded.');
+
+      const createRes = await api.post('/forms', {
+        title: `${source.title} (Copy)`,
+        description: source.description || undefined,
+      });
+      const createdForm = createRes.data?.data;
+      if (!createdForm?.id) throw new Error('Failed to create duplicated form.');
+
+      if (source.theme && typeof source.theme === 'object') {
+        try {
+          await api.put(`/forms/${createdForm.id}/theme`, { theme: source.theme });
+        } catch {
+          // Non-blocking theme copy fallback
+        }
+      }
+
+      const sortedFields = [...(source.fields || [])].sort(
+        (a, b) => Number(a.sortOrder || 0) - Number(b.sortOrder || 0)
+      );
+      for (const fld of sortedFields) {
+        await api.post(`/forms/${createdForm.id}/fields`, {
+          label: fld.label,
+          type: fld.type,
+          required: Boolean(fld.required),
+          placeholder: fld.placeholder || '',
+          options: Array.isArray(fld.options) ? fld.options : undefined,
+          validation: fld.validation || undefined,
+        });
+      }
+
+      await fetchForms();
+      fetchSubscription();
       setActionBanner({
         type: 'success',
-        message: `Public form link for "${form.title}" copied to clipboard.`,
+        message: `Duplicated "${form.title}" as a new draft.`,
       });
-      toast.success('Public link copied to clipboard.');
-      setTimeout(() => setCopiedId((curr) => (curr === form.id ? null : curr)), 2500);
-    });
+      toast.success(`Duplicated "${form.title}" as draft.`);
+    } catch (err) {
+      const msg =
+        err.response?.data?.message ||
+        err.message ||
+        'Unable to duplicate form. Check your plan quota and try again.';
+      setActionBanner({
+        type: 'error',
+        message: msg,
+      });
+      toast.error(msg);
+    } finally {
+      setDuplicatingId(null);
+    }
   };
 
   const confirmDelete = async () => {
@@ -255,17 +344,17 @@ const MyForms = () => {
       <button
         type="button"
         onClick={() => setStatusFilter('all')}
-        className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+        className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors duration-micro cursor-pointer ${
           statusFilter === 'all'
-            ? 'bg-white/15 text-white font-semibold border border-white/15 shadow-xs'
-            : 'text-slate-300 hover:text-white hover:bg-white/[0.07] border border-transparent'
+            ? 'bg-[#1B293B] text-[#F4F7FB] font-semibold border border-[#29374A]'
+            : 'text-[#9AA9BC] hover:text-[#F4F7FB] hover:bg-[#1B293B]/60 border border-transparent'
         }`}
       >
         <span className="flex items-center gap-2">
-          <FolderOpen className="h-3.5 w-3.5 text-[#20B8C5]" />
+          <FolderOpen className="h-3.5 w-3.5 text-[#45CDBB]" />
           All Forms
         </span>
-        <span className="text-[11px] font-semibold px-1.5 py-0.2 rounded bg-white/10 text-slate-200 tabular-nums">
+        <span className="text-[11px] font-mono font-semibold px-1.5 py-0.2 rounded bg-[#0B1220] text-[#F4F7FB] border border-[#29374A] tabular-nums">
           {totalCount}
         </span>
       </button>
@@ -273,17 +362,17 @@ const MyForms = () => {
       <button
         type="button"
         onClick={() => setStatusFilter('published')}
-        className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+        className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors duration-micro cursor-pointer ${
           statusFilter === 'published'
-            ? 'bg-emerald-500/20 text-emerald-300 font-semibold border border-emerald-400/30 shadow-xs'
-            : 'text-slate-300 hover:text-white hover:bg-white/[0.07] border border-transparent'
+            ? 'bg-[#35C98A]/12 text-[#35C98A] font-semibold border border-[#35C98A]/25'
+            : 'text-[#9AA9BC] hover:text-[#F4F7FB] hover:bg-[#1B293B]/60 border border-transparent'
         }`}
       >
         <span className="flex items-center gap-2">
-          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+          <CheckCircle2 className="h-3.5 w-3.5 text-[#35C98A]" />
           Published
         </span>
-        <span className="text-[11px] font-semibold px-1.5 py-0.2 rounded bg-white/10 text-slate-200 tabular-nums">
+        <span className="text-[11px] font-mono font-semibold px-1.5 py-0.2 rounded bg-[#0B1220] text-[#F4F7FB] border border-[#29374A] tabular-nums">
           {publishedCount}
         </span>
       </button>
@@ -291,17 +380,17 @@ const MyForms = () => {
       <button
         type="button"
         onClick={() => setStatusFilter('draft')}
-        className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+        className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors duration-micro cursor-pointer ${
           statusFilter === 'draft'
-            ? 'bg-[#20B8C5]/20 text-[#20B8C5] font-semibold border border-[#20B8C5]/30 shadow-xs'
-            : 'text-slate-300 hover:text-white hover:bg-white/[0.07] border border-transparent'
+            ? 'bg-[#45CDBB]/12 text-[#45CDBB] font-semibold border border-[#45CDBB]/25'
+            : 'text-[#9AA9BC] hover:text-[#F4F7FB] hover:bg-[#1B293B]/60 border border-transparent'
         }`}
       >
         <span className="flex items-center gap-2">
-          <Clock className="h-3.5 w-3.5 text-amber-400" />
+          <Clock className="h-3.5 w-3.5 text-[#E9B45B]" />
           Drafts
         </span>
-        <span className="text-[11px] font-semibold px-1.5 py-0.2 rounded bg-white/10 text-slate-200 tabular-nums">
+        <span className="text-[11px] font-mono font-semibold px-1.5 py-0.2 rounded bg-[#0B1220] text-[#F4F7FB] border border-[#29374A] tabular-nums">
           {draftCount}
         </span>
       </button>
@@ -327,11 +416,11 @@ const MyForms = () => {
         {/* Page Header */}
         <section
           aria-label="My Forms Header"
-          className="relative overflow-hidden bg-white rounded-2xl border border-[#E3E7F0] shadow-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          className="pb-5 border-b border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
         >
           <div className="space-y-1">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#172033]">
+              <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-white">
                 My Forms
               </h1>
               {!subLoading && (
@@ -342,19 +431,19 @@ const MyForms = () => {
                 </Badge>
               )}
             </div>
-            <p className="text-xs sm:text-sm text-[#68738A]">
+            <p className="text-xs sm:text-sm text-[#94A3B8]">
               Create, customize, publish, and track responses across all forms in your workspace.
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={fetchForms}
               disabled={loading}
-              className="h-10 px-3 text-xs font-medium rounded-lg"
+              className="h-9 px-3 text-xs font-medium rounded-lg"
               title="Refresh forms"
             >
               <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${loading ? 'animate-spin' : ''}`} />
@@ -363,7 +452,7 @@ const MyForms = () => {
 
             {canCreateForm ? (
               <Link to="/forms/new">
-                <Button className="h-10 px-4 rounded-lg font-semibold text-xs">
+                <Button className="h-9 px-4 rounded-lg font-semibold text-xs">
                   <Plus className="h-4 w-4 mr-1.5" />
                   Create New Form
                 </Button>
@@ -371,7 +460,7 @@ const MyForms = () => {
             ) : (
               <Button
                 onClick={() => navigate('/pricing')}
-                className="h-10 px-4 rounded-lg font-semibold text-xs"
+                className="h-9 px-4 rounded-lg font-semibold text-xs"
               >
                 <Sparkles className="h-4 w-4 mr-1.5" />
                 Upgrade to Pro
@@ -382,74 +471,66 @@ const MyForms = () => {
 
         {/* Overview KPI Row (100% Real Data) */}
         <section aria-label="Forms Overview Metrics">
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
-            <Card className="border-[#E3E7F0] border-l-4 border-l-[#635BDB] shadow-card hover:shadow-card-hover hover:-translate-y-0.5 hover:border-[#DDD5FA] transition-all duration-200 bg-white rounded-xl">
-              <CardContent className="p-5 flex items-center justify-between gap-4">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#635BDB]" />
-                    <p className="text-xs font-semibold text-[#68738A]">Total Forms</p>
-                  </div>
-                  <p className="text-2xl sm:text-[26px] font-bold text-[#172033] tracking-tight mt-1 tabular-nums">
-                    {loading ? '—' : totalCount}
-                  </p>
-                </div>
-                <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-[#EEEAFE] to-[#E3DCFD] text-[#635BDB] flex items-center justify-center border border-[#DDD5FA] shrink-0">
-                  <FileText className="h-5 w-5" />
-                </div>
-              </CardContent>
-            </Card>
+          <div className="bg-[#151F30] rounded-xl border border-[#29374A] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#29374A]">
+            <div className="p-5 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-[#9AA9BC] flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#45CDBB]" />
+                  Total Forms
+                </p>
+                <p className="font-display text-3xl font-bold text-[#F4F7FB] tracking-tight mt-1 tabular-nums">
+                  {loading ? '—' : totalCount}
+                </p>
+              </div>
+              <div className="h-9 w-9 rounded-lg bg-[#45CDBB]/12 text-[#45CDBB] border border-[#45CDBB]/25 flex items-center justify-center shrink-0">
+                <FileText className="h-4 w-4" />
+              </div>
+            </div>
 
-            <Card className="border-[#E3E7F0] border-l-4 border-l-emerald-500 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 hover:border-emerald-200 transition-all duration-200 bg-white rounded-xl">
-              <CardContent className="p-5 flex items-center justify-between gap-4">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                    <p className="text-xs font-semibold text-[#68738A]">Published Forms</p>
-                  </div>
-                  <p className="text-2xl sm:text-[26px] font-bold text-[#172033] tracking-tight mt-1 tabular-nums">
-                    {loading ? '—' : publishedCount}
-                  </p>
-                </div>
-                <div className="h-11 w-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-200 shrink-0">
-                  <CheckCircle2 className="h-5 w-5" />
-                </div>
-              </CardContent>
-            </Card>
+            <div className="p-5 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-[#9AA9BC] flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#35C98A]" />
+                  Published Forms
+                </p>
+                <p className="font-display text-3xl font-bold text-[#F4F7FB] tracking-tight mt-1 tabular-nums">
+                  {loading ? '—' : publishedCount}
+                </p>
+              </div>
+              <div className="h-9 w-9 rounded-lg bg-[#35C98A]/12 text-[#35C98A] border border-[#35C98A]/25 flex items-center justify-center shrink-0">
+                <CheckCircle2 className="h-4 w-4" />
+              </div>
+            </div>
 
-            <Card className="border-[#E3E7F0] border-l-4 border-l-amber-500 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 hover:border-amber-200 transition-all duration-200 bg-white rounded-xl">
-              <CardContent className="p-5 flex items-center justify-between gap-4">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                    <p className="text-xs font-semibold text-[#68738A]">Draft Forms</p>
-                  </div>
-                  <p className="text-2xl sm:text-[26px] font-bold text-[#172033] tracking-tight mt-1 tabular-nums">
-                    {loading ? '—' : draftCount}
-                  </p>
-                </div>
-                <div className="h-11 w-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center border border-amber-200 shrink-0">
-                  <Layers className="h-5 w-5" />
-                </div>
-              </CardContent>
-            </Card>
+            <div className="p-5 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-[#9AA9BC] flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#E9B45B]" />
+                  Draft Forms
+                </p>
+                <p className="font-display text-3xl font-bold text-[#F4F7FB] tracking-tight mt-1 tabular-nums">
+                  {loading ? '—' : draftCount}
+                </p>
+              </div>
+              <div className="h-9 w-9 rounded-lg bg-[#E9B45B]/12 text-[#E9B45B] border border-[#E9B45B]/25 flex items-center justify-center shrink-0">
+                <Layers className="h-4 w-4" />
+              </div>
+            </div>
 
-            <Card className="border-[#E3E7F0] border-l-4 border-l-[#20B8C5] shadow-card hover:shadow-card-hover hover:-translate-y-0.5 hover:border-[#B9ECEF] transition-all duration-200 bg-white rounded-xl">
-              <CardContent className="p-5 flex items-center justify-between gap-4">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#20B8C5]" />
-                    <p className="text-xs font-semibold text-[#68738A]">Total Responses</p>
-                  </div>
-                  <p className="text-2xl sm:text-[26px] font-bold text-[#172033] tracking-tight mt-1 tabular-nums">
-                    {loading ? '—' : totalResponsesCount.toLocaleString()}
-                  </p>
-                </div>
-                <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-[#E7F8FA] to-[#D1F2F5] text-[#117A84] flex items-center justify-center border border-[#B9ECEF] shrink-0">
-                  <Inbox className="h-5 w-5" />
-                </div>
-              </CardContent>
-            </Card>
+            <div className="p-5 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-[#9AA9BC] flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#6D9EFF]" />
+                  Total Responses
+                </p>
+                <p className="font-display text-3xl font-bold text-[#F4F7FB] tracking-tight mt-1 tabular-nums">
+                  {loading ? '—' : totalResponsesCount.toLocaleString()}
+                </p>
+              </div>
+              <div className="h-9 w-9 rounded-lg bg-[#6D9EFF]/12 text-[#6D9EFF] border border-[#6D9EFF]/25 flex items-center justify-center shrink-0">
+                <Inbox className="h-4 w-4" />
+              </div>
+            </div>
           </div>
         </section>
 
@@ -459,15 +540,15 @@ const MyForms = () => {
             role={actionBanner.type === 'error' ? 'alert' : 'status'}
             className={`rounded-xl border px-4 py-3 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
               actionBanner.type === 'success'
-                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                : 'bg-rose-50 border-rose-200 text-rose-800'
+                ? 'bg-[#35C98A]/10 border-[#35C98A]/30 text-[#F4F7FB]'
+                : 'bg-[#EF747B]/10 border-[#EF747B]/30 text-[#F4F7FB]'
             }`}
           >
             <div className="flex items-center gap-2 font-medium">
               {actionBanner.type === 'success' ? (
-                <CheckCircle2 className="h-4 w-4 text-[#16A36A] shrink-0" />
+                <CheckCircle2 className="h-4 w-4 text-[#35C98A] shrink-0" />
               ) : (
-                <AlertCircle className="h-4 w-4 text-rose-600 shrink-0" />
+                <AlertCircle className="h-4 w-4 text-[#EF747B] shrink-0" />
               )}
               <span>{actionBanner.message}</span>
             </div>
@@ -478,7 +559,7 @@ const MyForms = () => {
                   <Button
                     size="sm"
                     variant="outline"
-                    className="h-7 px-2.5 text-[11px] font-semibold bg-white border-rose-200 text-rose-700 hover:bg-rose-50"
+                    className="h-7 px-2.5 text-[11px] font-semibold border-[#EF747B]/35 text-[#EF747B] hover:bg-[#EF747B]/10"
                   >
                     Open Studio
                   </Button>
@@ -487,7 +568,7 @@ const MyForms = () => {
               <button
                 type="button"
                 onClick={() => setActionBanner(null)}
-                className="p-1 rounded hover:bg-black/5 cursor-pointer"
+                className="p-1 rounded text-[#9AA9BC] hover:text-[#F4F7FB] hover:bg-[#1B293B] cursor-pointer"
                 aria-label="Dismiss notification"
               >
                 <X className="h-3.5 w-3.5" />
@@ -499,25 +580,25 @@ const MyForms = () => {
         {/* Main Forms Directory Card */}
         <section
           aria-label="Forms Directory"
-          className="bg-white rounded-xl border border-[#E3E7F0] shadow-card p-5 space-y-5"
+          className="bg-[#151F30] rounded-xl border border-[#29374A] p-5 space-y-5"
         >
-          {/* Search & Simple Status Filter Bar */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div className="relative w-full md:max-w-sm">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#68738A] pointer-events-none" />
+          {/* Search, Status Filter & Sort Bar */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="relative w-full lg:max-w-sm">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9AA9BC] pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search by form name..."
                 aria-label="Search by form name"
-                className="w-full h-9 pl-9 pr-8 rounded-lg border border-[#E3E7F0] bg-[#F5F6FA] text-xs sm:text-sm text-[#172033] placeholder:text-[#68738A]/70 focus:outline-none focus:bg-white focus:border-[#635BDB] focus:ring-4 focus:ring-[#635BDB]/15 transition-all"
+                className="w-full h-9 pl-9 pr-8 rounded-lg border border-[#29374A] bg-[#0B1220] text-xs sm:text-sm text-[#F4F7FB] placeholder:text-[#9AA9BC]/70 focus:outline-none focus:border-[#45CDBB] focus:ring-2 focus:ring-[#45CDBB]/20 transition-colors duration-micro"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#68738A] hover:text-[#172033] cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#9AA9BC] hover:text-[#F4F7FB] cursor-pointer"
                   aria-label="Clear search"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -525,40 +606,53 @@ const MyForms = () => {
               )}
             </div>
 
-            <div className="flex items-center bg-[#F5F6FA] border border-[#E3E7F0] rounded-lg p-0.5 self-start md:self-auto">
-              <button
-                type="button"
-                onClick={() => setStatusFilter('all')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
-                  statusFilter === 'all'
-                    ? 'bg-[#635BDB] text-white shadow-sm'
-                    : 'text-[#68738A] hover:text-[#172033]'
-                }`}
+            <div className="flex items-center flex-wrap gap-2.5 self-start lg:self-auto">
+              <div className="flex items-center bg-[#0B1220] border border-[#29374A] rounded-lg p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setStatusFilter('all')}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors duration-micro cursor-pointer ${
+                    statusFilter === 'all'
+                      ? 'bg-[#1B293B] text-[#45CDBB] font-semibold border border-[#29374A]'
+                      : 'text-[#9AA9BC] hover:text-[#F4F7FB] border border-transparent'
+                  }`}
+                >
+                  All Forms ({totalCount})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStatusFilter('published')}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors duration-micro cursor-pointer ${
+                    statusFilter === 'published'
+                      ? 'bg-[#35C98A]/15 text-[#35C98A] font-semibold border border-[#35C98A]/25'
+                      : 'text-[#9AA9BC] hover:text-[#F4F7FB] border border-transparent'
+                  }`}
+                >
+                  Published ({publishedCount})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStatusFilter('draft')}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors duration-micro cursor-pointer ${
+                    statusFilter === 'draft'
+                      ? 'bg-[#E9B45B]/15 text-[#E9B45B] font-semibold border border-[#E9B45B]/25'
+                      : 'text-[#9AA9BC] hover:text-[#F4F7FB] border border-transparent'
+                  }`}
+                >
+                  Drafts ({draftCount})
+                </button>
+              </div>
+
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                aria-label="Sort forms"
+                className="h-9 px-2.5 rounded-lg border border-[#29374A] bg-[#0B1220] text-xs font-medium text-[#F4F7FB] focus:outline-none focus:border-[#45CDBB] transition-colors duration-micro cursor-pointer"
               >
-                All Forms ({totalCount})
-              </button>
-              <button
-                type="button"
-                onClick={() => setStatusFilter('published')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
-                  statusFilter === 'published'
-                    ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'text-[#68738A] hover:text-[#172033]'
-                }`}
-              >
-                Published ({publishedCount})
-              </button>
-              <button
-                type="button"
-                onClick={() => setStatusFilter('draft')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
-                  statusFilter === 'draft'
-                    ? 'bg-[#14213D] text-white shadow-sm'
-                    : 'text-[#68738A] hover:text-[#172033]'
-                }`}
-              >
-                Drafts ({draftCount})
-              </button>
+                <option value="updated">Sort: Last Updated</option>
+                <option value="responses">Sort: Most Responses</option>
+                <option value="name">Sort: Name (A–Z)</option>
+              </select>
             </div>
           </div>
 
@@ -568,47 +662,47 @@ const MyForms = () => {
               {[1, 2, 3, 4, 5].map((i) => (
                 <div
                   key={i}
-                  className="h-16 rounded-lg bg-slate-50 border border-slate-100 px-4 flex items-center justify-between animate-pulse"
+                  className="h-16 rounded-lg bg-[#0B1220] border border-[#29374A] px-4 flex items-center justify-between animate-pulse"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="h-9 w-9 rounded-lg bg-slate-200" />
+                    <div className="h-9 w-9 rounded-lg bg-[#1B293B]" />
                     <div className="space-y-1.5">
-                      <div className="h-3.5 w-44 bg-slate-200 rounded" />
-                      <div className="h-2.5 w-28 bg-slate-100 rounded" />
+                      <div className="h-3.5 w-44 bg-[#1B293B] rounded" />
+                      <div className="h-2.5 w-28 bg-[#1B293B]/60 rounded" />
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="h-7 w-20 bg-slate-200 rounded-md" />
-                    <div className="h-7 w-20 bg-slate-100 rounded-md hidden sm:block" />
+                    <div className="h-7 w-20 bg-[#1B293B] rounded-md" />
+                    <div className="h-7 w-20 bg-[#1B293B]/60 rounded-md hidden sm:block" />
                   </div>
                 </div>
               ))}
             </div>
           ) : error ? (
-            <div className="bg-rose-50 border border-rose-200 text-rose-700 p-8 rounded-xl text-center space-y-3">
-              <AlertCircle className="h-8 w-8 text-rose-500 mx-auto" />
+            <div className="bg-[#EF747B]/10 border border-[#EF747B]/30 text-[#F4F7FB] p-8 rounded-xl text-center space-y-3">
+              <AlertCircle className="h-8 w-8 text-[#EF747B] mx-auto" />
               <div className="space-y-1">
-                <p className="font-bold text-sm">Could not load your forms</p>
-                <p className="text-xs text-rose-600">{error}</p>
+                <p className="font-semibold text-sm text-[#EF747B]">Could not load your forms</p>
+                <p className="text-xs text-[#9AA9BC]">{error}</p>
               </div>
               <Button
                 size="sm"
                 variant="outline"
                 onClick={fetchForms}
-                className="text-xs bg-white border-rose-200 text-rose-700 hover:bg-rose-50"
+                className="text-xs border-[#EF747B]/35 text-[#EF747B] hover:bg-[#EF747B]/10"
               >
                 <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
                 Try Again
               </Button>
             </div>
           ) : forms.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[#E3E7F0] bg-[#F5F6FA] py-14 px-6 text-center space-y-4">
-              <div className="h-14 w-14 rounded-2xl bg-white border border-[#DDD5FA] text-[#635BDB] mx-auto flex items-center justify-center shadow-xs">
+            <div className="rounded-xl border border-dashed border-[#29374A] bg-[#0B1220]/70 py-14 px-6 text-center space-y-4">
+              <div className="h-14 w-14 rounded-2xl bg-[#151F30] border border-[#45CDBB]/25 text-[#45CDBB] mx-auto flex items-center justify-center">
                 <FolderOpen className="h-7 w-7" />
               </div>
               <div className="max-w-md mx-auto space-y-1.5">
-                <h2 className="text-base font-bold text-[#172033]">No forms created yet</h2>
-                <p className="text-xs sm:text-sm text-[#68738A] leading-relaxed">
+                <h2 className="text-base font-display font-semibold text-[#F4F7FB]">No forms created yet</h2>
+                <p className="text-xs sm:text-sm text-[#9AA9BC] leading-relaxed">
                   You haven&apos;t created any forms yet. Build your first form with custom fields, styling presets, and instant response collection.
                 </p>
               </div>
@@ -630,11 +724,11 @@ const MyForms = () => {
               )}
             </div>
           ) : filteredForms.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[#E3E7F0] bg-[#F5F6FA] py-12 px-6 text-center space-y-3">
-              <Search className="h-7 w-7 text-[#68738A] mx-auto" />
+            <div className="rounded-xl border border-dashed border-[#29374A] bg-[#0B1220]/70 py-12 px-6 text-center space-y-3">
+              <Search className="h-7 w-7 text-[#9AA9BC] mx-auto" />
               <div className="space-y-1">
-                <p className="text-sm font-bold text-[#172033]">No matching forms found</p>
-                <p className="text-xs text-[#68738A]">
+                <p className="text-sm font-semibold text-[#F4F7FB]">No matching forms found</p>
+                <p className="text-xs text-[#9AA9BC]">
                   Try adjusting your search keyword or switching status filter tabs.
                 </p>
               </div>
@@ -645,7 +739,7 @@ const MyForms = () => {
                   setSearchQuery('');
                   setStatusFilter('all');
                 }}
-                className="text-xs border-slate-200 text-slate-700"
+                className="text-xs border-[#29374A] text-[#F4F7FB]"
               >
                 Show All Forms
               </Button>
@@ -656,16 +750,16 @@ const MyForms = () => {
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-[#F5F6FA] border-y border-[#E3E7F0] text-[11px] font-semibold uppercase tracking-wider text-[#68738A]">
+                    <tr className="bg-[#0B1220] border-y border-[#29374A] text-[11px] font-semibold uppercase tracking-wider text-[#9AA9BC]">
                       <th className="py-2.5 pl-3 pr-3">Form Name</th>
                       <th className="py-2.5 px-3 whitespace-nowrap">Created</th>
                       <th className="py-2.5 px-3 whitespace-nowrap">Status</th>
                       <th className="py-2.5 px-3 text-center whitespace-nowrap">Responses</th>
                       <th className="py-2.5 px-3 whitespace-nowrap">Last Updated</th>
-                      <th className="py-2.5 pl-3 pr-3 text-right whitespace-nowrap">Actions</th>
+                      <th className="py-2.5 pl-3 pr-4 text-right whitespace-nowrap w-[132px]">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E3E7F0]/70 text-xs">
+                  <tbody className="divide-y divide-[#29374A] text-xs">
                     {paginatedForms.map((form, idx) => {
                       const tone = ROW_ICON_TONES[idx % ROW_ICON_TONES.length];
                       const isPublished = form.status === 'published';
@@ -674,7 +768,7 @@ const MyForms = () => {
                       return (
                         <tr
                           key={form.id}
-                          className="group hover:bg-[#F5F6FA] transition-colors"
+                          className="group hover:bg-[#1B293B]/50 transition-colors duration-micro"
                         >
                           <td className="py-3.5 pl-3 pr-3 min-w-[210px] max-w-[300px]">
                             <div className="flex items-center gap-3 min-w-0">
@@ -686,19 +780,19 @@ const MyForms = () => {
                               <div className="min-w-0">
                                 <Link
                                   to={`/forms/${form.id}/builder`}
-                                  className="font-semibold text-[#172033] hover:text-[#635BDB] transition-colors truncate block"
+                                  className="font-semibold text-[#F4F7FB] hover:text-[#45CDBB] transition-colors duration-micro truncate block"
                                   title={form.title}
                                 >
                                   {form.title}
                                 </Link>
-                                <span className="text-[11px] text-[#68738A] truncate block">
+                                <span className="text-[11px] text-[#9AA9BC] truncate block">
                                   {form.description || 'No description provided'}
                                 </span>
                               </div>
                             </div>
                           </td>
 
-                          <td className="py-3.5 px-3 text-[#68738A] whitespace-nowrap">
+                          <td className="py-3.5 px-3 text-[#9AA9BC] whitespace-nowrap">
                             {new Date(form.createdAt).toLocaleDateString()}
                           </td>
 
@@ -714,134 +808,129 @@ const MyForms = () => {
                           <td className="py-3.5 px-3 text-center whitespace-nowrap">
                             <Link
                               to={`/forms/${form.id}/responses`}
-                              className="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-md bg-[#F5F6FA] hover:bg-[#EEEAFE] border border-[#E3E7F0] hover:border-[#DDD5FA] font-semibold text-[#172033] hover:text-[#4B42B8] transition-colors tabular-nums"
+                              className="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-md bg-[#0B1220] hover:bg-[#45CDBB]/12 border border-[#29374A] hover:border-[#45CDBB]/30 font-mono font-semibold text-[#F4F7FB] hover:text-[#45CDBB] transition-colors duration-micro tabular-nums"
                               title={`View ${Number(form.responseCount || 0).toLocaleString()} responses for ${form.title}`}
                             >
                               <span>{Number(form.responseCount || 0).toLocaleString()}</span>
-                              <span className="text-[10px] font-medium text-[#68738A]">
+                              <span className="text-[10px] font-sans font-medium text-[#9AA9BC]">
                                 {Number(form.responseCount || 0) === 1 ? 'Response' : 'Responses'}
                               </span>
                             </Link>
                           </td>
 
-                          <td className="py-3.5 px-3 text-[#68738A] whitespace-nowrap">
+                          <td className="py-3.5 px-3 text-[#9AA9BC] whitespace-nowrap">
                             {formatRelativeTime(form.updatedAt || form.createdAt)}
                           </td>
 
-                          <td className="py-3.5 pl-3 pr-3 text-right">
-                            <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
-                              <Link to={`/forms/${form.id}/builder`}>
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  variant="secondary"
-                                  className="h-8 px-2.5 text-[11px] font-semibold rounded-lg"
-                                  title="Edit Form in Studio"
+                          <td
+                            className="py-3.5 pl-3 pr-4 text-right whitespace-nowrap w-[132px]"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <div className="inline-flex items-center justify-end gap-1">
+                              <Tooltip content="Preview Form">
+                                <Link
+                                  to={`/forms/${form.id}/preview`}
+                                  aria-label={`Preview ${form.title}`}
+                                  className="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-transparent text-[#9AA9BC] hover:text-[#6D9EFF] hover:bg-[#6D9EFF]/12 transition-colors duration-micro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#45CDBB]/40"
                                 >
-                                  <Settings2 className="h-3.5 w-3.5 mr-1 text-[#635BDB]" />
-                                  Open Studio
-                                </Button>
-                              </Link>
-
-                              <Link to={`/forms/${form.id}/edit`}>
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  variant="outline"
-                                  className="h-8 px-2.5 text-[11px] font-medium rounded-lg"
-                                  title="Edit Form Info"
-                                >
-                                  <Edit className="h-3.5 w-3.5 mr-1 text-[#68738A]" />
-                                  Edit
-                                </Button>
-                              </Link>
-
-                              <Link to={`/forms/${form.id}/preview`}>
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  variant="outline"
-                                  className="h-8 px-2.5 text-[11px] font-medium rounded-lg"
-                                  title="Preview Form"
-                                >
-                                  <Palette className="h-3.5 w-3.5 mr-1 text-[#68738A]" />
-                                  Preview
-                                </Button>
-                              </Link>
-
-                              <Link to={`/forms/${form.id}/responses`}>
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  variant="outline"
-                                  className="h-8 px-2.5 text-[11px] font-semibold hover:text-[#117A84] hover:border-[#20B8C5] hover:bg-[#E7F8FA] rounded-lg"
-                                  title={`View Responses for ${form.title}`}
-                                >
-                                  <BarChart3 className="h-3.5 w-3.5 mr-1 text-[#20B8C5]" />
-                                  View Responses
-                                </Button>
-                              </Link>
-
-                              {isPublished ? (
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => handleCopyShareLink(form)}
-                                  className={`h-8 px-2.5 text-[11px] font-semibold rounded-lg ${
-                                    copiedId === form.id
-                                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                                      : 'hover:border-[#635BDB] hover:text-[#635BDB]'
-                                  }`}
-                                  title="Copy Public Link"
-                                >
-                                  {copiedId === form.id ? (
-                                    <>
-                                      <Check className="h-3.5 w-3.5 mr-1" />
-                                      Copied
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Copy className="h-3.5 w-3.5 mr-1" />
-                                      Copy Link
-                                    </>
-                                  )}
-                                </Button>
-                              ) : (
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  onClick={() => handlePublishForm(form)}
-                                  disabled={isPublishing}
-                                  className="h-8 px-2.5 text-[11px] font-semibold rounded-lg"
-                                  title="Publish Form"
-                                >
-                                  {isPublishing ? (
-                                    <>
-                                      <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />
-                                      Publishing...
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Send className="h-3.5 w-3.5 mr-1" />
-                                      Publish
-                                    </>
-                                  )}
-                                </Button>
-                              )}
-
-                              <Tooltip content="Delete Form">
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  variant="ghost"
-                                  onClick={() => setFormToDelete(form)}
-                                  className="h-8 w-8 p-0 text-[11px] font-medium text-rose-600 hover:bg-rose-50 hover:text-rose-700 rounded-lg"
-                                  aria-label={`Delete ${form.title}`}
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                </Button>
+                                  <Eye className="h-4 w-4" />
+                                </Link>
                               </Tooltip>
+
+                              <Tooltip content="Open Studio (Edit Form)">
+                                <Link
+                                  to={`/forms/${form.id}/builder`}
+                                  aria-label={`Open Studio for ${form.title}`}
+                                  className="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-transparent text-[#9AA9BC] hover:text-[#45CDBB] hover:bg-[#45CDBB]/12 transition-colors duration-micro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#45CDBB]/40"
+                                >
+                                  <Settings2 className="h-4 w-4" />
+                                </Link>
+                              </Tooltip>
+
+                              <DropdownMenu>
+                                <Tooltip content="More Actions">
+                                  <DropdownMenuTrigger asChild>
+                                    <Button
+                                      type="button"
+                                      variant="ghost"
+                                      size="sm"
+                                      className="h-8 w-8 p-0 rounded-lg text-[#9AA9BC] hover:text-[#F4F7FB] hover:bg-[#1B293B]"
+                                      aria-label={`More actions for ${form.title}`}
+                                    >
+                                      {isPublishing || duplicatingId === form.id ? (
+                                        <Loader2 className="h-4 w-4 animate-spin text-[#45CDBB]" />
+                                      ) : (
+                                        <MoreHorizontal className="h-4 w-4" />
+                                      )}
+                                    </Button>
+                                  </DropdownMenuTrigger>
+                                </Tooltip>
+
+                                <DropdownMenuContent align="right">
+                                  <DropdownMenuItem onClick={() => navigate(`/forms/${form.id}/preview`)}>
+                                    <Eye className="h-3.5 w-3.5 text-[#6D9EFF]" />
+                                    <span>Preview Form</span>
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem onClick={() => navigate(`/forms/${form.id}/builder`)}>
+                                    <Settings2 className="h-3.5 w-3.5 text-[#45CDBB]" />
+                                    <span>Open Studio</span>
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem onClick={() => navigate(`/forms/${form.id}/edit`)}>
+                                    <Edit className="h-3.5 w-3.5 text-[#9AA9BC]" />
+                                    <span>Edit Form Info</span>
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem onClick={() => navigate(`/forms/${form.id}/responses`)}>
+                                    <BarChart3 className="h-3.5 w-3.5 text-[#6D9EFF]" />
+                                    <span>View Responses</span>
+                                  </DropdownMenuItem>
+
+                                  <DropdownMenuSeparator />
+
+                                  {isPublished ? (
+                                    <DropdownMenuItem onClick={() => handleCopyShareLink(form)}>
+                                      {copiedId === form.id ? (
+                                        <>
+                                          <Check className="h-3.5 w-3.5 text-[#35C98A]" />
+                                          <span className="text-[#35C98A] font-semibold">Copied</span>
+                                        </>
+                                      ) : (
+                                        <>
+                                          <Copy className="h-3.5 w-3.5 text-[#45CDBB]" />
+                                          <span>Copy Link</span>
+                                        </>
+                                      )}
+                                    </DropdownMenuItem>
+                                  ) : (
+                                    <DropdownMenuItem
+                                      disabled={isPublishing}
+                                      onClick={() => handlePublishForm(form)}
+                                    >
+                                      <Send className="h-3.5 w-3.5 text-[#45CDBB]" />
+                                      <span>{isPublishing ? 'Publishing...' : 'Publish Form'}</span>
+                                    </DropdownMenuItem>
+                                  )}
+
+                                  <DropdownMenuItem
+                                    disabled={duplicatingId === form.id}
+                                    onClick={() => handleDuplicateForm(form)}
+                                  >
+                                    <CopyPlus className="h-3.5 w-3.5 text-[#9AA9BC]" />
+                                    <span>
+                                      {duplicatingId === form.id ? 'Duplicating...' : 'Duplicate Form'}
+                                    </span>
+                                  </DropdownMenuItem>
+
+                                  <DropdownMenuSeparator />
+
+                                  <DropdownMenuItem
+                                    onClick={() => setFormToDelete(form)}
+                                    className="text-[#EF747B] hover:bg-[#EF747B]/10 hover:text-[#EF747B] focus-visible:bg-[#EF747B]/10 focus-visible:text-[#EF747B]"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                    <span>Delete Form</span>
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
                             </div>
                           </td>
                         </tr>
@@ -861,7 +950,7 @@ const MyForms = () => {
                   return (
                     <div
                       key={form.id}
-                      className="rounded-xl border border-[#E3E7F0] bg-[#F5F6FA]/70 p-4 space-y-3"
+                      className="rounded-xl border border-[#29374A] bg-[#0B1220]/70 p-4 space-y-3"
                     >
                       <div className="flex items-start justify-between gap-2.5">
                         <div className="flex items-center gap-3 min-w-0">
@@ -873,30 +962,73 @@ const MyForms = () => {
                           <div className="min-w-0">
                             <Link
                               to={`/forms/${form.id}/builder`}
-                              className="text-sm font-bold text-[#172033] truncate block"
+                              className="text-sm font-semibold text-[#F4F7FB] truncate block"
                             >
                               {form.title}
                             </Link>
-                            <p className="text-[11px] text-[#68738A] truncate">
+                            <p className="text-[11px] text-[#9AA9BC] truncate">
                               Created {new Date(form.createdAt).toLocaleDateString()} · Updated{' '}
                               {formatRelativeTime(form.updatedAt || form.createdAt)}
                             </p>
                           </div>
                         </div>
 
-                        <Badge
-                          variant={isPublished ? 'success' : 'secondary'}
-                          className="text-[10px] font-semibold shrink-0"
-                        >
-                          {isPublished ? 'Published' : 'Draft'}
-                        </Badge>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <Badge
+                            variant={isPublished ? 'success' : 'secondary'}
+                            className="text-[10px] font-semibold shrink-0"
+                          >
+                            {isPublished ? 'Published' : 'Draft'}
+                          </Badge>
+
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="h-8 w-8 p-0 rounded-lg text-[#94A3B8] hover:text-white"
+                                aria-label={`More actions for ${form.title}`}
+                              >
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="right">
+                              <DropdownMenuItem onClick={() => navigate(`/forms/${form.id}/preview`)}>
+                                <Eye className="h-3.5 w-3.5 text-[#94A3B8]" />
+                                <span>Preview Form</span>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => navigate(`/forms/${form.id}/edit`)}>
+                                <Edit className="h-3.5 w-3.5 text-[#94A3B8]" />
+                                <span>Edit Form Info</span>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                disabled={duplicatingId === form.id}
+                                onClick={() => handleDuplicateForm(form)}
+                              >
+                                <CopyPlus className="h-3.5 w-3.5 text-[#94A3B8]" />
+                                <span>
+                                  {duplicatingId === form.id ? 'Duplicating...' : 'Duplicate Form'}
+                                </span>
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem
+                                onClick={() => setFormToDelete(form)}
+                                className="text-[#EF747B] hover:bg-[#EF747B]/10 hover:text-[#EF747B]"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                                <span>Delete Form</span>
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
                       </div>
 
-                      <div className="flex items-center justify-between text-xs pt-2 border-t border-[#E3E7F0]">
-                        <span className="text-[#68738A]">Submitted Responses</span>
+                      <div className="flex items-center justify-between text-xs pt-2 border-t border-[#29374A]">
+                        <span className="text-[#9AA9BC]">Submitted Responses</span>
                         <Link
                           to={`/forms/${form.id}/responses`}
-                          className="font-semibold text-[#635BDB] flex items-center gap-1"
+                          className="font-semibold text-[#45CDBB] flex items-center gap-1"
                         >
                           <BarChart3 className="h-3.5 w-3.5" />
                           <span>
@@ -915,7 +1047,7 @@ const MyForms = () => {
                             variant="secondary"
                             className="w-full h-9 text-xs font-semibold rounded-lg"
                           >
-                            <Settings2 className="h-3.5 w-3.5 mr-1.5 text-[#635BDB]" />
+                            <Settings2 className="h-3.5 w-3.5 mr-1.5 text-[#45CDBB]" />
                             Open Studio
                           </Button>
                         </Link>
@@ -927,7 +1059,7 @@ const MyForms = () => {
                             variant="outline"
                             className="w-full h-9 text-xs font-medium rounded-lg"
                           >
-                            <BarChart3 className="h-3.5 w-3.5 mr-1.5 text-[#20B8C5]" />
+                            <BarChart3 className="h-3.5 w-3.5 mr-1.5 text-[#6D9EFF]" />
                             View Responses
                           </Button>
                         </Link>
@@ -964,7 +1096,7 @@ const MyForms = () => {
                             onClick={() => handleCopyShareLink(form)}
                             className={`w-full h-9 text-xs font-semibold rounded-lg ${
                               copiedId === form.id
-                                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                ? 'border-[#35C98A]/35 bg-[#35C98A]/10 text-[#35C98A]'
                                 : ''
                             }`}
                           >
@@ -1007,7 +1139,7 @@ const MyForms = () => {
                           size="sm"
                           variant="outline"
                           onClick={() => setFormToDelete(form)}
-                          className="w-full h-9 text-xs font-medium border-rose-200 text-rose-600 hover:bg-rose-50 rounded-lg"
+                          className="w-full h-9 text-xs font-medium border-[#EF747B]/35 text-[#EF747B] hover:bg-[#EF747B]/10 rounded-lg"
                         >
                           <Trash2 className="h-3.5 w-3.5 mr-1.5" />
                           Delete
@@ -1020,17 +1152,17 @@ const MyForms = () => {
 
               {/* Pagination Controls */}
               {totalPages > 1 && (
-                <div className="pt-4 border-t border-[#E3E7F0] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#68738A]">
+                <div className="pt-4 border-t border-[#29374A] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#9AA9BC]">
                   <span>
                     Showing{' '}
-                    <strong className="text-[#172033]">
+                    <strong className="text-[#F4F7FB]">
                       {(page - 1) * FORMS_PER_PAGE + 1}
                     </strong>
                     –
-                    <strong className="text-[#172033]">
+                    <strong className="text-[#F4F7FB]">
                       {Math.min(page * FORMS_PER_PAGE, filteredForms.length)}
                     </strong>{' '}
-                    of <strong className="text-[#172033]">{filteredForms.length}</strong> forms
+                    of <strong className="text-[#F4F7FB]">{filteredForms.length}</strong> forms
                   </span>
 
                   <div className="flex items-center gap-1">
@@ -1038,7 +1170,7 @@ const MyForms = () => {
                       type="button"
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
                       disabled={page <= 1}
-                      className="h-8 w-8 rounded-lg border border-[#E3E7F0] flex items-center justify-center hover:bg-[#F5F6FA] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                      className="h-8 w-8 rounded-lg border border-[#29374A] flex items-center justify-center hover:bg-[#1B293B] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
                       aria-label="Previous forms page"
                     >
                       <ChevronLeft className="h-4 w-4" />
@@ -1048,10 +1180,10 @@ const MyForms = () => {
                         key={pg}
                         type="button"
                         onClick={() => setPage(pg)}
-                        className={`h-8 min-w-[2rem] px-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                        className={`h-8 min-w-[2rem] px-2 rounded-lg text-xs font-mono font-semibold transition-colors duration-micro cursor-pointer ${
                           pg === page
-                            ? 'bg-[#635BDB] text-white'
-                            : 'text-[#68738A] hover:bg-[#EEEAFE] hover:text-[#4B42B8]'
+                            ? 'bg-[#45CDBB] text-[#0B1220]'
+                            : 'text-[#9AA9BC] hover:bg-[#1B293B] hover:text-[#F4F7FB]'
                         }`}
                       >
                         {pg}
@@ -1061,7 +1193,7 @@ const MyForms = () => {
                       type="button"
                       onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                       disabled={page >= totalPages}
-                      className="h-8 w-8 rounded-lg border border-[#E3E7F0] flex items-center justify-center hover:bg-[#F5F6FA] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                      className="h-8 w-8 rounded-lg border border-[#29374A] flex items-center justify-center hover:bg-[#1B293B] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
                       aria-label="Next forms page"
                     >
                       <ChevronRight className="h-4 w-4" />
@@ -1076,20 +1208,20 @@ const MyForms = () => {
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={Boolean(formToDelete)} onOpenChange={() => setFormToDelete(null)}>
-        <DialogContent className="max-w-md rounded-2xl p-6">
+        <DialogContent className="max-w-md rounded-xl p-6">
           <DialogHeader>
-            <div className="h-12 w-12 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center mb-3">
+            <div className="h-12 w-12 rounded-xl bg-[#EF747B]/12 border border-[#EF747B]/30 text-[#EF747B] flex items-center justify-center mb-3">
               <Trash2 className="h-6 w-6" />
             </div>
-            <DialogTitle className="text-xl font-bold text-[#172033]">
+            <DialogTitle className="text-xl font-bold text-[#F4F7FB]">
               Delete Custom Form?
             </DialogTitle>
-            <DialogDescription className="text-xs text-[#68738A] mt-1 leading-relaxed">
+            <DialogDescription className="text-xs text-[#9AA9BC] mt-1 leading-relaxed">
               Are you sure you want to delete{' '}
-              <strong className="text-[#172033]">&quot;{formToDelete?.title}&quot;</strong>? This
+              <strong className="text-[#F4F7FB]">&quot;{formToDelete?.title}&quot;</strong>? This
               action is permanent and will remove all form fields and respondent submissions.
               {!isPro && (
-                <span className="block mt-2 font-semibold text-rose-600">
+                <span className="block mt-2 font-semibold text-[#EF747B]">
                   Important: Deleting a form does not restore your lifetime Free Plan creation quota.
                 </span>
               )}

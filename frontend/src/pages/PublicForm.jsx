@@ -522,6 +522,13 @@ const PublicForm = () => {
   }
 
   const fields = form?.fields || [];
+  const answeredCount = fields.filter((fld) => {
+    const val = answers[fld.id];
+    if (Array.isArray(val)) return val.length > 0;
+    if (val && typeof val === 'object') return Boolean(val.fileName || val.originalName || val.url);
+    return String(val || '').trim().length > 0;
+  }).length;
+  const completionPct = fields.length > 0 ? Math.round((answeredCount / fields.length) * 100) : 0;
 
   return (
     <div
@@ -605,19 +612,34 @@ const PublicForm = () => {
               )}
             </div>
 
-            <div className="flex items-center justify-between text-xs pt-3 border-t"
+            <div className="pt-3 border-t space-y-2.5"
               style={{
                 borderColor: `${theme.textColor}15`,
                 color: theme.textColor,
-                opacity: 0.75,
               }}
             >
-              <span className="font-medium">
-                {fields.length} {fields.length === 1 ? 'Question' : 'Questions'}
-              </span>
-              <span className="text-rose-500 font-semibold flex items-center gap-1">
-                <span>*</span> Required questions marked
-              </span>
+              <div className="flex items-center justify-between text-xs opacity-80">
+                <span className="font-medium">
+                  {answeredCount} of {fields.length} {fields.length === 1 ? 'question' : 'questions'} completed
+                </span>
+                <span className="text-rose-500 font-semibold flex items-center gap-1">
+                  <span>*</span> Required questions marked
+                </span>
+              </div>
+              {fields.length > 0 && (
+                <div
+                  className="h-1.5 w-full rounded-full overflow-hidden"
+                  style={{ backgroundColor: `${theme.textColor}12` }}
+                >
+                  <div
+                    className="h-full rounded-full transition-all duration-300"
+                    style={{
+                      width: `${completionPct}%`,
+                      backgroundColor: theme.primaryColor,
+                    }}
+                  />
+                </div>
+              )}
             </div>
           </CardHeader>
         </Card>

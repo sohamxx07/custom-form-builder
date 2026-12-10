@@ -4,23 +4,23 @@ import { cn } from '@/lib/utils';
 const buttonVariants = {
   variant: {
     default:
-      'bg-[#635BDB] hover:bg-[#5249CC] active:bg-[#463EB8] text-white shadow-xs hover:-translate-y-px hover:shadow-indigo-glow',
+      'bg-[#45CDBB] hover:bg-[#35B3A2] active:bg-[#2C9B8C] text-[#07131A] font-semibold shadow-2xs hover:-translate-y-px',
     brand:
-      'bg-[#14213D] hover:bg-[#1C2D52] active:bg-[#0E172B] text-white shadow-xs hover:-translate-y-px hover:shadow-card-hover',
+      'bg-[#1B293B] hover:bg-[#23344A] active:bg-[#151F30] text-[#F4F7FB] border border-[#29374A] shadow-2xs hover:-translate-y-px',
     cyan:
-      'bg-[#20B8C5] hover:bg-[#199CA8] active:bg-[#14828D] text-white shadow-xs hover:-translate-y-px',
+      'bg-[#45CDBB] hover:bg-[#35B3A2] active:bg-[#2C9B8C] text-[#07131A] font-semibold shadow-2xs hover:-translate-y-px',
     destructive:
-      'bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white shadow-xs',
+      'bg-[#EF747B] hover:bg-[#E25B63] active:bg-[#C94850] text-[#0B1220] font-semibold shadow-2xs',
     outline:
-      'border border-[#E3E7F0] bg-white text-[#172033] hover:bg-[#F5F6FA] hover:border-[#CBD2E1] shadow-2xs',
+      'border border-[#29374A] bg-[#151F30] text-[#F4F7FB] hover:bg-[#1B293B] hover:border-[#3A4D66]',
     secondary:
-      'bg-[#EEEAFE] hover:bg-[#E3DCFD] text-[#4B42B8] border border-[#DDD5FA] shadow-2xs',
+      'bg-[#1B293B] hover:bg-[#23344A] text-[#F4F7FB] border border-[#29374A]',
     ghost:
-      'text-[#68738A] hover:bg-[#EEEAFE]/70 hover:text-[#172033]',
+      'text-[#9AA9BC] hover:bg-[#1B293B] hover:text-[#F4F7FB]',
     link:
-      'text-[#635BDB] underline-offset-4 hover:underline p-0 h-auto font-semibold',
+      'text-[#45CDBB] underline-offset-4 hover:underline p-0 h-auto font-semibold',
     success:
-      'bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white shadow-xs hover:-translate-y-px',
+      'bg-[#35C98A] hover:bg-[#2BB379] active:bg-[#239664] text-[#07130E] font-semibold shadow-2xs hover:-translate-y-px',
   },
   size: {
     default: 'h-10 px-4 py-2 text-sm gap-2',
@@ -33,7 +33,7 @@ const buttonVariants = {
 const Button = React.forwardRef(
   ({ className, variant = 'default', size = 'default', disabled, asChild, children, ...props }, ref) => {
     const combinedClassName = cn(
-      'inline-flex items-center justify-center whitespace-nowrap rounded-lg font-semibold transition-all duration-150 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#635BDB]/40 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 disabled:transform-none select-none cursor-pointer',
+      'inline-flex items-center justify-center whitespace-nowrap rounded-lg font-semibold transition-all duration-micro active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#45CDBB]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1220] disabled:pointer-events-none disabled:opacity-50 disabled:transform-none select-none cursor-pointer',
       buttonVariants.variant[variant] || buttonVariants.variant.default,
       buttonVariants.size[size] || buttonVariants.size.default,
       className

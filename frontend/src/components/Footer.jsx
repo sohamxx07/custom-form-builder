@@ -4,10 +4,10 @@ import { Mail, ExternalLink } from 'lucide-react';
 
 const Footer = () => {
   return (
-    <footer className="relative bg-[#14213D] text-slate-300 border-t border-white/10">
+    <footer className="relative bg-[#070B16] text-slate-300 border-t border-white/[0.08]">
       <div
         aria-hidden="true"
-        className="h-0.5 w-full bg-gradient-to-r from-[#635BDB] via-[#20B8C5] to-[#635BDB]/40"
+        className="h-px w-full bg-gradient-to-r from-transparent via-[#20B8C5]/50 to-transparent"
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">

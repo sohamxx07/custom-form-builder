@@ -21,6 +21,7 @@ import ResponsesOverview from './pages/ResponsesOverview';
 import PricingPage from './pages/PricingPage';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService';
+import NotFound from './pages/NotFound';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminUsers from './pages/admin/AdminUsers';
 import AdminForms from './pages/admin/AdminForms';
@@ -56,7 +57,7 @@ function App() {
           <AuthProvider>
             <AdminScopeProvider>
               <ToastProvider>
-                <div className="min-h-screen bg-[#F5F6FA] flex flex-col">
+                <div className="min-h-screen bg-[#0B1220] text-[#F4F7FB] flex flex-col">
               <Navbar />
               <main className="flex-1 flex flex-col min-h-0">
                 <Routes>
@@ -221,8 +222,8 @@ function App() {
                 }
               />
 
-              {/* Catch-all route */}
-              <Route path="*" element={<Navigate to="/" replace />} />
+              {/* Catch-all 404 route */}
+              <Route path="*" element={<NotFound />} />
             </Routes>
               </main>
             </div>

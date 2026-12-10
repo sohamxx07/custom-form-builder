@@ -92,12 +92,12 @@ const AdminPayments = () => {
       }
     >
       {/* Filters Bar */}
-      <Card className="border-[#E3E7F0] bg-white shadow-card rounded-xl">
+      <Card className="border-white/[0.08] bg-[#141D33] shadow-[0_1px_3px_rgba(16,24,40,0.04)] rounded-2xl">
         <CardContent className="p-4 space-y-3">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1 max-w-md">
               <div className="relative flex-1">
-                <Search className="h-4 w-4 text-[#68738A] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="h-4 w-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2" />
                 <Input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -114,7 +114,7 @@ const AdminPayments = () => {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="h-9 rounded-lg border border-[#E3E7F0] bg-white px-3 text-xs font-medium text-[#172033] focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
+                className="h-9 rounded-lg border border-white/[0.08] bg-[#141D33] px-3 text-xs font-medium text-white focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
                 aria-label="Filter by payment status"
               >
                 <option value="all">All Statuses</option>
@@ -127,7 +127,7 @@ const AdminPayments = () => {
               <select
                 value={methodFilter}
                 onChange={(e) => setMethodFilter(e.target.value)}
-                className="h-9 rounded-lg border border-[#E3E7F0] bg-white px-3 text-xs font-medium text-[#172033] focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
+                className="h-9 rounded-lg border border-white/[0.08] bg-[#141D33] px-3 text-xs font-medium text-white focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
                 aria-label="Filter by billing method"
               >
                 <option value="all">All Methods</option>
@@ -138,7 +138,7 @@ const AdminPayments = () => {
               <select
                 value={intervalFilter}
                 onChange={(e) => setIntervalFilter(e.target.value)}
-                className="h-9 rounded-lg border border-[#E3E7F0] bg-white px-3 text-xs font-medium text-[#172033] focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
+                className="h-9 rounded-lg border border-white/[0.08] bg-[#141D33] px-3 text-xs font-medium text-white focus:outline-none focus:ring-2 focus:ring-[#635BDB]/20"
                 aria-label="Filter by plan interval"
               >
                 <option value="all">Monthly &amp; Yearly</option>
@@ -148,24 +148,24 @@ const AdminPayments = () => {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E3E7F0] text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/[0.08] text-xs">
             <div className="flex flex-wrap items-center gap-2">
-              <label className="text-[#68738A] font-medium flex items-center gap-1.5">
+              <label className="text-[#94A3B8] font-medium flex items-center gap-1.5">
                 <span>From:</span>
                 <input
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="h-8 rounded-lg border border-[#E3E7F0] px-2 text-xs text-[#172033]"
+                  className="h-8 rounded-lg border border-white/[0.08] px-2 text-xs text-white"
                 />
               </label>
-              <label className="text-[#68738A] font-medium flex items-center gap-1.5">
+              <label className="text-[#94A3B8] font-medium flex items-center gap-1.5">
                 <span>To:</span>
                 <input
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="h-8 rounded-lg border border-[#E3E7F0] px-2 text-xs text-[#172033]"
+                  className="h-8 rounded-lg border border-white/[0.08] px-2 text-xs text-white"
                 />
               </label>
               {(statusFilter !== 'all' || methodFilter !== 'all' || intervalFilter !== 'all' || startDate || endDate || search) && (
@@ -182,7 +182,7 @@ const AdminPayments = () => {
                   Captured Revenue: {summary.formattedCapturedRevenue} ({summary.capturedCount} successful)
                 </span>
                 {summary.refundedAmountPaise > 0 && (
-                  <span className="inline-flex items-center px-3 py-1 rounded-lg bg-[#F5F6FA] border border-[#E3E7F0] text-[#172033] font-semibold">
+                  <span className="inline-flex items-center px-3 py-1 rounded-lg bg-[#0B1120] border border-white/[0.08] text-white font-semibold">
                     Refunds: {summary.formattedRefundedAmount}
                   </span>
                 )}
@@ -203,11 +203,11 @@ const AdminPayments = () => {
           description="Adjust your status, method, interval, or date range criteria."
         />
       ) : (
-        <Card className="border-[#E3E7F0] bg-white shadow-card rounded-xl">
+        <Card className="border-white/[0.08] bg-[#141D33] shadow-[0_1px_3px_rgba(16,24,40,0.04)] rounded-2xl">
           <CardContent className="p-4 sm:p-5 space-y-4">
-            <div className="overflow-x-auto rounded-lg border border-[#E3E7F0]">
+            <div className="overflow-x-auto rounded-lg border border-white/[0.08]">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#F5F6FA] text-[#68738A] border-b border-[#E3E7F0]">
+                <thead className="bg-[#0B1120] text-[#94A3B8] border-b border-white/[0.08]">
                   <tr>
                     <th className="py-3 px-3 font-semibold">Receipt / Invoice Ref</th>
                     <th className="py-3 px-3 font-semibold">User</th>
@@ -220,25 +220,25 @@ const AdminPayments = () => {
                     <th className="py-3 px-3 font-semibold">Date</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E3E7F0]/70">
+                <tbody className="divide-y divide-white/[0.08]/70">
                   {payments.map((p) => (
-                    <tr key={p.id} className="hover:bg-[#F5F6FA] transition-colors">
-                      <td className="py-3 px-3 font-mono font-semibold text-slate-900">
+                    <tr key={p.id} className="hover:bg-[#0B1120] transition-colors">
+                      <td className="py-3 px-3 font-mono font-semibold text-white">
                         {p.receiptNumber}
                       </td>
                       <td className="py-3 px-3">
-                        <div className="font-semibold text-slate-900">{p.user?.name || 'User'}</div>
-                        <div className="text-[11px] text-slate-500">{p.user?.email || '—'}</div>
+                        <div className="font-semibold text-white">{p.user?.name || 'User'}</div>
+                        <div className="text-[11px] text-[#94A3B8]">{p.user?.email || 'Ã¢â‚¬â€'}</div>
                       </td>
                       <td className="py-3 px-3">
-                        <div className="font-semibold text-slate-900">{p.planName}</div>
-                        <div className="text-[10px] text-slate-500 capitalize">{p.billingInterval}ly</div>
+                        <div className="font-semibold text-white">{p.planName}</div>
+                        <div className="text-[10px] text-[#94A3B8] capitalize">{p.billingInterval}ly</div>
                       </td>
-                      <td className="py-3 px-3 font-bold text-slate-900">
-                        {p.formattedAmount} <span className="text-[10px] font-normal text-slate-500">{p.currency}</span>
+                      <td className="py-3 px-3 font-bold text-white">
+                        {p.formattedAmount} <span className="text-[10px] font-normal text-[#94A3B8]">{p.currency}</span>
                       </td>
-                      <td className="py-3 px-3 font-mono text-[10px] text-slate-500 space-y-0.5">
-                        <div>Pay: {p.razorpayPaymentId || '—'}</div>
+                      <td className="py-3 px-3 font-mono text-[10px] text-[#94A3B8] space-y-0.5">
+                        <div>Pay: {p.razorpayPaymentId || 'Ã¢â‚¬â€'}</div>
                         {p.razorpayOrderId && <div>Ord: {p.razorpayOrderId}</div>}
                         {p.razorpaySubscriptionId && <div>Sub: {p.razorpaySubscriptionId}</div>}
                       </td>
@@ -256,7 +256,7 @@ const AdminPayments = () => {
                           </p>
                         )}
                       </td>
-                      <td className="py-3 px-3 text-slate-500 whitespace-nowrap">
+                      <td className="py-3 px-3 text-[#94A3B8] whitespace-nowrap">
                         {new Date(p.capturedAt || p.createdAt).toLocaleDateString()}
                       </td>
                     </tr>

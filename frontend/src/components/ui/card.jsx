@@ -1,17 +1,31 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 
-const Card = React.forwardRef(({ className, ...props }, ref) => (
+const cardVariants = {
+  default: 'rounded-2xl border border-[#29374A] bg-[#151F30] text-[#F4F7FB] shadow-card',
+  hairline: 'rounded-2xl border border-[#29374A] bg-[#151F30] text-[#F4F7FB]',
+  sunken: 'rounded-2xl border border-[#29374A]/70 bg-[#0B1220] text-[#F4F7FB]',
+  elevated: 'rounded-2xl border border-[#29374A] bg-[#1B293B] text-[#F4F7FB] shadow-elevated',
+  flush: 'rounded-none border-0 bg-[#151F30] text-[#F4F7FB]',
+};
+
+const Card = React.forwardRef(({ className, variant = 'default', ...props }, ref) => (
   <div
     ref={ref}
-    className={cn(
-      'rounded-xl border border-[#E3E7F0] bg-white text-[#172033] shadow-card transition-all duration-150',
-      className
-    )}
+    className={cn(cardVariants[variant] || cardVariants.default, className)}
     {...props}
   />
 ));
 Card.displayName = 'Card';
+
+const Surface = React.forwardRef(({ className, variant = 'hairline', ...props }, ref) => (
+  <div
+    ref={ref}
+    className={cn(cardVariants[variant] || cardVariants.hairline, className)}
+    {...props}
+  />
+));
+Surface.displayName = 'Surface';
 
 const CardHeader = React.forwardRef(({ className, ...props }, ref) => (
   <div
@@ -25,7 +39,7 @@ CardHeader.displayName = 'CardHeader';
 const CardTitle = React.forwardRef(({ className, ...props }, ref) => (
   <h3
     ref={ref}
-    className={cn('font-semibold leading-tight tracking-tight text-[#172033]', className)}
+    className={cn('font-display text-lg font-bold leading-snug tracking-tight text-[#F4F7FB]', className)}
     {...props}
   />
 ));
@@ -34,7 +48,7 @@ CardTitle.displayName = 'CardTitle';
 const CardDescription = React.forwardRef(({ className, ...props }, ref) => (
   <p
     ref={ref}
-    className={cn('text-sm text-[#68738A] leading-relaxed', className)}
+    className={cn('text-sm text-[#9AA9BC]', className)}
     {...props}
   />
 ));
@@ -54,4 +68,4 @@ const CardFooter = React.forwardRef(({ className, ...props }, ref) => (
 ));
 CardFooter.displayName = 'CardFooter';
 
-export { Card, CardHeader, CardFooter, CardTitle, CardDescription, CardContent };
+export { Card, Surface, CardHeader, CardFooter, CardTitle, CardDescription, CardContent };

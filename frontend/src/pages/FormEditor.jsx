@@ -88,7 +88,16 @@ const FormEditor = () => {
       } else {
         const response = await api.post('/forms', { title, description });
         const createdForm = response.data.data;
-        toast.success('Form created! Add fields in Studio.');
+        try {
+          if (!window.localStorage.getItem('cf_milestone_first_form')) {
+            window.localStorage.setItem('cf_milestone_first_form', '1');
+            toast.success('Milestone: First form created! Drag fields in Studio to build it.');
+          } else {
+            toast.success('Form created! Add fields in Studio.');
+          }
+        } catch {
+          toast.success('Form created! Add fields in Studio.');
+        }
         navigate(`/forms/${createdForm.id}/builder`);
       }
     } catch (err) {
@@ -127,7 +136,7 @@ const FormEditor = () => {
         <div className="flex items-center justify-between">
           <Link
             to={isEditing ? `/forms/${id}/builder` : '/dashboard'}
-            className="inline-flex items-center text-xs sm:text-sm font-semibold text-[#68738A] hover:text-[#635BDB] transition-colors"
+            className="inline-flex items-center text-xs sm:text-sm font-semibold text-[#94A3B8] hover:text-[#635BDB] transition-colors"
           >
             <ArrowLeft className="h-4 w-4 mr-1.5" />
             {isEditing ? 'Back to Form Builder' : 'Back to Dashboard'}
@@ -160,10 +169,10 @@ const FormEditor = () => {
 
         {/* Main Grid: Form Details Card + Guidance Sidebar */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-8 bg-white rounded-2xl border border-[#E3E7F0] shadow-card overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#E3E7F0] bg-[#F5F6FA]">
-              <h2 className="text-base font-bold text-[#172033]">Form Workspace Details</h2>
-              <p className="text-xs text-[#68738A] mt-0.5">
+          <div className="lg:col-span-8 bg-[#141D33] rounded-2xl border border-white/[0.08] shadow-card overflow-hidden">
+            <div className="px-6 py-4 border-b border-white/[0.08] bg-[#0B1120]">
+              <h2 className="text-base font-bold text-white">Form Workspace Details</h2>
+              <p className="text-xs text-[#94A3B8] mt-0.5">
                 Respondents see these details at the top of your published form.
               </p>
             </div>
@@ -204,10 +213,10 @@ const FormEditor = () => {
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="form-title" className="text-xs sm:text-sm font-semibold text-[#172033]">
+                    <Label htmlFor="form-title" className="text-xs sm:text-sm font-semibold text-white">
                       Form Title <span className="text-rose-500">*</span>
                     </Label>
-                    <span className="text-[11px] font-medium text-[#68738A]">
+                    <span className="text-[11px] font-medium text-[#94A3B8]">
                       {title.length}/120
                     </span>
                   </div>
@@ -221,15 +230,15 @@ const FormEditor = () => {
                     required
                     className="h-11 text-sm"
                   />
-                  <p className="text-[11px] text-[#68738A]">
+                  <p className="text-[11px] text-[#94A3B8]">
                     Choose a clear, descriptive title so respondents immediately understand the form&apos;s purpose.
                   </p>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="form-desc" className="text-xs sm:text-sm font-semibold text-[#172033]">
+                  <Label htmlFor="form-desc" className="text-xs sm:text-sm font-semibold text-white">
                     Form Description &amp; Instructions{' '}
-                    <span className="text-[#68738A] font-normal">(Optional)</span>
+                    <span className="text-[#94A3B8] font-normal">(Optional)</span>
                   </Label>
                   <Textarea
                     id="form-desc"
@@ -241,7 +250,7 @@ const FormEditor = () => {
                   />
                 </div>
 
-                <div className="pt-5 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 border-t border-[#E3E7F0]">
+                <div className="pt-5 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 border-t border-white/[0.08]">
                   <Button asChild variant="outline" type="button" className="w-full sm:w-auto">
                     <Link to={isEditing ? `/forms/${id}/builder` : '/dashboard'}>Cancel</Link>
                   </Button>
@@ -275,12 +284,12 @@ const FormEditor = () => {
 
           {/* Right Guidance Column */}
           <div className="lg:col-span-4 space-y-4">
-            <div className="bg-white rounded-2xl border border-[#E3E7F0] shadow-card p-5 sm:p-6 space-y-4">
+            <div className="bg-[#141D33] rounded-2xl border border-white/[0.08] shadow-card p-5 sm:p-6 space-y-4">
               <div className="flex items-center gap-2.5">
                 <div className="h-8 w-8 rounded-lg bg-[#EEEAFE] border border-[#DDD5FA] text-[#635BDB] flex items-center justify-center">
                   <Sparkles className="h-4 w-4" />
                 </div>
-                <h3 className="text-sm font-bold text-[#172033]">Quick Setup Flow</h3>
+                <h3 className="text-sm font-bold text-white">Quick Setup Flow</h3>
               </div>
 
               <div className="space-y-3.5 text-xs">
@@ -289,8 +298,8 @@ const FormEditor = () => {
                     1
                   </span>
                   <div>
-                    <p className="font-semibold text-[#172033]">Initialize Form</p>
-                    <p className="text-[#68738A] mt-0.5 leading-relaxed">
+                    <p className="font-semibold text-white">Initialize Form</p>
+                    <p className="text-[#94A3B8] mt-0.5 leading-relaxed">
                       Set your title and respondent instructions. Forms start safely in draft mode.
                     </p>
                   </div>
@@ -301,11 +310,11 @@ const FormEditor = () => {
                     2
                   </span>
                   <div>
-                    <p className="font-semibold text-[#172033] flex items-center gap-1.5">
+                    <p className="font-semibold text-white flex items-center gap-1.5">
                       Add Custom Fields
                       <Layers className="h-3.5 w-3.5 text-[#635BDB]" />
                     </p>
-                    <p className="text-[#68738A] mt-0.5 leading-relaxed">
+                    <p className="text-[#94A3B8] mt-0.5 leading-relaxed">
                       Pick from 11+ field types including file uploads, dropdowns, PAN, and Aadhaar.
                     </p>
                   </div>
@@ -316,11 +325,11 @@ const FormEditor = () => {
                     3
                   </span>
                   <div>
-                    <p className="font-semibold text-[#172033] flex items-center gap-1.5">
+                    <p className="font-semibold text-white flex items-center gap-1.5">
                       Theme &amp; Publish
                       <Palette className="h-3.5 w-3.5 text-[#20B8C5]" />
                     </p>
-                    <p className="text-[#68738A] mt-0.5 leading-relaxed">
+                    <p className="text-[#94A3B8] mt-0.5 leading-relaxed">
                       Customize colors, fonts, and presets, preview across devices, and share your link.
                     </p>
                   </div>
