@@ -112,110 +112,115 @@ const ResponsesOverview = () => {
         {/* Editorial Header Strip */}
         <section
           aria-label="Responses Overview Header"
-          className="pb-5 border-b border-[#E7E3DA] flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+          className="cf-enter pb-5 border-b border-[#E2E8F0] flex flex-col lg:flex-row lg:items-center justify-between gap-4"
         >
           <div className="space-y-1 max-w-2xl">
-            <h1 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-[#292720]">
+            <h1 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-[#0F172A]">
               Responses Overview
             </h1>
-            <p className="text-xs sm:text-sm text-[#68665F] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
               Select any parent form below to inspect individual submissions, preview uploaded files, and export formatted Excel (.xlsx) workbooks.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <Link to="/forms">
               <Button variant="outline" className="h-9 px-3.5 text-xs font-semibold">
-                <FolderOpen className="h-3.5 w-3.5 mr-1.5 text-[#D97757]" />
+                <FolderOpen className="h-3.5 w-3.5 mr-1.5 text-[#4F46E5]" />
                 My Forms
               </Button>
             </Link>
             <Link to="/forms/new">
-              <Button className="h-9 px-4 text-xs font-semibold">
-                <Plus className="h-4 w-4 mr-1.5" />
+              <Button className="group h-9 px-4 text-xs font-semibold">
+                <Plus className="h-4 w-4 mr-1.5 transition-transform duration-200 group-hover:rotate-90" />
                 Create New Form
               </Button>
             </Link>
           </div>
         </section>
 
-        {/* Unified 4-Column Overview KPI Bar */}
-        <section aria-label="Responses Summary Metrics">
-          <div className="bg-[#FFFFFF] rounded-xl border border-[#E7E3DA] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E7E3DA]">
-            <div className="p-5 flex items-center justify-between gap-3">
+        {/* Tactile 4-Column Overview KPI Cards */}
+        <section aria-label="Responses Summary Metrics" className="cf-enter-delay-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div className="cf-card-interactive cf-shadow-soft relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-5 flex items-center justify-between gap-3 group">
+              <span aria-hidden="true" className="cf-metric-accent absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#4F46E5] to-[#6366F1]" />
               <div>
-                <p className="text-xs font-medium text-[#68665F] flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#D97757]" />
+                <p className="text-xs font-semibold text-[#475569] flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#4F46E5]" />
                   Total Submissions
                 </p>
-                <p className="font-display text-3xl font-bold text-[#292720] mt-1 tabular-nums">
+                <p className="font-display text-3xl font-bold text-[#0F172A] mt-1 tabular-nums">
                   {loading ? '—' : stats.totalResponses.toLocaleString()}
                 </p>
               </div>
-              <div className="h-9 w-9 rounded-lg bg-[#D97757]/12 text-[#D97757] border border-[#D97757]/25 flex items-center justify-center shrink-0">
-                <Inbox className="h-4 w-4" />
+              <div className="h-10 w-10 rounded-xl bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE] flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
+                <Inbox className="h-4.5 w-4.5" />
               </div>
             </div>
 
-            <div className="p-5 flex items-center justify-between gap-3">
+            <div className="cf-card-interactive cf-shadow-soft relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-5 flex items-center justify-between gap-3 group">
+              <span aria-hidden="true" className="cf-metric-accent absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#0EA5E9] to-[#38BDF8]" />
               <div>
-                <p className="text-xs font-medium text-[#68665F] flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#4D766B]" />
+                <p className="text-xs font-semibold text-[#475569] flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#0EA5E9]" />
                   Forms With Responses
                 </p>
-                <p className="font-display text-3xl font-bold text-[#292720] mt-1 tabular-nums">
+                <p className="font-display text-3xl font-bold text-[#0F172A] mt-1 tabular-nums">
                   {loading ? '—' : stats.activeForms}
                 </p>
               </div>
-              <div className="h-9 w-9 rounded-lg bg-[#4D766B]/12 text-[#4D766B] border border-[#4D766B]/25 flex items-center justify-center shrink-0">
-                <BarChart3 className="h-4 w-4" />
+              <div className="h-10 w-10 rounded-xl bg-[#F0F9FF] text-[#0284C7] border border-[#BAE6FD] flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
+                <BarChart3 className="h-4.5 w-4.5" />
               </div>
             </div>
 
-            <div className="p-5 flex items-center justify-between gap-3">
+            <div className="cf-card-interactive cf-shadow-soft relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-5 flex items-center justify-between gap-3 group">
+              <span aria-hidden="true" className="cf-metric-accent absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#10B981] to-[#34D399]" />
               <div>
-                <p className="text-xs font-medium text-[#68665F] flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#368467]" />
+                <p className="text-xs font-semibold text-[#475569] flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
                   Published Forms
                 </p>
-                <p className="font-display text-3xl font-bold text-[#292720] mt-1 tabular-nums">
+                <p className="font-display text-3xl font-bold text-[#0F172A] mt-1 tabular-nums">
                   {loading ? '—' : stats.publishedForms}
                 </p>
               </div>
-              <div className="h-9 w-9 rounded-lg bg-[#368467]/12 text-[#368467] border border-[#368467]/25 flex items-center justify-center shrink-0">
-                <CheckCircle2 className="h-4 w-4" />
+              <div className="h-10 w-10 rounded-xl bg-[#ECFDF5] text-[#10B981] border border-[#A7F3D0] flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
+                <CheckCircle2 className="h-4.5 w-4.5" />
               </div>
             </div>
 
-            <div className="p-5 flex items-center justify-between gap-3">
+            <div className="cf-card-interactive cf-shadow-soft relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-5 flex items-center justify-between gap-3 group">
+              <span aria-hidden="true" className="cf-metric-accent absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#64748B] to-[#94A3B8]" />
               <div>
-                <p className="text-xs font-medium text-[#68665F] flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#68665F]" />
+                <p className="text-xs font-semibold text-[#475569] flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#64748B]" />
                   Total Forms
                 </p>
-                <p className="font-display text-3xl font-bold text-[#292720] mt-1 tabular-nums">
+                <p className="font-display text-3xl font-bold text-[#0F172A] mt-1 tabular-nums">
                   {loading ? '—' : stats.totalForms}
                 </p>
               </div>
-              <div className="h-9 w-9 rounded-lg bg-[#F1EFE9] border border-[#E7E3DA] text-[#292720] flex items-center justify-center shrink-0">
-                <FileText className="h-4 w-4" />
+              <div className="h-10 w-10 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-[#475569] flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
+                <FileText className="h-4.5 w-4.5" />
               </div>
             </div>
           </div>
         </section>
 
-        {/* Search & Filter Toolbar */}
-        <Card className="border-[#E7E3DA] bg-[#FFFFFF] rounded-xl">
-          <CardContent className="p-4 sm:p-5 space-y-4">
+        {/* Search & Filter Directory */}
+        <Card className="cf-enter-delay-2 border-[#E2E8F0] bg-white rounded-2xl cf-shadow-soft">
+          <CardContent className="p-5 sm:p-6 space-y-5">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               <div className="relative flex-1 max-w-md">
-                <Search className="h-4 w-4 text-[#68665F] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="h-4 w-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <Input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search by parent form name..."
-                  className="pl-9 h-9 text-xs bg-[#F7F5F0]"
+                  aria-label="Search by parent form name"
+                  className="pl-9 h-9 text-xs bg-[#F8FAFC]"
                 />
               </div>
 
@@ -230,36 +235,51 @@ const ResponsesOverview = () => {
                     key={tab.key}
                     type="button"
                     onClick={() => setFilterMode(tab.key)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-micro cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer ${
                       filterMode === tab.key
-                        ? 'bg-[#F1EFE9] text-[#D97757] font-semibold border border-[#E7E3DA]'
-                        : 'bg-[#F7F5F0] text-[#68665F] hover:text-[#292720] border border-[#E7E3DA]'
+                        ? 'bg-[#EEF2FF] text-[#4F46E5] font-semibold border border-[#C7D2FE] shadow-2xs'
+                        : 'bg-[#F8FAFC] text-[#64748B] hover:text-[#0F172A] border border-[#E2E8F0]'
                     }`}
                   >
                     {tab.label}
                   </button>
                 ))}
+
+                {(searchQuery.trim() || filterMode !== 'all') && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setFilterMode('all');
+                    }}
+                    className="h-8 px-2.5 text-xs text-[#64748B] hover:text-[#0F172A]"
+                  >
+                    Reset
+                  </Button>
+                )}
               </div>
             </div>
 
             {loading ? (
-              <div className="py-12 text-center space-y-2 text-xs text-[#68665F]">
-                <RefreshCw className="h-5 w-5 animate-spin text-[#D97757] mx-auto" />
-                <p className="font-semibold text-[#292720]">Loading forms and response counts...</p>
+              <div className="py-12 text-center space-y-2 text-xs text-[#64748B]">
+                <RefreshCw className="h-5 w-5 animate-spin text-[#4F46E5] mx-auto" />
+                <p className="font-semibold text-[#0F172A]">Loading forms and response counts...</p>
               </div>
             ) : error ? (
-              <div className="rounded-xl border border-[#C45C55]/30 bg-[#C45C55]/10 p-6 text-center space-y-3">
-                <AlertCircle className="h-6 w-6 text-[#C45C55] mx-auto" />
-                <p className="text-xs font-semibold text-[#C45C55]">{error}</p>
+              <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-6 text-center space-y-3">
+                <AlertCircle className="h-6 w-6 text-[#EF4444] mx-auto" />
+                <p className="text-xs font-semibold text-[#EF4444]">{error}</p>
                 <Button size="sm" onClick={fetchForms} className="h-8 text-xs">
                   Try Again
                 </Button>
               </div>
             ) : forms.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[#E7E3DA] bg-[#F7F5F0]/70 p-10 text-center space-y-3">
-                <Inbox className="h-8 w-8 text-[#D97757] mx-auto" />
-                <h2 className="font-display text-base font-semibold text-[#292720]">No forms created yet</h2>
-                <p className="text-xs text-[#68665F] max-w-md mx-auto">
+              <div className="rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC]/80 p-10 text-center space-y-3">
+                <Inbox className="h-8 w-8 text-[#4F46E5] mx-auto" />
+                <h2 className="font-display text-base font-semibold text-[#0F172A]">No forms created yet</h2>
+                <p className="text-xs text-[#64748B] max-w-md mx-auto">
                   Create and publish your first form to collect respondent submissions and view them here organized by form.
                 </p>
                 <Link to="/forms/new">
@@ -270,9 +290,9 @@ const ResponsesOverview = () => {
                 </Link>
               </div>
             ) : filteredForms.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[#E7E3DA] bg-[#F7F5F0]/70 p-8 text-center space-y-2">
-                <p className="text-sm font-semibold text-[#292720]">No matching forms</p>
-                <p className="text-xs text-[#68665F]">
+              <div className="rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC]/80 p-8 text-center space-y-2">
+                <p className="text-sm font-semibold text-[#0F172A]">No matching forms</p>
+                <p className="text-xs text-[#64748B]">
                   Try clearing your search or switching the filter above.
                 </p>
                 <Button
@@ -295,23 +315,23 @@ const ResponsesOverview = () => {
                   return (
                     <div
                       key={form.id}
-                      className="rounded-xl border border-[#E7E3DA] bg-[#FFFFFF] hover:border-[#D97757]/50 transition-colors duration-micro p-5 flex flex-col justify-between gap-4"
+                      className="cf-card-interactive cf-shadow-soft rounded-2xl border border-[#E2E8F0] bg-white p-5 flex flex-col justify-between gap-4 group"
                     >
                       <div className="space-y-3">
                         <div className="flex items-start justify-between gap-2.5">
                           <div className="flex items-start gap-3 min-w-0">
-                            <div className="h-10 w-10 rounded-xl bg-[#D97757]/12 text-[#D97757] border border-[#D97757]/25 flex items-center justify-center shrink-0">
+                            <div className="h-10 w-10 rounded-xl bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE] flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
                               <FileText className="h-5 w-5" />
                             </div>
                             <div className="min-w-0">
                               <Link
                                 to={`/forms/${form.id}/responses`}
-                                className="text-sm font-semibold text-[#292720] hover:text-[#D97757] transition-colors duration-micro line-clamp-1"
+                                className="font-display text-sm font-bold text-[#0F172A] hover:text-[#4F46E5] transition-colors duration-150 line-clamp-1"
                                 title={form.title}
                               >
                                 {form.title}
                               </Link>
-                              <p className="text-[11px] text-[#68665F] line-clamp-1 mt-0.5">
+                              <p className="text-[11px] text-[#64748B] line-clamp-1 mt-0.5">
                                 {form.description || 'No description provided'}
                               </p>
                             </div>
@@ -325,10 +345,10 @@ const ResponsesOverview = () => {
                           </Badge>
                         </div>
 
-                        <div className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#F7F5F0] border border-[#E7E3DA] text-xs">
+                        <div className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs">
                           <Link
                             to={`/forms/${form.id}/responses`}
-                            className="font-semibold text-[#D97757] hover:text-[#C76546] flex items-center gap-1.5 tabular-nums transition-colors duration-micro"
+                            className="font-semibold text-[#4F46E5] hover:text-[#4338CA] flex items-center gap-1.5 tabular-nums transition-colors duration-150"
                           >
                             <Inbox className="h-3.5 w-3.5" />
                             <span>
@@ -336,7 +356,7 @@ const ResponsesOverview = () => {
                               {respCount === 1 ? 'Response' : 'Responses'}
                             </span>
                           </Link>
-                          <span className="text-[11px] text-[#68665F] flex items-center gap-1">
+                          <span className="text-[11px] text-[#64748B] flex items-center gap-1">
                             <Clock className="h-3 w-3" />
                             {formatRelativeTime(form.lastResponseAt || form.updatedAt || form.createdAt)}
                           </span>
@@ -345,9 +365,9 @@ const ResponsesOverview = () => {
 
                       <div className="flex items-center justify-between gap-2 pt-1">
                         <Link to={`/forms/${form.id}/responses`} className="flex-1">
-                          <Button size="sm" className="w-full h-9 text-xs font-semibold rounded-xl">
+                          <Button size="sm" className="group/btn w-full h-9 text-xs font-semibold rounded-xl">
                             <span>View Responses</span>
-                            <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
+                            <ArrowRight className="h-3.5 w-3.5 ml-1.5 cf-icon-shift" />
                           </Button>
                         </Link>
                         <Link to={`/forms/${form.id}/builder`} title="Edit Form in Studio">
@@ -357,7 +377,7 @@ const ResponsesOverview = () => {
                             className="h-9 w-9 rounded-xl"
                             aria-label={`Edit ${form.title}`}
                           >
-                            <Settings2 className="h-4 w-4 text-[#D97757]" />
+                            <Settings2 className="h-4 w-4 text-[#4F46E5]" />
                           </Button>
                         </Link>
                         <Link to={`/forms/${form.id}/preview`} title="Preview & Theme">
@@ -367,7 +387,7 @@ const ResponsesOverview = () => {
                             className="h-9 w-9 rounded-xl"
                             aria-label={`Preview ${form.title}`}
                           >
-                            <Palette className="h-4 w-4 text-[#68665F]" />
+                            <Palette className="h-4 w-4 text-[#64748B]" />
                           </Button>
                         </Link>
                       </div>

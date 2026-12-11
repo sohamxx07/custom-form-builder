@@ -7,15 +7,15 @@ import { Card, CardContent } from './card';
  * Consistent page header for Creator Workspace & Super Admin sections.
  */
 export const PageHeader = ({ title, description, badge = null, actions = null }) => (
-  <div className="bg-white rounded-2xl border border-[#E7E3DA] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-card">
+  <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-card">
     <div className="space-y-1 min-w-0">
       <div className="flex items-center gap-2.5 flex-wrap">
-        <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#292720]">
+        <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#0F172A]">
           {title}
         </h1>
         {badge}
       </div>
-      {description && <p className="text-xs sm:text-sm text-[#68665F]">{description}</p>}
+      {description && <p className="text-xs sm:text-sm text-[#475569]">{description}</p>}
     </div>
     {actions && <div className="flex items-center flex-wrap gap-2 shrink-0">{actions}</div>}
   </div>
@@ -26,11 +26,11 @@ export const PageHeader = ({ title, description, badge = null, actions = null })
  */
 export const AlertBanner = ({ variant = 'info', title, children, onDismiss, action = null }) => {
   const styles = {
-    info: { wrap: 'border-[#4D766B]/25 bg-[#E8F0EB] text-[#292720]', Icon: Info, iconCls: 'text-[#4D766B]' },
-    cyan: { wrap: 'border-[#4D766B]/25 bg-[#E8F0EB] text-[#292720]', Icon: Info, iconCls: 'text-[#4D766B]' },
-    success: { wrap: 'border-[#368467]/25 bg-[#E8F0EB] text-[#292720]', Icon: CheckCircle2, iconCls: 'text-[#368467]' },
-    warning: { wrap: 'border-[#B98137]/30 bg-[#B98137]/10 text-[#292720]', Icon: AlertTriangle, iconCls: 'text-[#B98137]' },
-    error: { wrap: 'border-[#C45C55]/30 bg-[#C45C55]/10 text-[#292720]', Icon: AlertCircle, iconCls: 'text-[#C45C55]' },
+    info: { wrap: 'border-[#C7D2FE] bg-[#EEF2FF] text-[#0F172A]', Icon: Info, iconCls: 'text-[#4F46E5]' },
+    cyan: { wrap: 'border-[#C7D2FE] bg-[#EEF2FF] text-[#0F172A]', Icon: Info, iconCls: 'text-[#4F46E5]' },
+    success: { wrap: 'border-[#A7F3D0] bg-[#ECFDF5] text-[#0F172A]', Icon: CheckCircle2, iconCls: 'text-[#10B981]' },
+    warning: { wrap: 'border-[#FDE68A] bg-[#FFFBEB] text-[#0F172A]', Icon: AlertTriangle, iconCls: 'text-[#F59E0B]' },
+    error: { wrap: 'border-[#FECACA] bg-[#FEF2F2] text-[#0F172A]', Icon: AlertCircle, iconCls: 'text-[#EF4444]' },
   };
   const cfg = styles[variant] || styles.info;
   const Icon = cfg.Icon;
@@ -43,8 +43,8 @@ export const AlertBanner = ({ variant = 'info', title, children, onDismiss, acti
       <div className="flex items-start gap-2.5 min-w-0">
         <Icon className={`h-4 w-4 shrink-0 mt-0.5 ${cfg.iconCls}`} />
         <div className="space-y-0.5 min-w-0">
-          {title && <p className="font-semibold text-[#292720]">{title}</p>}
-          {children && <div className="leading-relaxed text-[#68665F]">{children}</div>}
+          {title && <p className="font-semibold text-[#0F172A]">{title}</p>}
+          {children && <div className="leading-relaxed text-[#475569]">{children}</div>}
         </div>
       </div>
       {(action || onDismiss) && (
@@ -54,7 +54,7 @@ export const AlertBanner = ({ variant = 'info', title, children, onDismiss, acti
             <button
               type="button"
               onClick={onDismiss}
-              className="p-1 rounded-md hover:bg-[#292720]/10 text-[#68665F] hover:text-[#292720] cursor-pointer"
+              className="p-1 rounded-md hover:bg-[#0F172A]/8 text-[#64748B] hover:text-[#0F172A] cursor-pointer"
               aria-label="Dismiss"
             >
               <X className="h-3.5 w-3.5" />
@@ -68,21 +68,21 @@ export const AlertBanner = ({ variant = 'info', title, children, onDismiss, acti
 
 export const LoadingState = ({ label = 'Loading data...' }) => (
   <Card>
-    <CardContent className="p-10 flex items-center justify-center gap-3 text-sm text-[#68665F]">
-      <Loader2 className="h-5 w-5 animate-spin text-[#D97757]" />
+    <CardContent className="p-10 flex items-center justify-center gap-3 text-sm text-[#475569]">
+      <Loader2 className="h-5 w-5 animate-spin text-[#4F46E5]" />
       <span>{label}</span>
     </CardContent>
   </Card>
 );
 
 export const ErrorState = ({ title = 'Unable to load data', message, onRetry }) => (
-  <Card className="border-[#C45C55]/30 bg-[#C45C55]/10">
-    <CardContent className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#292720]">
+  <Card className="border-[#FECACA] bg-[#FEF2F2]">
+    <CardContent className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#0F172A]">
       <div className="flex items-start gap-2.5">
-        <AlertCircle className="h-4 w-4 text-[#C45C55] shrink-0 mt-0.5" />
+        <AlertCircle className="h-4 w-4 text-[#EF4444] shrink-0 mt-0.5" />
         <div className="space-y-0.5">
           <p className="font-bold">{title}</p>
-          {message && <p className="text-[#68665F]">{message}</p>}
+          {message && <p className="text-[#475569]">{message}</p>}
         </div>
       </div>
       {onRetry && (
@@ -99,13 +99,13 @@ export const EmptyState = ({ icon: Icon, title, description, action = null }) =>
   <Card>
     <CardContent className="p-10 text-center space-y-3">
       {Icon && (
-        <div className="h-12 w-12 rounded-xl bg-[#F8E9E2] border border-[#E7E3DA] text-[#D97757] mx-auto flex items-center justify-center">
+        <div className="h-12 w-12 rounded-xl bg-[#EEF2FF] border border-[#C7D2FE] text-[#4F46E5] mx-auto flex items-center justify-center">
           <Icon className="h-6 w-6" />
         </div>
       )}
       <div className="space-y-1 max-w-md mx-auto">
-        <p className="font-display text-sm font-bold text-[#292720]">{title}</p>
-        {description && <p className="text-xs text-[#68665F] leading-relaxed">{description}</p>}
+        <p className="font-display text-sm font-bold text-[#0F172A]">{title}</p>
+        {description && <p className="text-xs text-[#475569] leading-relaxed">{description}</p>}
       </div>
       {action && <div className="pt-1">{action}</div>}
     </CardContent>

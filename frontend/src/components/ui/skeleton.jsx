@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 function Skeleton({ className, ...props }) {
   return (
     <div
-      className={cn('animate-pulse rounded-md bg-[#E7E3DA]', className)}
+      className={cn('animate-pulse rounded-md bg-[#E2E8F0]', className)}
       {...props}
     />
   );

@@ -57,7 +57,7 @@ function App() {
           <AuthProvider>
             <AdminScopeProvider>
               <ToastProvider>
-                <div className="min-h-screen bg-[#F7F5F0] text-[#292720] flex flex-col">
+                <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col">
               <Navbar />
               <main className="flex-1 flex flex-col min-h-0">
                 <Routes>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
@@ -54,7 +54,10 @@ const WorkspaceShell = ({
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() =>
+    location.pathname.includes('/builder')
+  );
+  const prevIsBuilderRef = useRef(location.pathname.includes('/builder'));
   const [localSearch, setLocalSearch] = useState('');
   const [fetchedSub, setFetchedSub] = useState(null);
 
@@ -137,6 +140,14 @@ const WorkspaceShell = ({
   const isResponses = location.pathname.includes('/responses') && !isResponsesOverview;
   const isEditInfo = location.pathname.endsWith('/edit');
 
+  // Auto-collapse main sidebar when entering Form Studio, and restore when leaving it
+  useEffect(() => {
+    if (prevIsBuilderRef.current !== isBuilder) {
+      prevIsBuilderRef.current = isBuilder;
+      setSidebarCollapsed(isBuilder);
+    }
+  }, [isBuilder]);
+
   const totalFormsCount = dashboardNav?.totalFormsCount;
   const totalResponsesCount = dashboardNav?.totalResponsesCount;
   const activeSection = dashboardNav?.activeSection || 'overview';
@@ -166,16 +177,16 @@ const WorkspaceShell = ({
   const navItemClass = (active) =>
     `group relative w-full flex items-center ${
       sidebarCollapsed ? 'lg:justify-center lg:px-2.5' : 'justify-between px-3'
-    } py-2 rounded-lg text-[13px] transition-all duration-micro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97757]/50 ${
+    } py-2 rounded-lg text-[13px] transition-all duration-micro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]/60 ${
       active
-        ? 'bg-[#F1EFE9] text-[#292720] font-semibold'
-        : 'text-[#68665F] font-medium hover:text-[#292720] hover:bg-[#FFFFFF]'
+        ? 'bg-[#4F46E5] text-white font-semibold shadow-sm'
+        : 'text-slate-300 font-medium hover:text-white hover:bg-white/8'
     }`;
 
   const ActiveBar = () => (
     <span
       aria-hidden="true"
-      className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] rounded-r-full bg-[#D97757]"
+      className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#EEF2FF]"
     />
   );
 
@@ -191,12 +202,12 @@ const WorkspaceShell = ({
   return (
     <div
       data-shell-variant={variant}
-      className="min-h-screen bg-[#F7F5F0] text-[#292720] flex flex-col lg:flex-row"
+      className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col lg:flex-row"
     >
       {/* Creator Workspace Sidebar */}
       <aside
         aria-label="Creator sidebar"
-        className={`fixed inset-y-0 left-0 z-50 bg-[#F1EFE9] border-r border-[#E7E3DA] text-[#292720] flex flex-col justify-between transition-all duration-panel lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0 shrink-0 ${
+        className={`fixed inset-y-0 left-0 z-50 bg-[#0F172A] border-r border-slate-800/90 text-slate-100 flex flex-col justify-between transition-all duration-panel lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0 shrink-0 ${
           sidebarCollapsed ? 'w-[240px] lg:w-[72px]' : 'w-[240px]'
         } ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
@@ -205,7 +216,7 @@ const WorkspaceShell = ({
           <div
             className={`flex items-center ${
               sidebarCollapsed ? 'lg:justify-center justify-between' : 'justify-between'
-            } gap-2 pb-3 border-b border-[#E7E3DA]/80`}
+            } gap-2 pb-3 border-b border-slate-800/80`}
           >
             <Link
               to="/dashboard"
@@ -217,15 +228,15 @@ const WorkspaceShell = ({
                 sidebarCollapsed ? 'lg:justify-center' : ''
               }`}
             >
-              <div className="h-8 w-8 rounded-lg bg-[#FFFFFF] border border-[#E7E3DA] flex items-center justify-center p-1.5 shrink-0">
+              <div className="h-8 w-8 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center p-1.5 shrink-0">
                 <img src="/logo.png" alt="CloudForms" className="h-full w-full object-contain" />
               </div>
               <div className={`min-w-0 ${sidebarCollapsed ? 'lg:hidden' : ''}`}>
-                <span className="font-display text-[15px] font-bold tracking-tight text-[#292720] block leading-none">
+                <span className="font-display text-[15px] font-bold tracking-tight text-white block leading-none">
                   CloudForms
                 </span>
-                <span className="text-[10px] font-medium text-[#D97757] block leading-none mt-1">
-                  Workspace
+                <span className="text-[10px] font-medium text-indigo-300 block leading-none mt-1">
+                  Creator Workspace
                 </span>
               </div>
             </Link>
@@ -233,7 +244,7 @@ const WorkspaceShell = ({
             <button
               type="button"
               onClick={() => setSidebarCollapsed((prev) => !prev)}
-              className="hidden lg:inline-flex p-1.5 rounded-lg text-[#68665F] hover:text-[#292720] hover:bg-[#FFFFFF] transition-colors duration-micro cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97757]/50"
+              className="hidden lg:inline-flex p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors duration-micro cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]/60"
               title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
@@ -247,7 +258,7 @@ const WorkspaceShell = ({
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
-              className="lg:hidden p-1.5 rounded-lg text-[#68665F] hover:text-[#292720] hover:bg-[#FFFFFF]"
+              className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10"
               aria-label="Close navigation"
             >
               <X className="h-5 w-5" />
@@ -256,6 +267,11 @@ const WorkspaceShell = ({
 
           {/* Primary Navigation */}
           <nav aria-label="Workspace navigation" className="space-y-1">
+            {!sidebarCollapsed && (
+              <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                Workspace
+              </p>
+            )}
             {(() => {
               const active = isDashboard && activeSection === 'overview';
               return wrapCollapsedTooltip(
@@ -276,7 +292,7 @@ const WorkspaceShell = ({
                   <span className="flex items-center gap-2.5 min-w-0">
                     <LayoutDashboard
                       className={`h-4 w-4 shrink-0 transition-colors duration-micro ${
-                        active ? 'text-[#D97757]' : 'text-[#68665F] group-hover:text-[#292720]'
+                        active ? 'text-white' : 'text-slate-400 group-hover:text-white'
                       }`}
                     />
                     <span className={`truncate ${sidebarCollapsed ? 'lg:hidden' : ''}`}>Dashboard</span>
@@ -298,16 +314,16 @@ const WorkspaceShell = ({
                   <span className="flex items-center gap-2.5 min-w-0">
                     <FolderOpen
                       className={`h-4 w-4 shrink-0 transition-colors duration-micro ${
-                        active ? 'text-[#D97757]' : 'text-[#68665F] group-hover:text-[#292720]'
+                        active ? 'text-white' : 'text-slate-400 group-hover:text-white'
                       }`}
                     />
                     <span className={`truncate ${sidebarCollapsed ? 'lg:hidden' : ''}`}>My Forms</span>
                   </span>
                   {typeof totalFormsCount === 'number' && (
                     <span
-                      className={`text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded bg-[#FFFFFF] text-[#68665F] ${
-                        sidebarCollapsed ? 'lg:hidden' : ''
-                      }`}
+                      className={`text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded ${
+                        active ? 'bg-white/20 text-white' : 'bg-white/10 text-slate-300'
+                      } ${sidebarCollapsed ? 'lg:hidden' : ''}`}
                     >
                       {totalFormsCount}
                     </span>
@@ -329,16 +345,16 @@ const WorkspaceShell = ({
                   <span className="flex items-center gap-2.5 min-w-0">
                     <BarChart3
                       className={`h-4 w-4 shrink-0 transition-colors duration-micro ${
-                        active ? 'text-[#D97757]' : 'text-[#68665F] group-hover:text-[#292720]'
+                        active ? 'text-white' : 'text-slate-400 group-hover:text-white'
                       }`}
                     />
                     <span className={`truncate ${sidebarCollapsed ? 'lg:hidden' : ''}`}>Responses</span>
                   </span>
                   {typeof totalResponsesCount === 'number' && (
                     <span
-                      className={`text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded bg-[#D97757]/12 text-[#D97757] ${
-                        sidebarCollapsed ? 'lg:hidden' : ''
-                      }`}
+                      className={`text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded ${
+                        active ? 'bg-white/20 text-white' : 'bg-[#4F46E5]/25 text-indigo-200'
+                      } ${sidebarCollapsed ? 'lg:hidden' : ''}`}
                     >
                       {totalResponsesCount.toLocaleString()}
                     </span>
@@ -349,19 +365,27 @@ const WorkspaceShell = ({
 
             {(() => {
               const active = isNewForm;
-              const label = canCreateForm ? 'Create Form' : 'Upgrade to Create';
+              const label = canCreateForm ? 'Create New Form' : 'Upgrade to Create';
               return wrapCollapsedTooltip(
                 label,
                 <Link
                   to={canCreateForm ? '/forms/new' : '/pricing'}
                   onClick={() => setSidebarOpen(false)}
-                  className={navItemClass(active)}
+                  className={`group relative w-full flex items-center ${
+                    sidebarCollapsed ? 'lg:justify-center lg:px-2.5' : 'justify-between px-3'
+                  } py-2 rounded-lg text-[13px] font-semibold transition-all duration-micro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]/60 ${
+                    active
+                      ? 'bg-[#4F46E5] text-white shadow-sm'
+                      : canCreateForm
+                      ? 'bg-white/10 text-white hover:bg-[#4F46E5] border border-white/10'
+                      : 'bg-amber-500/15 text-amber-200 hover:bg-amber-500/25 border border-amber-400/25'
+                  }`}
                 >
                   {active && <ActiveBar />}
                   <span className="flex items-center gap-2.5 min-w-0">
                     <Plus
                       className={`h-4 w-4 shrink-0 transition-colors duration-micro ${
-                        active ? 'text-[#D97757]' : 'text-[#68665F] group-hover:text-[#292720]'
+                        active || canCreateForm ? 'text-indigo-300 group-hover:text-white' : 'text-amber-300'
                       }`}
                     />
                     <span className={`truncate ${sidebarCollapsed ? 'lg:hidden' : ''}`}>{label}</span>
@@ -370,8 +394,14 @@ const WorkspaceShell = ({
               );
             })()}
 
-            {(() => {
-              return wrapCollapsedTooltip(
+            <div className="pt-2.5 mt-2.5 border-t border-slate-800/80 space-y-1">
+              {!sidebarCollapsed && (
+                <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                  Account
+                </p>
+              )}
+
+              {wrapCollapsedTooltip(
                 'Pricing & Billing',
                 <Link
                   to="/pricing"
@@ -382,78 +412,80 @@ const WorkspaceShell = ({
                   <span className="flex items-center gap-2.5 min-w-0">
                     <CreditCard
                       className={`h-4 w-4 shrink-0 transition-colors duration-micro ${
-                        isPricing ? 'text-[#D97757]' : 'text-[#68665F] group-hover:text-[#292720]'
+                        isPricing ? 'text-white' : 'text-slate-400 group-hover:text-white'
                       }`}
                     />
-                    <span className={`truncate ${sidebarCollapsed ? 'lg:hidden' : ''}`}>Pricing</span>
+                    <span className={`truncate ${sidebarCollapsed ? 'lg:hidden' : ''}`}>
+                      Pricing &amp; Billing
+                    </span>
                   </span>
                   <span
                     className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${
                       isPro
-                        ? 'bg-[#368467]/15 text-[#368467]'
-                        : 'bg-[#FFFFFF] text-[#68665F]'
+                        ? 'bg-[#10B981]/20 text-emerald-300'
+                        : 'bg-white/10 text-slate-300'
                     } ${sidebarCollapsed ? 'lg:hidden' : ''}`}
                   >
                     {isPro ? 'Pro' : 'Free'}
                   </span>
                 </Link>
-              );
-            })()}
-
-            {dashboardNav?.onOpenPaymentHistory &&
-              wrapCollapsedTooltip(
-                'Payments',
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSidebarOpen(false);
-                    dashboardNav.onOpenPaymentHistory();
-                  }}
-                  className={`${navItemClass(activeSection === 'payments')} cursor-pointer`}
-                >
-                  {activeSection === 'payments' && <ActiveBar />}
-                  <span className="flex items-center gap-2.5 min-w-0">
-                    <Receipt
-                      className={`h-4 w-4 shrink-0 transition-colors duration-micro ${
-                        activeSection === 'payments'
-                          ? 'text-[#D97757]'
-                          : 'text-[#68665F] group-hover:text-[#292720]'
-                      }`}
-                    />
-                    <span className={`truncate ${sidebarCollapsed ? 'lg:hidden' : ''}`}>Payments</span>
-                  </span>
-                </button>
               )}
 
-            {user?.role === 'superadmin' && (() => {
-              const active = location.pathname.startsWith('/admin');
-              return wrapCollapsedTooltip(
-                'Super Admin',
-                <Link
-                  to="/admin"
-                  onClick={() => setSidebarOpen(false)}
-                  className={navItemClass(active)}
-                >
-                  {active && <ActiveBar />}
-                  <span className="flex items-center gap-2.5 min-w-0">
-                    <ShieldCheck
-                      className={`h-4 w-4 shrink-0 transition-colors duration-micro ${
-                        active ? 'text-[#D97757]' : 'text-[#4D766B] group-hover:text-[#D97757]'
-                      }`}
-                    />
-                    <span className={`truncate ${sidebarCollapsed ? 'lg:hidden' : ''}`}>Super Admin</span>
-                  </span>
-                </Link>
-              );
-            })()}
+              {dashboardNav?.onOpenPaymentHistory &&
+                wrapCollapsedTooltip(
+                  'Payments',
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSidebarOpen(false);
+                      dashboardNav.onOpenPaymentHistory();
+                    }}
+                    className={`${navItemClass(activeSection === 'payments')} cursor-pointer`}
+                  >
+                    {activeSection === 'payments' && <ActiveBar />}
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <Receipt
+                        className={`h-4 w-4 shrink-0 transition-colors duration-micro ${
+                          activeSection === 'payments'
+                            ? 'text-white'
+                            : 'text-slate-400 group-hover:text-white'
+                        }`}
+                      />
+                      <span className={`truncate ${sidebarCollapsed ? 'lg:hidden' : ''}`}>Payments</span>
+                    </span>
+                  </button>
+                )}
+
+              {user?.role === 'superadmin' && (() => {
+                const active = location.pathname.startsWith('/admin');
+                return wrapCollapsedTooltip(
+                  'Super Admin',
+                  <Link
+                    to="/admin"
+                    onClick={() => setSidebarOpen(false)}
+                    className={navItemClass(active)}
+                  >
+                    {active && <ActiveBar />}
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <ShieldCheck
+                        className={`h-4 w-4 shrink-0 transition-colors duration-micro ${
+                          active ? 'text-white' : 'text-emerald-400 group-hover:text-emerald-300'
+                        }`}
+                      />
+                      <span className={`truncate ${sidebarCollapsed ? 'lg:hidden' : ''}`}>Super Admin</span>
+                    </span>
+                  </Link>
+                );
+              })()}
+            </div>
 
             {/* Active Form Studio Context Links */}
             {activeFormId && (
-              <div className="space-y-1 pt-3 mt-3 border-t border-[#E7E3DA]/80">
+              <div className="space-y-1 pt-3 mt-3 border-t border-slate-800/80">
                 {!sidebarCollapsed && activeFormTitle && (
                   <p
                     title={activeFormTitle}
-                    className="px-3 pb-1 text-[11px] font-semibold text-[#D97757] truncate"
+                    className="px-3 pb-1 text-[11px] font-semibold text-indigo-300 truncate"
                   >
                     {activeFormTitle}
                   </p>
@@ -470,7 +502,7 @@ const WorkspaceShell = ({
                     <span className="flex items-center gap-2.5 min-w-0">
                       <Sliders
                         className={`h-4 w-4 shrink-0 ${
-                          isBuilder ? 'text-[#D97757]' : 'text-[#68665F] group-hover:text-[#292720]'
+                          isBuilder ? 'text-white' : 'text-slate-400 group-hover:text-white'
                         }`}
                       />
                       <span className={`truncate ${sidebarCollapsed ? 'lg:hidden' : ''}`}>
@@ -491,7 +523,7 @@ const WorkspaceShell = ({
                     <span className="flex items-center gap-2.5 min-w-0">
                       <Palette
                         className={`h-4 w-4 shrink-0 ${
-                          isPreview ? 'text-[#D97757]' : 'text-[#68665F] group-hover:text-[#292720]'
+                          isPreview ? 'text-white' : 'text-slate-400 group-hover:text-white'
                         }`}
                       />
                       <span className={`truncate ${sidebarCollapsed ? 'lg:hidden' : ''}`}>
@@ -512,7 +544,7 @@ const WorkspaceShell = ({
                     <span className="flex items-center gap-2.5 min-w-0">
                       <BarChart3
                         className={`h-4 w-4 shrink-0 ${
-                          isResponses ? 'text-[#D97757]' : 'text-[#68665F] group-hover:text-[#292720]'
+                          isResponses ? 'text-white' : 'text-slate-400 group-hover:text-white'
                         }`}
                       />
                       <span className={`truncate ${sidebarCollapsed ? 'lg:hidden' : ''}`}>
@@ -533,7 +565,7 @@ const WorkspaceShell = ({
                     <span className="flex items-center gap-2.5 min-w-0">
                       <Edit
                         className={`h-4 w-4 shrink-0 ${
-                          isEditInfo ? 'text-[#D97757]' : 'text-[#68665F] group-hover:text-[#292720]'
+                          isEditInfo ? 'text-white' : 'text-slate-400 group-hover:text-white'
                         }`}
                       />
                       <span className={`truncate ${sidebarCollapsed ? 'lg:hidden' : ''}`}>
@@ -547,26 +579,31 @@ const WorkspaceShell = ({
           </nav>
 
           {sidebarExtra && !sidebarCollapsed && (
-            <div className="pt-3 border-t border-[#E7E3DA]/80">{sidebarExtra}</div>
+            <div className="pt-3 border-t border-slate-800/80">{sidebarExtra}</div>
           )}
         </div>
 
         {/* Minimal Footer: Plan Status + Account */}
-        <div className="p-3 space-y-2.5 border-t border-[#E7E3DA]/80 bg-[#F7F5F0]/45">
+        <div className="p-3 space-y-2.5 border-t border-slate-800/80 bg-slate-950/40">
           {!sidebarCollapsed ? (
             !isPro ? (
               <Link
                 to="/pricing"
                 onClick={() => setSidebarOpen(false)}
-                className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#FFFFFF] border border-[#E7E3DA] hover:border-[#D97757]/50 transition-colors duration-micro group"
+                className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-[#4F46E5]/25 to-indigo-500/10 border border-[#4F46E5]/35 hover:border-[#4F46E5]/60 transition-colors duration-micro group"
               >
                 <span className="flex items-center gap-2 min-w-0">
-                  <Crown className="h-3.5 w-3.5 text-[#D97757] shrink-0" />
-                  <span className="text-xs font-semibold text-[#292720] truncate">
-                    Upgrade to Pro
+                  <Crown className="h-4 w-4 text-indigo-300 shrink-0" />
+                  <span className="min-w-0">
+                    <span className="text-xs font-semibold text-white block truncate">
+                      Upgrade to Pro
+                    </span>
+                    <span className="text-[10px] text-indigo-200/80 block truncate">
+                      Unlimited forms &amp; exports
+                    </span>
                   </span>
                 </span>
-                <ArrowUpRight className="h-3.5 w-3.5 text-[#68665F] group-hover:text-[#D97757] shrink-0 transition-colors duration-micro" />
+                <ArrowUpRight className="h-3.5 w-3.5 text-indigo-300 group-hover:text-white shrink-0 transition-colors duration-micro" />
               </Link>
             ) : (
               <button
@@ -579,13 +616,13 @@ const WorkspaceShell = ({
                     navigate('/pricing');
                   }
                 }}
-                className="w-full rounded-lg px-3 py-2 bg-[#FFFFFF] border border-[#E7E3DA] flex items-center justify-between hover:border-[#D97757]/40 transition-colors duration-micro cursor-pointer"
+                className="w-full rounded-xl px-3 py-2 bg-white/5 border border-white/10 flex items-center justify-between hover:border-emerald-400/40 transition-colors duration-micro cursor-pointer"
               >
                 <span className="flex items-center gap-2">
-                  <Crown className="h-3.5 w-3.5 text-[#D97757] shrink-0" />
-                  <span className="text-xs font-semibold text-[#292720]">Pro Active</span>
+                  <Crown className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                  <span className="text-xs font-semibold text-white">Pro Active</span>
                 </span>
-                <span className="h-2 w-2 rounded-full bg-[#368467]" />
+                <span className="h-2 w-2 rounded-full bg-[#10B981]" />
               </button>
             )
           ) : (
@@ -594,7 +631,7 @@ const WorkspaceShell = ({
               <Link
                 to="/pricing"
                 onClick={() => setSidebarOpen(false)}
-                className="flex items-center justify-center p-2 rounded-lg bg-[#FFFFFF] border border-[#E7E3DA] text-[#D97757] hover:border-[#D97757]/50 transition-colors duration-micro"
+                className="flex items-center justify-center p-2 rounded-lg bg-white/8 border border-white/12 text-indigo-300 hover:border-[#4F46E5]/60 hover:text-white transition-colors duration-micro"
               >
                 <Crown className="h-4 w-4" />
               </Link>
@@ -604,20 +641,20 @@ const WorkspaceShell = ({
           <div
             className={`flex items-center ${
               sidebarCollapsed ? 'lg:flex-col lg:gap-2' : 'justify-between gap-2'
-            } pt-2 border-t border-[#E7E3DA]/70`}
+            } pt-2 border-t border-slate-800/80`}
           >
             <div className={`flex items-center gap-2.5 min-w-0 ${sidebarCollapsed ? 'lg:justify-center' : ''}`}>
               <div
                 title={`${user?.name || 'Creator'} (${user?.email || ''})`}
-                className="h-8 w-8 rounded-full bg-[#F1EFE9] border border-[#E7E3DA] text-[#D97757] font-bold text-xs flex items-center justify-center shrink-0"
+                className="h-8 w-8 rounded-full bg-[#4F46E5]/25 border border-[#4F46E5]/40 text-indigo-200 font-bold text-xs flex items-center justify-center shrink-0"
               >
                 {userInitials}
               </div>
               <div className={`min-w-0 ${sidebarCollapsed ? 'lg:hidden' : ''}`}>
-                <p className="text-xs font-semibold text-[#292720] truncate max-w-[120px]">
+                <p className="text-xs font-semibold text-white truncate max-w-[120px]">
                   {user?.name || 'Creator'}
                 </p>
-                <p className="text-[10px] text-[#68665F] truncate max-w-[120px]">
+                <p className="text-[10px] text-slate-400 truncate max-w-[120px]">
                   {user?.email || ''}
                 </p>
               </div>
@@ -628,7 +665,7 @@ const WorkspaceShell = ({
               onClick={handleLogout}
               title="Log out"
               aria-label="Log out"
-              className="p-1.5 rounded-lg text-[#68665F] hover:text-[#C45C55] hover:bg-[#C45C55]/10 transition-colors duration-micro cursor-pointer shrink-0"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-[#EF4444] hover:bg-[#EF4444]/15 transition-colors duration-micro cursor-pointer shrink-0"
             >
               <LogOut className="h-4 w-4 shrink-0" />
             </button>
@@ -640,7 +677,7 @@ const WorkspaceShell = ({
       {sidebarOpen && (
         <div
           onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 z-40 bg-[#F7F5F0]/70 backdrop-blur-xs lg:hidden transition-opacity duration-panel"
+          className="fixed inset-0 z-40 bg-[#0F172A]/45 backdrop-blur-xs lg:hidden transition-opacity duration-panel"
         />
       )}
 
@@ -650,79 +687,98 @@ const WorkspaceShell = ({
           variant === 'studio' ? 'min-h-screen lg:h-dvh lg:overflow-hidden' : 'min-h-screen'
         }`}
       >
-        {/* Minimal Translucent Topbar */}
-        <header className="sticky top-0 z-30 h-14 bg-[#F7F5F0]/90 backdrop-blur-md border-b border-[#E7E3DA] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-3 min-w-0 flex-1">
+        {/* Premium White Topbar */}
+        <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sm:gap-4 shrink-0">
+          {/* Left: Mobile Menu + Clean Breadcrumb & Page Title */}
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 shrink-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-lg text-[#292720] hover:bg-[#FFFFFF] transition-colors duration-micro shrink-0"
+              className="lg:hidden inline-flex items-center justify-center h-9 w-9 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:bg-[#F1F5F9] hover:border-[#CBD5E1] transition-colors duration-150 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]/30"
               aria-label="Open sidebar menu"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-4.5 w-4.5" />
             </button>
 
-            <div className="hidden sm:flex items-center gap-2 text-xs min-w-0 mr-2">
+            <nav aria-label="Breadcrumb" className="flex items-center gap-2 min-w-0">
               <Link
                 to="/dashboard"
-                className="text-[#68665F] hover:text-[#292720] transition-colors duration-micro font-medium"
+                className="hidden sm:inline-flex items-center text-xs font-medium text-[#64748B] hover:text-[#0F172A] transition-colors duration-150 shrink-0"
               >
                 CloudForms
               </Link>
-              <span className="text-[#E7E3DA]">/</span>
-              <h2 className="font-display text-sm sm:text-[15px] font-bold tracking-tight text-[#292720] truncate">
+              <span aria-hidden="true" className="hidden sm:inline text-[#CBD5E1] text-xs select-none">
+                /
+              </span>
+              <h1
+                className={`font-display text-sm sm:text-base font-semibold tracking-tight text-[#0F172A] truncate max-w-[140px] sm:max-w-[220px] ${
+                  onSearchChange ? 'hidden sm:block' : 'block'
+                }`}
+              >
                 {resolvedTitle}
-              </h2>
-            </div>
-
-            {onSearchChange && (
-              <form onSubmit={handleSearchSubmit} className="relative w-full max-w-sm lg:mx-auto">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#68665F] pointer-events-none" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={handleSearchInput}
-                  placeholder={searchPlaceholder}
-                  aria-label={searchPlaceholder}
-                  className="w-full h-9 pl-9 pr-3 rounded-lg border border-[#E7E3DA] bg-[#FFFFFF] text-xs text-[#292720] placeholder:text-[#68665F]/65 focus:outline-none focus:bg-[#F1EFE9] focus:border-[#D97757] focus:ring-2 focus:ring-[#D97757]/20 transition-all duration-micro"
-                />
-              </form>
-            )}
+              </h1>
+            </nav>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          {/* Center: Intentional Search Bar (only when supported by the current page) */}
+          {onSearchChange && (
+            <form
+              onSubmit={handleSearchSubmit}
+              className="group relative flex-1 max-w-[200px] sm:max-w-sm md:max-w-md mx-auto min-w-0"
+            >
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B] group-focus-within:text-[#4F46E5] transition-colors duration-150 pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={handleSearchInput}
+                placeholder={searchPlaceholder}
+                aria-label={searchPlaceholder}
+                className="w-full h-9 sm:h-10 pl-10 pr-8 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-xs sm:text-[13px] text-[#0F172A] placeholder:text-[#64748B]/75 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-[#CBD5E1] focus:outline-none focus:bg-white focus:border-[#4F46E5] focus:ring-4 focus:ring-[#4F46E5]/10 transition-all duration-150"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => onSearchChange('')}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#64748B] hover:text-[#0F172A] hover:bg-[#E2E8F0]/60 transition-colors duration-150 cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </form>
+          )}
+
+          {/* Right: Primary Action + Compact Plan Indicator + Approved Account Dropdown */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {headerActions}
 
             {!isNewForm && !dashboardNav && canCreateForm && (
-              <Link to="/forms/new" className="hidden sm:inline-flex">
-                <Button size="sm" className="h-8 px-3 text-xs font-semibold">
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>Create Form</span>
+              <Link to="/forms/new" className="inline-flex">
+                <Button
+                  size="sm"
+                  className="h-9 px-2.5 sm:px-3.5 text-xs font-semibold rounded-lg bg-[#4F46E5] hover:bg-[#4338CA] text-white shadow-xs transition-all duration-150"
+                >
+                  <Plus className="h-3.5 w-3.5 shrink-0" />
+                  <span className="sm:hidden">New</span>
+                  <span className="hidden sm:inline">Create New Form</span>
                 </Button>
               </Link>
             )}
 
             <Link to="/pricing" className="hidden md:inline-flex">
               <span
-                className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-semibold border transition-colors duration-micro ${
+                className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full text-xs font-semibold border transition-colors duration-150 ${
                   isPro
-                    ? 'bg-[#368467]/12 text-[#368467] border-[#368467]/30 hover:bg-[#368467]/20'
-                    : 'bg-[#FFFFFF] text-[#68665F] border-[#E7E3DA] hover:text-[#292720]'
+                    ? 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0] hover:bg-[#D1FAE5]'
+                    : 'bg-[#EEF2FF]/70 text-[#4F46E5] border-[#C7D2FE] hover:bg-[#EEF2FF]'
                 }`}
               >
-                <Crown className={`h-3.5 w-3.5 ${isPro ? 'text-[#368467]' : 'text-[#D97757]'}`} />
+                <Crown className={`h-3.5 w-3.5 ${isPro ? 'text-[#10B981]' : 'text-[#4F46E5]'}`} />
                 <span>{isPro ? 'Pro' : 'Free'}</span>
               </span>
             </Link>
 
-            {user?.role === 'superadmin' && (
-              <Link to="/admin" className="hidden xl:inline-flex">
-                <Button variant="outline" size="sm" className="h-8 text-xs">
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#4D766B]" />
-                  <span>Admin</span>
-                </Button>
-              </Link>
-            )}
+            <span aria-hidden="true" className="hidden sm:block h-5 w-px bg-[#E2E8F0]" />
 
             {/* User Account Dropdown (Portal-rendered via DropdownMenu) */}
             <DropdownMenu>
@@ -730,53 +786,53 @@ const WorkspaceShell = ({
                 <button
                   type="button"
                   aria-label="Open account menu"
-                  className="flex items-center gap-2 rounded-lg p-1 pr-2 hover:bg-[#FFFFFF] transition-colors duration-micro focus:outline-none focus:ring-2 focus:ring-[#D97757]/30 cursor-pointer"
+                  className="flex items-center gap-2 rounded-lg p-1 pr-2 hover:bg-[#F1F5F9] transition-colors duration-micro focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/25 cursor-pointer"
                 >
-                  <div className="h-7 w-7 rounded-full bg-[#F1EFE9] border border-[#E7E3DA] text-[#D97757] font-bold text-[11px] flex items-center justify-center shrink-0">
+                  <div className="h-7 w-7 rounded-full bg-[#EEF2FF] border border-[#C7D2FE] text-[#4F46E5] font-bold text-[11px] flex items-center justify-center shrink-0">
                     {userInitials}
                   </div>
-                  <span className="hidden md:block text-xs font-semibold text-[#292720] max-w-[110px] truncate">
+                  <span className="hidden md:block text-xs font-semibold text-[#0F172A] max-w-[110px] truncate">
                     {user?.name || 'Creator'}
                   </span>
-                  <ChevronDown className="h-3.5 w-3.5 text-[#68665F] hidden sm:block" />
+                  <ChevronDown className="h-3.5 w-3.5 text-[#64748B] hidden sm:block" />
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="right" className="w-56">
-                <div className="px-3 py-2 bg-[#FFFFFF] rounded-lg mb-1.5 border border-[#E7E3DA]">
+                <div className="px-3 py-2 bg-[#F8FAFC] rounded-lg mb-1.5 border border-[#E2E8F0]">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-bold text-[#292720] truncate">{user?.name}</p>
-                    <span className="text-[10px] font-semibold text-[#D97757] shrink-0">
+                    <p className="text-xs font-bold text-[#0F172A] truncate">{user?.name}</p>
+                    <span className="text-[10px] font-semibold text-[#4F46E5] shrink-0">
                       {user?.role === 'superadmin' ? 'Super Admin' : 'Creator'}
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#68665F] truncate">{user?.email}</p>
+                  <p className="text-[11px] text-[#64748B] truncate">{user?.email}</p>
                 </div>
                 <DropdownMenuItem onClick={() => navigate('/dashboard')}>
-                  <LayoutDashboard className="h-3.5 w-3.5 text-[#D97757]" />
+                  <LayoutDashboard className="h-3.5 w-3.5 text-[#4F46E5]" />
                   <span>Dashboard</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate('/forms')}>
-                  <FolderOpen className="h-3.5 w-3.5 text-[#D97757]" />
+                  <FolderOpen className="h-3.5 w-3.5 text-[#4F46E5]" />
                   <span>My Forms</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate(canCreateForm ? '/forms/new' : '/pricing')}>
-                  <FileText className="h-3.5 w-3.5 text-[#D97757]" />
+                  <FileText className="h-3.5 w-3.5 text-[#4F46E5]" />
                   <span>Create New Form</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => navigate('/pricing')}>
-                  <Sparkles className="h-3.5 w-3.5 text-[#D97757]" />
+                  <Sparkles className="h-3.5 w-3.5 text-[#4F46E5]" />
                   <span>Pricing &amp; Billing</span>
                 </DropdownMenuItem>
                 {user?.role === 'superadmin' && (
                   <DropdownMenuItem onClick={() => navigate('/admin')}>
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#4D766B]" />
+                    <ShieldCheck className="h-3.5 w-3.5 text-[#10B981]" />
                     <span>Super Admin</span>
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={handleLogout}
-                  className="text-[#C45C55] hover:bg-[#C45C55]/10 hover:text-[#C45C55] font-semibold"
+                  className="text-[#EF4444] hover:bg-[#FEF2F2] hover:text-[#DC2626] focus-visible:bg-[#FEF2F2] focus-visible:text-[#DC2626] font-semibold"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   <span>Logout</span>

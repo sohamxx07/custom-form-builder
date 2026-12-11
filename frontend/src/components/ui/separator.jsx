@@ -8,7 +8,7 @@ const Separator = React.forwardRef(
       role={decorative ? 'none' : 'separator'}
       aria-orientation={orientation}
       className={cn(
-        'shrink-0 bg-[#E7E3DA]',
+        'shrink-0 bg-[#E2E8F0]',
         orientation === 'horizontal' ? 'h-[1px] w-full' : 'h-full w-[1px]',
         className
       )}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
@@ -66,9 +66,9 @@ import {
 const FORMS_PER_PAGE = 6;
 
 const ROW_ICON_TONES = [
-  { bg: 'bg-[#D97757]/12', text: 'text-[#D97757]', border: 'border-[#D97757]/25' },
-  { bg: 'bg-[#4D766B]/12', text: 'text-[#4D766B]', border: 'border-[#4D766B]/25' },
-  { bg: 'bg-[#F1EFE9]', text: 'text-[#292720]', border: 'border-[#E7E3DA]' },
+  { bg: 'bg-[#EEF2FF]', text: 'text-[#4F46E5]', border: 'border-[#C7D2FE]' },
+  { bg: 'bg-[#ECFDF5]', text: 'text-[#10B981]', border: 'border-[#A7F3D0]' },
+  { bg: 'bg-[#F1F5F9]', text: 'text-[#475569]', border: 'border-[#E2E8F0]' },
 ];
 
 function formatRelativeTime(dateInput) {
@@ -97,6 +97,8 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') || '');
+  const myFormsSectionRef = useRef(null);
+  const hasAutoScrolledForSearchRef = useRef(false);
   const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'published' | 'draft'
   const [formsPage, setFormsPage] = useState(1);
   const [activeNavSection, setActiveNavSection] = useState('overview');
@@ -289,7 +291,7 @@ const Dashboard = () => {
           },
         },
         theme: {
-          color: '#D97757',
+          color: '#4F46E5',
         },
       };
 
@@ -351,7 +353,7 @@ const Dashboard = () => {
         modal: {
           ondismiss: () => setManualRenewing(false),
         },
-        theme: { color: '#D97757' },
+        theme: { color: '#4F46E5' },
       };
 
       const rzp = new window.Razorpay(options);
@@ -541,16 +543,47 @@ const Dashboard = () => {
     setFormsPage(1);
   }, [searchQuery, statusFilter]);
 
+  // Bring My Forms into view once when a search is initiated (without fighting typing or clearing)
+  useEffect(() => {
+    const trimmed = searchQuery.trim();
+    if (!trimmed) {
+      hasAutoScrolledForSearchRef.current = false;
+      return;
+    }
+
+    if (hasAutoScrolledForSearchRef.current) return;
+    hasAutoScrolledForSearchRef.current = true;
+
+    const target = myFormsSectionRef.current;
+    if (!target) return;
+
+    const frameId = window.requestAnimationFrame(() => {
+      const rect = target.getBoundingClientRect();
+      const topbarHeight = 64;
+      const alreadyVisible = rect.top >= topbarHeight && rect.top <= window.innerHeight * 0.65;
+      if (alreadyVisible) return;
+
+      const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+      target.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
+  }, [searchQuery]);
+
   useEffect(() => {
     if (formsPage > totalFormPages) {
       setFormsPage(totalFormPages);
     }
   }, [formsPage, totalFormPages]);
 
-  const paginatedForms = useMemo(() => {
-    const start = (formsPage - 1) * FORMS_PER_PAGE;
-    return filteredForms.slice(start, start + FORMS_PER_PAGE);
-  }, [filteredForms, formsPage]);
+  const recentLimit = searchQuery.trim() ? 8 : 5;
+  const displayedRecentForms = useMemo(
+    () => filteredForms.slice(0, recentLimit),
+    [filteredForms, recentLimit]
+  );
 
   const scrollToSection = (sectionKey, elementId) => {
     setActiveNavSection(sectionKey);
@@ -587,15 +620,15 @@ const Dashboard = () => {
         }}
         className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors duration-micro cursor-pointer ${
           statusFilter === 'all'
-            ? 'bg-[#F1EFE9] text-[#292720] font-semibold border border-[#E7E3DA]'
-            : 'text-[#68665F] hover:text-[#292720] hover:bg-[#F1EFE9]/60 border border-transparent'
+            ? 'bg-[#4F46E5]/25 text-white font-semibold border border-[#4F46E5]/45'
+            : 'text-slate-300 hover:text-white hover:bg-white/8 border border-transparent'
         }`}
       >
         <span className="flex items-center gap-2">
-          <FolderOpen className="h-3.5 w-3.5 text-[#D97757]" />
+          <FolderOpen className="h-3.5 w-3.5 text-indigo-300" />
           All Forms
         </span>
-        <span className="text-[11px] font-mono font-semibold px-1.5 py-0.2 rounded bg-[#F7F5F0] text-[#292720] border border-[#E7E3DA] tabular-nums">
+        <span className="text-[11px] font-mono font-semibold px-1.5 py-0.2 rounded bg-white/10 text-slate-200 border border-white/10 tabular-nums">
           {totalCount}
         </span>
       </button>
@@ -608,15 +641,15 @@ const Dashboard = () => {
         }}
         className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors duration-micro cursor-pointer ${
           statusFilter === 'published'
-            ? 'bg-[#368467]/12 text-[#368467] font-semibold border border-[#368467]/25'
-            : 'text-[#68665F] hover:text-[#292720] hover:bg-[#F1EFE9]/60 border border-transparent'
+            ? 'bg-[#10B981]/20 text-emerald-200 font-semibold border border-[#10B981]/35'
+            : 'text-slate-300 hover:text-white hover:bg-white/8 border border-transparent'
         }`}
       >
         <span className="flex items-center gap-2">
-          <CheckCircle2 className="h-3.5 w-3.5 text-[#368467]" />
+          <CheckCircle2 className="h-3.5 w-3.5 text-[#10B981]" />
           Published
         </span>
-        <span className="text-[11px] font-mono font-semibold px-1.5 py-0.2 rounded bg-[#F7F5F0] text-[#292720] border border-[#E7E3DA] tabular-nums">
+        <span className="text-[11px] font-mono font-semibold px-1.5 py-0.2 rounded bg-white/10 text-slate-200 border border-white/10 tabular-nums">
           {publishedCount}
         </span>
       </button>
@@ -629,15 +662,15 @@ const Dashboard = () => {
         }}
         className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors duration-micro cursor-pointer ${
           statusFilter === 'draft'
-            ? 'bg-[#D97757]/12 text-[#D97757] font-semibold border border-[#D97757]/25'
-            : 'text-[#68665F] hover:text-[#292720] hover:bg-[#F1EFE9]/60 border border-transparent'
+            ? 'bg-[#F59E0B]/20 text-amber-200 font-semibold border border-[#F59E0B]/35'
+            : 'text-slate-300 hover:text-white hover:bg-white/8 border border-transparent'
         }`}
       >
         <span className="flex items-center gap-2">
-          <Clock className="h-3.5 w-3.5 text-[#B98137]" />
+          <Clock className="h-3.5 w-3.5 text-[#F59E0B]" />
           Drafts
         </span>
-        <span className="text-[11px] font-mono font-semibold px-1.5 py-0.2 rounded bg-[#F7F5F0] text-[#292720] border border-[#E7E3DA] tabular-nums">
+        <span className="text-[11px] font-mono font-semibold px-1.5 py-0.2 rounded bg-white/10 text-slate-200 border border-white/10 tabular-nums">
           {draftCount}
         </span>
       </button>
@@ -667,21 +700,21 @@ const Dashboard = () => {
         {/* HERO WELCOME BANNER */}
         <section
           aria-label="Workspace overview banner"
-          className="relative overflow-hidden rounded-xl border border-[#E7E3DA] bg-gradient-to-br from-[#FFFFFF] via-[#F1EFE9] to-[#F7F5F0] px-6 py-6 sm:px-7 sm:py-6 flex flex-col md:flex-row md:items-center justify-between gap-5"
+          className="cf-enter cf-shadow-soft cf-card-glow relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-gradient-to-br from-white via-white to-[#EEF2FF]/75 px-6 py-6 sm:px-7 sm:py-6 flex flex-col md:flex-row md:items-center justify-between gap-5"
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-20 right-12 h-48 w-48 rounded-full blur-3xl opacity-20"
-            style={{ background: 'radial-gradient(circle, rgba(217,119,87,0.45) 0%, transparent 70%)' }}
+            className="pointer-events-none absolute -top-20 right-12 h-52 w-52 rounded-full blur-3xl opacity-30"
+            style={{ background: 'radial-gradient(circle, rgba(79,70,229,0.32) 0%, transparent 70%)' }}
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 left-1/3 h-48 w-48 rounded-full blur-3xl opacity-15"
-            style={{ background: 'radial-gradient(circle, rgba(77,118,107,0.35) 0%, transparent 70%)' }}
+            className="pointer-events-none absolute -bottom-24 left-1/3 h-48 w-48 rounded-full blur-3xl opacity-20"
+            style={{ background: 'radial-gradient(circle, rgba(16,185,129,0.22) 0%, transparent 70%)' }}
           />
 
           <div className="relative space-y-1.5 min-w-0">
-            <div className="flex items-center gap-2.5 flex-wrap text-xs text-[#68665F]">
+            <div className="flex items-center gap-2.5 flex-wrap text-xs text-[#64748B]">
               <span className="font-medium">
                 {new Date().toLocaleDateString('en-US', {
                   weekday: 'long',
@@ -689,67 +722,75 @@ const Dashboard = () => {
                   month: 'long',
                 })}
               </span>
-              <span aria-hidden="true" className="text-[#68665F]">•</span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F1EFE9] border border-[#E7E3DA] text-[11px] font-semibold text-[#D97757]">
+              <span aria-hidden="true" className="text-[#CBD5E1]">•</span>
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-semibold ${
+                  isPro
+                    ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#047857]'
+                    : 'bg-[#EEF2FF] border-[#C7D2FE] text-[#4F46E5]'
+                }`}
+              >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
-                    isPro ? 'bg-[#368467]' : 'bg-[#D97757]'
+                    isPro ? 'bg-[#10B981]' : 'bg-[#4F46E5]'
                   }`}
                 />
                 {isPro ? 'Pro Workspace' : 'Free Plan'}
               </span>
             </div>
-            <h1 className="font-display text-2xl sm:text-[30px] font-bold tracking-tight text-[#292720] leading-tight">
+            <h1 className="font-display text-2xl sm:text-[30px] font-bold tracking-tight text-[#0F172A] leading-tight">
               Welcome back, {firstName}!
             </h1>
-            <p className="text-xs sm:text-sm text-[#68665F]">
+            <p className="text-xs sm:text-sm text-[#475569]">
               Overview of your forms, live respondent submissions, and workspace capacity.
             </p>
           </div>
 
-          <div className="relative flex items-center flex-wrap gap-2 shrink-0">
+          <div className="relative flex items-center flex-wrap gap-2.5 shrink-0">
             <Button
               type="button"
               variant="outline"
               onClick={() => scrollToSection('analytics', 'analytics-strip')}
-              className="h-9 px-3.5 text-xs font-semibold"
+              className="group h-9 px-3.5 text-xs font-semibold"
             >
-              <BarChart3 className="h-3.5 w-3.5 text-[#D97757]" />
+              <BarChart3 className="h-3.5 w-3.5 text-[#4F46E5] transition-transform duration-200 group-hover:scale-110" />
               <span>View Analytics</span>
             </Button>
 
             <Link to="/pricing">
-              <Button variant="outline" className="h-9 px-3.5 text-xs font-semibold">
-                <CreditCard className="h-3.5 w-3.5 text-[#4D766B]" />
+              <Button variant="outline" className="group h-9 px-3.5 text-xs font-semibold">
+                <CreditCard className="h-3.5 w-3.5 text-[#0EA5E9] transition-transform duration-200 group-hover:scale-110" />
                 <span>Plans &amp; Billing</span>
               </Button>
             </Link>
 
             {canCreateForm ? (
               <Link to="/forms/new">
-                <Button className="h-9 px-4 text-xs font-semibold">
-                  <Plus className="h-4 w-4" />
+                <Button className="group h-9 px-4 text-xs font-semibold">
+                  <Plus className="h-4 w-4 transition-transform duration-200 group-hover:rotate-90" />
                   <span>Create New Form</span>
+                  <ArrowRight className="h-3.5 w-3.5 cf-icon-shift" />
                 </Button>
               </Link>
             ) : (
               <Button
                 onClick={() => navigate('/pricing')}
-                className="h-9 px-4 text-xs font-semibold"
+                className="group h-9 px-4 text-xs font-semibold"
               >
                 <Sparkles className="h-4 w-4" />
                 <span>Upgrade to Pro</span>
+                <ArrowRight className="h-3.5 w-3.5 cf-icon-shift" />
               </Button>
             )}
           </div>
         </section>
 
         {/* Form Statistics Cards */}
-        <section aria-label="Workspace key statistics">
+        <section aria-label="Workspace key statistics" className="cf-enter-delay-1">
           {error && (
-            <div className="mb-4 bg-[#C45C55]/10 border border-[#C45C55]/30 text-[#292720] px-4 py-3 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div className="mb-4 bg-[#FEF2F2] border border-[#FECACA] text-[#0F172A] px-4 py-3 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2 font-semibold">
-                <AlertCircle className="h-4 w-4 shrink-0 text-[#C45C55]" />
+                <AlertCircle className="h-4 w-4 shrink-0 text-[#EF4444]" />
                 <span>{error}</span>
               </div>
               <Button size="sm" variant="outline" onClick={fetchForms} className="h-8 text-xs self-start sm:self-auto">
@@ -758,97 +799,117 @@ const Dashboard = () => {
             </div>
           )}
 
-          <div className="bg-[#FFFFFF] rounded-xl border border-[#E7E3DA] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E7E3DA]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             {/* KPI 1: Total Forms */}
-            <div className="px-6 py-5 space-y-2 hover:bg-[#F1EFE9]/40 transition-colors duration-micro rounded-t-xl sm:rounded-tr-none sm:rounded-l-xl">
-              <div className="flex items-baseline gap-2.5">
-                <p className="font-display text-3xl sm:text-[34px] leading-none font-bold text-[#292720] tracking-tight tabular-nums">
-                  {loading ? '—' : totalCount}
-                </p>
+            <div className="cf-card-interactive cf-shadow-soft relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-3 group">
+              <span aria-hidden="true" className="cf-metric-accent absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#4F46E5] to-[#6366F1]" />
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#475569]">
+                  <span className="h-8 w-8 rounded-xl bg-[#EEF2FF] border border-[#C7D2FE] text-[#4F46E5] flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+                    <FileText className="h-4 w-4" />
+                  </span>
+                  <span>Total Forms</span>
+                </div>
                 {!loading && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#D97757]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#D97757]" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF2FF] border border-[#C7D2FE] px-2 py-0.5 text-[10px] font-semibold text-[#4F46E5] tabular-nums">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#4F46E5]" />
                     {publishedCount} live
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-1.5 text-xs font-medium text-[#68665F]">
-                <FileText className="h-3.5 w-3.5 text-[#D97757] shrink-0" />
-                <span>Total Forms</span>
+              <div>
+                <p className="font-display text-3xl sm:text-[34px] leading-none font-bold text-[#0F172A] tracking-tight tabular-nums">
+                  {loading ? '—' : totalCount}
+                </p>
+                <p className="text-[11px] text-[#64748B] truncate mt-1.5">
+                  {loading ? 'Loading workspace...' : `${publishedCount} published · ${draftCount} draft`}
+                </p>
               </div>
-              <p className="text-[11px] text-[#68665F] truncate">
-                {loading ? 'Loading workspace...' : `${publishedCount} published · ${draftCount} draft`}
-              </p>
             </div>
 
             {/* KPI 2: Total Responses */}
-            <div className="px-6 py-5 space-y-2 hover:bg-[#F1EFE9]/40 transition-colors duration-micro">
-              <div className="flex items-baseline gap-2.5">
-                <p className="font-display text-3xl sm:text-[34px] leading-none font-bold text-[#292720] tracking-tight tabular-nums">
-                  {loading ? '—' : totalResponsesCount.toLocaleString()}
-                </p>
+            <div className="cf-card-interactive cf-shadow-soft relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-3 group">
+              <span aria-hidden="true" className="cf-metric-accent absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#0EA5E9] to-[#38BDF8]" />
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#475569]">
+                  <span className="h-8 w-8 rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] text-[#0284C7] flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+                    <Inbox className="h-4 w-4" />
+                  </span>
+                  <span>Total Responses</span>
+                </div>
                 {!loading && totalResponsesCount > 0 && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#4D766B]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#4D766B]" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#F0F9FF] border border-[#BAE6FD] px-2 py-0.5 text-[10px] font-semibold text-[#0284C7] tabular-nums">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#0EA5E9]" />
                     {respondedFormsCount} active
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-1.5 text-xs font-medium text-[#68665F]">
-                <Inbox className="h-3.5 w-3.5 text-[#4D766B] shrink-0" />
-                <span>Total Responses</span>
+              <div>
+                <p className="font-display text-3xl sm:text-[34px] leading-none font-bold text-[#0F172A] tracking-tight tabular-nums">
+                  {loading ? '—' : totalResponsesCount.toLocaleString()}
+                </p>
+                <p className="text-[11px] text-[#64748B] truncate mt-1.5">
+                  {loading
+                    ? 'Syncing counts...'
+                    : respondedFormsCount > 0
+                    ? `Across ${respondedFormsCount} ${respondedFormsCount === 1 ? 'form' : 'forms'}`
+                    : 'No submissions yet'}
+                </p>
               </div>
-              <p className="text-[11px] text-[#68665F] truncate">
-                {loading
-                  ? 'Syncing counts...'
-                  : respondedFormsCount > 0
-                  ? `Across ${respondedFormsCount} ${respondedFormsCount === 1 ? 'form' : 'forms'}`
-                  : 'No submissions yet'}
-              </p>
             </div>
 
             {/* KPI 3: Published Forms */}
-            <div className="px-6 py-5 space-y-2 hover:bg-[#F1EFE9]/40 transition-colors duration-micro">
-              <div className="flex items-baseline gap-2.5">
-                <p className="font-display text-3xl sm:text-[34px] leading-none font-bold text-[#292720] tracking-tight tabular-nums">
-                  {loading ? '—' : publishedCount}
-                </p>
+            <div className="cf-card-interactive cf-shadow-soft relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-3 group">
+              <span aria-hidden="true" className="cf-metric-accent absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#10B981] to-[#34D399]" />
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#475569]">
+                  <span className="h-8 w-8 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#10B981] flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+                    <CheckCircle2 className="h-4 w-4" />
+                  </span>
+                  <span>Published Forms</span>
+                </div>
                 {!loading && totalCount > 0 && (
-                  <span className="inline-flex items-center rounded-full bg-[#368467]/12 border border-[#368467]/25 px-2 py-0.5 text-[10px] font-mono font-semibold text-[#368467] tabular-nums">
+                  <span className="inline-flex items-center rounded-full bg-[#ECFDF5] border border-[#A7F3D0] px-2 py-0.5 text-[10px] font-mono font-semibold text-[#047857] tabular-nums">
                     {publishRatePct}% live
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-1.5 text-xs font-medium text-[#68665F]">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#368467] shrink-0" />
-                <span>Published Forms</span>
+              <div>
+                <p className="font-display text-3xl sm:text-[34px] leading-none font-bold text-[#0F172A] tracking-tight tabular-nums">
+                  {loading ? '—' : publishedCount}
+                </p>
+                <p className="text-[11px] text-[#64748B] truncate mt-1.5">
+                  {loading ? 'Checking status...' : totalCount > 0 ? 'Publicly collecting entries' : 'Ready to publish'}
+                </p>
               </div>
-              <p className="text-[11px] text-[#68665F] truncate">
-                {loading ? 'Checking status...' : totalCount > 0 ? 'Publicly collecting entries' : 'Ready to publish'}
-              </p>
             </div>
 
             {/* KPI 4: Drafts & Plan Capacity */}
-            <div className="px-6 py-5 space-y-2 hover:bg-[#F1EFE9]/40 transition-colors duration-micro rounded-b-xl sm:rounded-bl-none sm:rounded-r-xl">
-              <div className="flex items-baseline gap-2.5">
-                <p className="font-display text-3xl sm:text-[34px] leading-none font-bold text-[#292720] tracking-tight tabular-nums">
-                  {loading ? '—' : draftCount}
-                </p>
-                <span className="inline-flex items-center rounded-full bg-[#F1EFE9] border border-[#E7E3DA] px-2 py-0.5 text-[10px] font-mono font-semibold text-[#68665F]">
+            <div className="cf-card-interactive cf-shadow-soft relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-3 group">
+              <span aria-hidden="true" className="cf-metric-accent absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#F59E0B] to-[#FBBF24]" />
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#475569]">
+                  <span className="h-8 w-8 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#D97706] flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+                    <Layers className="h-4 w-4" />
+                  </span>
+                  <span>Draft Forms</span>
+                </div>
+                <span className="inline-flex items-center rounded-full bg-[#F8FAFC] border border-[#E2E8F0] px-2 py-0.5 text-[10px] font-mono font-semibold text-[#475569]">
                   {isPro ? 'Unlimited' : `${remainingForms}/${formLimit} left`}
                 </span>
               </div>
-              <div className="flex items-center gap-1.5 text-xs font-medium text-[#68665F]">
-                <Layers className="h-3.5 w-3.5 text-[#B98137] shrink-0" />
-                <span>Draft Forms</span>
+              <div>
+                <p className="font-display text-3xl sm:text-[34px] leading-none font-bold text-[#0F172A] tracking-tight tabular-nums">
+                  {loading ? '—' : draftCount}
+                </p>
+                <p className="text-[11px] text-[#64748B] truncate mt-1.5">
+                  {subLoading
+                    ? 'Checking quota...'
+                    : isPro
+                    ? 'Unlimited Pro quota'
+                    : `${remainingForms} of ${formLimit} free slots left`}
+                </p>
               </div>
-              <p className="text-[11px] text-[#68665F] truncate">
-                {subLoading
-                  ? 'Checking quota...'
-                  : isPro
-                  ? 'Unlimited Pro quota'
-                  : `${remainingForms} of ${formLimit} free slots left`}
-              </p>
             </div>
           </div>
         </section>
@@ -866,36 +927,55 @@ const Dashboard = () => {
         </div>
 
         {/* MAIN WORKSPACE ROW: My Forms Table + Responses & Recent Activity */}
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <div className="cf-enter-delay-2 grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
           {/* Forms Management Section */}
           <section
             id="my-forms"
+            ref={myFormsSectionRef}
             aria-label="My Forms Table"
-            className="xl:col-span-8 bg-[#FFFFFF] rounded-xl border border-[#E7E3DA] p-5 space-y-4"
+            className="xl:col-span-8 scroll-mt-20 cf-shadow-soft bg-white rounded-2xl border border-[#E2E8F0] p-5 sm:p-6 space-y-4"
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h2 className="font-display text-base font-semibold text-[#292720]">
-                  My Forms{' '}
-                  <span className="text-xs font-mono font-semibold text-[#68665F] ml-1">
-                    ({filteredForms.length})
-                  </span>
-                </h2>
-                <p className="text-[11px] text-[#68665F]">
-                  Edit fields, preview themes, publish links, and inspect responses.
-                </p>
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="font-display text-base font-bold text-[#0F172A]">
+                    {searchQuery.trim() ? 'Matching Forms' : 'Recent Forms'}{' '}
+                    <span className="text-xs font-mono font-semibold text-[#64748B] ml-1">
+                      ({filteredForms.length})
+                    </span>
+                  </h2>
+                  <p className="text-[11px] text-[#64748B]">
+                    {searchQuery.trim()
+                      ? 'Filtered results from your workspace. Open My Forms for full directory controls.'
+                      : 'Your latest forms at a glance. Jump into Studio or view all forms.'}
+                  </p>
+                </div>
+
+                <Link
+                  to={searchQuery.trim() ? `/forms?q=${encodeURIComponent(searchQuery.trim())}` : '/forms'}
+                  className="shrink-0"
+                >
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="group h-8 px-3 text-xs font-semibold rounded-lg whitespace-nowrap"
+                  >
+                    <span>View All Forms</span>
+                    <ArrowRight className="h-3.5 w-3.5 ml-1 cf-icon-shift text-[#4F46E5]" />
+                  </Button>
+                </Link>
               </div>
 
-              <div className="flex items-center flex-wrap gap-2">
-                {/* Status Tabs */}
-                <div className="flex items-center bg-[#F7F5F0] border border-[#E7E3DA] rounded-lg p-0.5">
+              {/* Status Tabs */}
+              <div className="flex items-center">
+                <div className="inline-flex items-center flex-wrap bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-0.5">
                   <button
                     type="button"
                     onClick={() => setStatusFilter('all')}
-                    className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors duration-micro cursor-pointer ${
+                    className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-all duration-150 cursor-pointer ${
                       statusFilter === 'all'
-                        ? 'bg-[#F1EFE9] text-[#D97757] font-semibold border border-[#E7E3DA]'
-                        : 'text-[#68665F] hover:text-[#292720] border border-transparent'
+                        ? 'bg-white text-[#4F46E5] font-semibold border border-[#E2E8F0] shadow-2xs'
+                        : 'text-[#64748B] hover:text-[#0F172A] border border-transparent'
                     }`}
                   >
                     All ({totalCount})
@@ -903,10 +983,10 @@ const Dashboard = () => {
                   <button
                     type="button"
                     onClick={() => setStatusFilter('published')}
-                    className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors duration-micro cursor-pointer ${
+                    className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-all duration-150 cursor-pointer ${
                       statusFilter === 'published'
-                        ? 'bg-[#368467]/15 text-[#368467] font-semibold border border-[#368467]/25'
-                        : 'text-[#68665F] hover:text-[#292720] border border-transparent'
+                        ? 'bg-[#ECFDF5] text-[#047857] font-semibold border border-[#A7F3D0] shadow-2xs'
+                        : 'text-[#64748B] hover:text-[#0F172A] border border-transparent'
                     }`}
                   >
                     Published ({publishedCount})
@@ -914,25 +994,15 @@ const Dashboard = () => {
                   <button
                     type="button"
                     onClick={() => setStatusFilter('draft')}
-                    className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors duration-micro cursor-pointer ${
+                    className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-all duration-150 cursor-pointer ${
                       statusFilter === 'draft'
-                        ? 'bg-[#B98137]/15 text-[#B98137] font-semibold border border-[#B98137]/25'
-                        : 'text-[#68665F] hover:text-[#292720] border border-transparent'
+                        ? 'bg-[#FFFBEB] text-[#B45309] font-semibold border border-[#FDE68A] shadow-2xs'
+                        : 'text-[#64748B] hover:text-[#0F172A] border border-transparent'
                     }`}
                   >
                     Drafts ({draftCount})
                   </button>
                 </div>
-
-                <Link to={canCreateForm ? '/forms/new' : '/pricing'}>
-                  <Button
-                    size="sm"
-                    className="h-8 px-3 text-xs font-semibold rounded-lg"
-                  >
-                    <Plus className="h-3.5 w-3.5 mr-1" />
-                    Create Form
-                  </Button>
-                </Link>
               </div>
             </div>
 
@@ -941,37 +1011,37 @@ const Dashboard = () => {
                 {[1, 2, 3, 4].map((i) => (
                   <div
                     key={i}
-                    className="h-16 rounded-lg bg-[#F7F5F0] border border-[#E7E3DA] px-4 flex items-center justify-between animate-pulse"
+                    className="h-16 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-4 flex items-center justify-between animate-pulse"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="h-9 w-9 rounded-lg bg-[#F1EFE9]" />
+                      <div className="h-9 w-9 rounded-lg bg-[#E2E8F0]" />
                       <div className="space-y-1.5">
-                        <div className="h-3.5 w-40 bg-[#F1EFE9] rounded" />
-                        <div className="h-2.5 w-24 bg-[#F1EFE9]/60 rounded" />
+                        <div className="h-3.5 w-40 bg-[#E2E8F0] rounded" />
+                        <div className="h-2.5 w-24 bg-[#E2E8F0]/70 rounded" />
                       </div>
                     </div>
-                    <div className="h-6 w-20 bg-[#F1EFE9] rounded-full" />
+                    <div className="h-6 w-20 bg-[#E2E8F0] rounded-full" />
                   </div>
                 ))}
               </div>
             ) : error ? (
-              <div className="bg-[#C45C55]/10 border border-[#C45C55]/30 text-[#292720] p-6 rounded-xl text-center space-y-2">
-                <p className="font-semibold text-sm text-[#C45C55]">Failed to load forms</p>
-                <p className="text-xs text-[#68665F]">{error}</p>
+              <div className="bg-[#FEF2F2] border border-[#FECACA] text-[#0F172A] p-6 rounded-xl text-center space-y-2">
+                <p className="font-semibold text-sm text-[#EF4444]">Failed to load forms</p>
+                <p className="text-xs text-[#64748B]">{error}</p>
                 <Button size="sm" variant="outline" onClick={fetchForms} className="mt-2 text-xs">
                   Try Again
                 </Button>
               </div>
             ) : filteredForms.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[#E7E3DA] bg-[#F7F5F0]/70 p-8 sm:p-10 text-center space-y-5">
-                <div className="h-12 w-12 bg-[#FFFFFF] text-[#D97757] rounded-xl mx-auto flex items-center justify-center border border-[#D97757]/25">
+              <div className="rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC]/80 p-8 sm:p-10 text-center space-y-5">
+                <div className="h-12 w-12 bg-[#EEF2FF] text-[#4F46E5] rounded-xl mx-auto flex items-center justify-center border border-[#C7D2FE]">
                   <FolderOpen className="h-6 w-6" />
                 </div>
                 <div className="max-w-md mx-auto space-y-1">
-                  <p className="font-display text-base font-semibold text-[#292720]">
+                  <p className="font-display text-base font-semibold text-[#0F172A]">
                     {forms.length === 0 ? 'Welcome to your CloudForms workspace' : 'No forms found'}
                   </p>
-                  <p className="text-xs text-[#68665F]">
+                  <p className="text-xs text-[#64748B]">
                     {searchQuery
                       ? 'No forms match your search query.'
                       : statusFilter !== 'all'
@@ -981,20 +1051,20 @@ const Dashboard = () => {
                 </div>
                 {forms.length === 0 && !searchQuery && statusFilter === 'all' && (
                   <div className="max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
-                    <div className="rounded-xl border border-[#E7E3DA] bg-[#FFFFFF] p-3.5">
-                      <span className="text-[10px] font-mono font-bold text-[#D97757]">STEP 01</span>
-                      <p className="text-xs font-semibold text-[#292720] mt-0.5">Create a Form</p>
-                      <p className="text-[11px] text-[#68665F] mt-0.5">Choose a title and open the 3-pane Studio.</p>
+                    <div className="cf-card-interactive rounded-xl border border-[#E2E8F0] bg-white p-3.5">
+                      <span className="text-[10px] font-mono font-bold text-[#4F46E5]">STEP 01</span>
+                      <p className="text-xs font-semibold text-[#0F172A] mt-0.5">Create a Form</p>
+                      <p className="text-[11px] text-[#64748B] mt-0.5">Choose a title and open the 3-pane Studio.</p>
                     </div>
-                    <div className="rounded-xl border border-[#E7E3DA] bg-[#FFFFFF] p-3.5">
-                      <span className="text-[10px] font-mono font-bold text-[#4D766B]">STEP 02</span>
-                      <p className="text-xs font-semibold text-[#292720] mt-0.5">Design &amp; Publish</p>
-                      <p className="text-[11px] text-[#68665F] mt-0.5">Drag 11 field types and copy your share link.</p>
+                    <div className="cf-card-interactive rounded-xl border border-[#E2E8F0] bg-white p-3.5">
+                      <span className="text-[10px] font-mono font-bold text-[#0EA5E9]">STEP 02</span>
+                      <p className="text-xs font-semibold text-[#0F172A] mt-0.5">Design &amp; Publish</p>
+                      <p className="text-[11px] text-[#64748B] mt-0.5">Drag 11 field types and copy your share link.</p>
                     </div>
-                    <div className="rounded-xl border border-[#E7E3DA] bg-[#FFFFFF] p-3.5">
-                      <span className="text-[10px] font-mono font-bold text-[#368467]">STEP 03</span>
-                      <p className="text-xs font-semibold text-[#292720] mt-0.5">Collect &amp; Export</p>
-                      <p className="text-[11px] text-[#68665F] mt-0.5">Inspect entries and export clean .xlsx files.</p>
+                    <div className="cf-card-interactive rounded-xl border border-[#E2E8F0] bg-white p-3.5">
+                      <span className="text-[10px] font-mono font-bold text-[#10B981]">STEP 03</span>
+                      <p className="text-xs font-semibold text-[#0F172A] mt-0.5">Collect &amp; Export</p>
+                      <p className="text-[11px] text-[#64748B] mt-0.5">Inspect entries and export clean .xlsx files.</p>
                     </div>
                   </div>
                 )}
@@ -1018,52 +1088,52 @@ const Dashboard = () => {
             ) : (
               <>
                 {/* Desktop & Tablet Table */}
-                <div className="hidden md:block">
+                <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="bg-[#F7F5F0] border-y border-[#E7E3DA] text-[11px] font-semibold uppercase tracking-wider text-[#68665F]">
-                        <th className="py-2.5 pl-3 pr-3 rounded-l-lg">Form Name</th>
-                        <th className="py-2.5 px-3">Status</th>
-                        <th className="py-2.5 px-3 text-center">Responses</th>
-                        <th className="py-2.5 px-3">Last Updated</th>
-                        <th className="py-2.5 pl-3 pr-3 text-right rounded-r-lg">Actions</th>
+                      <tr className="bg-[#F8FAFC] border-y border-[#E2E8F0] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                        <th className="py-2.5 pl-3 pr-2 rounded-l-lg">Form Name</th>
+                        <th className="py-2.5 px-2.5 whitespace-nowrap">Status</th>
+                        <th className="py-2.5 px-2.5 text-center whitespace-nowrap">Responses</th>
+                        <th className="py-2.5 px-2.5 whitespace-nowrap">Last Updated</th>
+                        <th className="py-2.5 pl-2 pr-3 text-right rounded-r-lg whitespace-nowrap w-[88px]">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E7E3DA] text-xs">
-                      {paginatedForms.map((form, idx) => {
+                    <tbody className="divide-y divide-[#E2E8F0] text-xs">
+                      {displayedRecentForms.map((form, idx) => {
                         const tone = ROW_ICON_TONES[idx % ROW_ICON_TONES.length];
                         const isPublished = form.status === 'published';
                         const openUpward =
-                          paginatedForms.length >= 3 && idx >= paginatedForms.length - 2;
+                          displayedRecentForms.length >= 3 && idx >= displayedRecentForms.length - 2;
 
                         return (
                           <tr
                             key={form.id}
-                            className="hover:bg-[#F1EFE9]/50 transition-colors duration-micro group"
+                            className="hover:bg-[#F8FAFC] transition-colors duration-150 group"
                           >
-                            <td className="py-3.5 pl-3 pr-3 max-w-[260px]">
-                              <div className="flex items-center gap-3 min-w-0">
+                            <td className="py-3.5 pl-3 pr-2 max-w-[180px] xl:max-w-[220px]">
+                              <div className="flex items-center gap-2.5 min-w-0">
                                 <div
-                                  className={`h-9 w-9 rounded-lg ${tone.bg} ${tone.text} border ${tone.border} flex items-center justify-center shrink-0`}
+                                  className={`h-9 w-9 rounded-lg ${tone.bg} ${tone.text} border ${tone.border} flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105`}
                                 >
                                   <FileText className="h-4 w-4" />
                                 </div>
                                 <div className="min-w-0">
                                   <Link
                                     to={`/forms/${form.id}/builder`}
-                                    className="font-semibold text-[#292720] hover:text-[#D97757] transition-colors duration-micro truncate block"
+                                    className="font-semibold text-[#0F172A] hover:text-[#4F46E5] transition-colors duration-150 truncate block"
                                     title={form.title}
                                   >
                                     {form.title}
                                   </Link>
-                                  <span className="text-[11px] text-[#68665F] block truncate">
+                                  <span className="text-[11px] text-[#64748B] block truncate">
                                     Created {new Date(form.createdAt).toLocaleDateString()}
                                   </span>
                                 </div>
                               </div>
                             </td>
 
-                            <td className="py-3.5 px-3 whitespace-nowrap">
+                            <td className="py-3.5 px-2.5 whitespace-nowrap">
                               <Badge
                                 variant={isPublished ? 'success' : 'secondary'}
                                 className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full"
@@ -1072,28 +1142,28 @@ const Dashboard = () => {
                               </Badge>
                             </td>
 
-                            <td className="py-3.5 px-3 text-center whitespace-nowrap">
+                            <td className="py-3.5 px-2.5 text-center whitespace-nowrap">
                               <Link
                                 to={`/forms/${form.id}/responses`}
-                                className="inline-flex items-center justify-center min-w-[2.25rem] px-2.5 py-1 rounded-md bg-[#F7F5F0] hover:bg-[#D97757]/12 border border-[#E7E3DA] hover:border-[#D97757]/30 font-mono font-semibold text-[#292720] hover:text-[#D97757] transition-colors duration-micro tabular-nums"
+                                className="inline-flex items-center justify-center min-w-[2.25rem] px-2.5 py-1 rounded-md bg-[#F8FAFC] hover:bg-[#EEF2FF] border border-[#E2E8F0] hover:border-[#C7D2FE] font-mono font-semibold text-[#0F172A] hover:text-[#4F46E5] transition-colors duration-150 tabular-nums"
                                 title="View Responses"
                               >
                                 {Number(form.responseCount || 0).toLocaleString()}
                               </Link>
                             </td>
 
-                            <td className="py-3.5 px-3 text-[#68665F] font-medium whitespace-nowrap">
+                            <td className="py-3.5 px-2.5 text-[#64748B] font-medium whitespace-nowrap text-[11px]">
                               {formatRelativeTime(form.updatedAt || form.createdAt)}
                             </td>
 
-                            <td className="py-3.5 pl-3 pr-3 text-right whitespace-nowrap">
-                              <div className="inline-flex items-center justify-end gap-1">
+                            <td className="py-3.5 pl-2 pr-3 text-right whitespace-nowrap w-[88px]">
+                              <div className="inline-flex items-center justify-end gap-1 opacity-90 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150">
                                 <Tooltip content="Open Studio">
                                   <Link to={`/forms/${form.id}/builder`}>
                                     <Button
                                       variant="ghost"
                                       size="icon"
-                                      className="h-8 w-8 rounded-lg text-[#68665F] hover:text-[#D97757] hover:bg-[#D97757]/12"
+                                      className="h-8 w-8 rounded-lg text-[#64748B] hover:text-[#4F46E5] hover:bg-[#EEF2FF]"
                                       aria-label={`Open Studio for ${form.title}`}
                                     >
                                       <Settings2 className="h-3.5 w-3.5" />
@@ -1101,47 +1171,12 @@ const Dashboard = () => {
                                   </Link>
                                 </Tooltip>
 
-                                <Tooltip content="View Responses">
-                                  <Link to={`/forms/${form.id}/responses`}>
-                                    <Button
-                                      variant="ghost"
-                                      size="icon"
-                                      className="h-8 w-8 rounded-lg text-[#68665F] hover:text-[#4D766B] hover:bg-[#4D766B]/12"
-                                      aria-label={`View Responses for ${form.title}`}
-                                    >
-                                      <BarChart3 className="h-3.5 w-3.5" />
-                                    </Button>
-                                  </Link>
-                                </Tooltip>
-
-                                {isPublished && (
-                                  <Tooltip
-                                    content={
-                                      copiedId === form.id ? 'Copied Link!' : 'Copy Public Link'
-                                    }
-                                  >
-                                    <Button
-                                      variant="ghost"
-                                      size="icon"
-                                      onClick={() => copyShareLink(form)}
-                                      className="h-8 w-8 rounded-lg text-[#68665F] hover:text-[#D97757] hover:bg-[#D97757]/12"
-                                      aria-label={`Copy Public Link for ${form.title}`}
-                                    >
-                                      {copiedId === form.id ? (
-                                        <Check className="h-3.5 w-3.5 text-[#368467]" />
-                                      ) : (
-                                        <Copy className="h-3.5 w-3.5" />
-                                      )}
-                                    </Button>
-                                  </Tooltip>
-                                )}
-
                                 <DropdownMenu>
                                   <DropdownMenuTrigger>
                                     <Button
                                       variant="ghost"
                                       size="icon"
-                                      className="h-8 w-8 rounded-lg text-[#68665F] hover:text-[#292720] hover:bg-[#F1EFE9]"
+                                      className="h-8 w-8 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9]"
                                       title="More actions"
                                       aria-label={`Actions for ${form.title}`}
                                     >
@@ -1150,49 +1185,44 @@ const Dashboard = () => {
                                   </DropdownMenuTrigger>
                                   <DropdownMenuContent
                                     align="right"
-                                    className={`w-48 border-[#E7E3DA] ${openUpward ? 'bottom-full mb-2 mt-0' : ''}`}
+                                    className={`w-48 border-[#E2E8F0] ${openUpward ? 'bottom-full mb-2 mt-0' : ''}`}
                                   >
                                     <DropdownMenuItem
                                       onClick={() => navigate(`/forms/${form.id}/builder`)}
-                                      className="text-[#292720] hover:bg-[#F1EFE9] hover:text-[#D97757]"
                                     >
-                                      <Settings2 className="h-3.5 w-3.5 mr-2 text-[#D97757]" />
+                                      <Settings2 className="h-3.5 w-3.5 mr-2 text-[#4F46E5]" />
                                       Open Studio
                                     </DropdownMenuItem>
                                     <DropdownMenuItem
                                       onClick={() => navigate(`/forms/${form.id}/preview`)}
-                                      className="text-[#292720] hover:bg-[#F1EFE9] hover:text-[#4D766B]"
                                     >
-                                      <Palette className="h-3.5 w-3.5 mr-2 text-[#4D766B]" />
+                                      <Palette className="h-3.5 w-3.5 mr-2 text-[#0EA5E9]" />
                                       Preview &amp; Theme
                                     </DropdownMenuItem>
                                     <DropdownMenuItem
                                       onClick={() => navigate(`/forms/${form.id}/edit`)}
-                                      className="text-[#292720] hover:bg-[#F1EFE9] hover:text-[#D97757]"
                                     >
-                                      <Edit className="h-3.5 w-3.5 mr-2 text-[#D97757]" />
+                                      <Edit className="h-3.5 w-3.5 mr-2 text-[#4F46E5]" />
                                       Edit Form Info
                                     </DropdownMenuItem>
                                     <DropdownMenuItem
                                       onClick={() => navigate(`/forms/${form.id}/responses`)}
-                                      className="text-[#292720] hover:bg-[#F1EFE9] hover:text-[#4D766B]"
                                     >
-                                      <BarChart3 className="h-3.5 w-3.5 mr-2 text-[#4D766B]" />
+                                      <BarChart3 className="h-3.5 w-3.5 mr-2 text-[#10B981]" />
                                       View Responses
                                     </DropdownMenuItem>
                                     {isPublished && (
                                       <DropdownMenuItem
                                         onClick={() => copyShareLink(form)}
-                                        className="text-[#292720] hover:bg-[#F1EFE9] hover:text-[#368467]"
                                       >
-                                        <Copy className="h-3.5 w-3.5 mr-2 text-[#368467]" />
+                                        <Copy className="h-3.5 w-3.5 mr-2 text-[#10B981]" />
                                         {copiedId === form.id ? 'Copied Link!' : 'Copy Public Link'}
                                       </DropdownMenuItem>
                                     )}
                                     <DropdownMenuSeparator />
                                     <DropdownMenuItem
                                       onClick={() => setFormToDelete(form)}
-                                      className="text-[#C45C55] hover:bg-[#C45C55]/10 hover:text-[#C45C55]"
+                                      className="text-[#EF4444] hover:bg-[#FEF2F2] hover:text-[#DC2626] focus-visible:bg-[#FEF2F2] focus-visible:text-[#DC2626]"
                                     >
                                       <Trash2 className="h-3.5 w-3.5 mr-2" />
                                       Delete Form
@@ -1210,14 +1240,14 @@ const Dashboard = () => {
 
                 {/* Mobile Stacked Cards (< md) */}
                 <div className="md:hidden space-y-3">
-                  {paginatedForms.map((form, idx) => {
+                  {displayedRecentForms.map((form, idx) => {
                     const tone = ROW_ICON_TONES[idx % ROW_ICON_TONES.length];
                     const isPublished = form.status === 'published';
 
                     return (
                       <div
                         key={form.id}
-                        className="rounded-xl border border-[#E7E3DA] bg-[#F7F5F0]/70 p-3.5 space-y-3"
+                        className="cf-card-interactive rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]/80 p-3.5 space-y-3"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-2.5 min-w-0">
@@ -1229,11 +1259,11 @@ const Dashboard = () => {
                             <div className="min-w-0">
                               <Link
                                 to={`/forms/${form.id}/builder`}
-                                className="text-sm font-semibold text-[#292720] truncate block"
+                                className="text-sm font-semibold text-[#0F172A] truncate block"
                               >
                                 {form.title}
                               </Link>
-                              <p className="text-[11px] text-[#68665F]">
+                              <p className="text-[11px] text-[#64748B]">
                                 Updated {formatRelativeTime(form.updatedAt || form.createdAt)}
                               </p>
                             </div>
@@ -1247,55 +1277,63 @@ const Dashboard = () => {
                           </Badge>
                         </div>
 
-                        <div className="flex items-center justify-between text-xs pt-2 border-t border-[#E7E3DA]">
+                        <div className="flex items-center justify-between gap-2 text-xs pt-2.5 border-t border-[#E2E8F0]">
                           <Link
                             to={`/forms/${form.id}/responses`}
-                            className="font-semibold text-[#D97757] flex items-center gap-1"
+                            className="inline-flex items-center gap-1.5 font-semibold text-[#4F46E5] py-1 min-w-0"
                           >
-                            <BarChart3 className="h-3.5 w-3.5" />
-                            <span>{Number(form.responseCount || 0)} Responses</span>
+                            <BarChart3 className="h-3.5 w-3.5 shrink-0" />
+                            <span className="truncate">{Number(form.responseCount || 0)} Responses</span>
                           </Link>
 
-                          <div className="flex items-center gap-1">
+                          <div className="flex items-center gap-1.5 shrink-0">
                             <Link to={`/forms/${form.id}/builder`}>
-                              <Button variant="secondary" size="sm" className="h-8 px-2.5 text-[11px] font-semibold">
-                                Studio
+                              <Button variant="secondary" size="sm" className="h-9 px-3 text-xs font-semibold rounded-lg">
+                                <Settings2 className="h-3.5 w-3.5 mr-1.5" />
+                                Open Studio
                               </Button>
                             </Link>
-                            <Link to={`/forms/${form.id}/preview`}>
-                              <Button variant="outline" size="icon" className="h-8 w-8 border-[#E7E3DA]" title="Preview">
-                                <Palette className="h-3.5 w-3.5 text-[#4D766B]" />
-                              </Button>
-                            </Link>
-                            <Link to={`/forms/${form.id}/edit`}>
-                              <Button variant="outline" size="icon" className="h-8 w-8 border-[#E7E3DA]" title="Edit">
-                                <Edit className="h-3.5 w-3.5 text-[#68665F]" />
-                              </Button>
-                            </Link>
-                            {isPublished && (
-                              <Button
-                                variant="outline"
-                                size="icon"
-                                onClick={() => copyShareLink(form)}
-                                className="h-8 w-8 border-[#E7E3DA]"
-                                title="Copy Share Link"
-                              >
-                                {copiedId === form.id ? (
-                                  <Check className="h-3.5 w-3.5 text-[#368467]" />
-                                ) : (
-                                  <Copy className="h-3.5 w-3.5 text-[#68665F]" />
+
+                            <DropdownMenu>
+                              <DropdownMenuTrigger>
+                                <Button
+                                  variant="outline"
+                                  size="icon"
+                                  className="h-9 w-9 rounded-lg border-[#E2E8F0] text-[#475569] hover:text-[#0F172A]"
+                                  aria-label={`More actions for ${form.title}`}
+                                >
+                                  <MoreVertical className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="right" className="w-48 border-[#E2E8F0]">
+                                <DropdownMenuItem onClick={() => navigate(`/forms/${form.id}/preview`)}>
+                                  <Palette className="h-3.5 w-3.5 mr-2 text-[#0EA5E9]" />
+                                  Preview &amp; Theme
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => navigate(`/forms/${form.id}/edit`)}>
+                                  <Edit className="h-3.5 w-3.5 mr-2 text-[#4F46E5]" />
+                                  Edit Form Info
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => navigate(`/forms/${form.id}/responses`)}>
+                                  <BarChart3 className="h-3.5 w-3.5 mr-2 text-[#10B981]" />
+                                  View Responses
+                                </DropdownMenuItem>
+                                {isPublished && (
+                                  <DropdownMenuItem onClick={() => copyShareLink(form)}>
+                                    <Copy className="h-3.5 w-3.5 mr-2 text-[#10B981]" />
+                                    {copiedId === form.id ? 'Copied Link!' : 'Copy Public Link'}
+                                  </DropdownMenuItem>
                                 )}
-                              </Button>
-                            )}
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => setFormToDelete(form)}
-                              className="h-8 w-8 text-[#C45C55] hover:bg-[#C45C55]/10"
-                              title="Delete"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </Button>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                  onClick={() => setFormToDelete(form)}
+                                  className="text-[#EF4444] hover:bg-[#FEF2F2] hover:text-[#DC2626] focus-visible:bg-[#FEF2F2] focus-visible:text-[#DC2626]"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5 mr-2" />
+                                  Delete Form
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           </div>
                         </div>
                       </div>
@@ -1303,55 +1341,29 @@ const Dashboard = () => {
                   })}
                 </div>
 
-                {/* Pagination Bar */}
-                {totalFormPages > 1 && (
-                  <div className="pt-3 border-t border-[#E7E3DA] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#68665F]">
+                {/* View All Footer Bar */}
+                {filteredForms.length > 0 && (
+                  <div className="pt-3 border-t border-[#E2E8F0] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#64748B]">
                     <span>
                       Showing{' '}
-                      <strong className="text-[#292720]">
-                        {(formsPage - 1) * FORMS_PER_PAGE + 1}
-                      </strong>
-                      –
-                      <strong className="text-[#292720]">
-                        {Math.min(formsPage * FORMS_PER_PAGE, filteredForms.length)}
+                      <strong className="text-[#0F172A]">
+                        {displayedRecentForms.length}
                       </strong>{' '}
-                      of <strong className="text-[#292720]">{filteredForms.length}</strong> forms
+                      of <strong className="text-[#0F172A]">{filteredForms.length}</strong>{' '}
+                      {filteredForms.length === 1 ? 'form' : 'forms'}
                     </span>
 
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => setFormsPage((p) => Math.max(1, p - 1))}
-                        disabled={formsPage <= 1}
-                        className="h-8 w-8 rounded-lg border border-[#E7E3DA] flex items-center justify-center hover:bg-[#F1EFE9] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
-                        aria-label="Previous forms page"
-                      >
-                        <ChevronLeft className="h-4 w-4" />
-                      </button>
-                      {Array.from({ length: totalFormPages }, (_, idx) => idx + 1).map((pg) => (
-                        <button
-                          key={pg}
-                          type="button"
-                          onClick={() => setFormsPage(pg)}
-                          className={`h-8 min-w-[2rem] px-2 rounded-lg text-xs font-mono font-semibold transition-colors duration-micro cursor-pointer ${
-                            pg === formsPage
-                              ? 'bg-[#D97757] text-white'
-                              : 'text-[#68665F] hover:bg-[#F1EFE9] hover:text-[#292720]'
-                          }`}
-                        >
-                          {pg}
-                        </button>
-                      ))}
-                      <button
-                        type="button"
-                        onClick={() => setFormsPage((p) => Math.min(totalFormPages, p + 1))}
-                        disabled={formsPage >= totalFormPages}
-                        className="h-8 w-8 rounded-lg border border-[#E7E3DA] flex items-center justify-center hover:bg-[#F1EFE9] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
-                        aria-label="Next forms page"
-                      >
-                        <ChevronRight className="h-4 w-4" />
-                      </button>
-                    </div>
+                    <Link
+                      to={searchQuery.trim() ? `/forms?q=${encodeURIComponent(searchQuery.trim())}` : '/forms'}
+                      className="group inline-flex items-center gap-1.5 font-semibold text-[#4F46E5] hover:text-[#4338CA] transition-colors duration-150"
+                    >
+                      <span>
+                        {filteredForms.length > displayedRecentForms.length
+                          ? `View all ${filteredForms.length} forms in My Forms`
+                          : 'Manage all forms in My Forms'}
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5 cf-icon-shift" />
+                    </Link>
                   </div>
                 )}
               </>
@@ -1362,14 +1374,14 @@ const Dashboard = () => {
           <section
             id="responses-analytics"
             aria-label="Responses and Recent Activity"
-            className="xl:col-span-4 bg-[#FFFFFF] rounded-xl border border-[#E7E3DA] p-5 space-y-4"
+            className="xl:col-span-4 cf-shadow-soft bg-white rounded-2xl border border-[#E2E8F0] p-5 sm:p-6 space-y-4"
           >
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h2 className="font-display text-base font-semibold text-[#292720]">
+                <h2 className="font-display text-base font-bold text-[#0F172A]">
                   Recent Activity
                 </h2>
-                <p className="text-[11px] text-[#68665F]">
+                <p className="text-[11px] text-[#64748B]">
                   Latest submissions and form updates.
                 </p>
               </div>
@@ -1382,45 +1394,45 @@ const Dashboard = () => {
               <div className="space-y-3 animate-pulse">
                 {[1, 2, 3, 4].map((i) => (
                   <div key={i} className="flex items-center gap-3 py-1">
-                    <div className="h-9 w-9 rounded-lg bg-[#F1EFE9] shrink-0" />
+                    <div className="h-9 w-9 rounded-lg bg-[#E2E8F0] shrink-0" />
                     <div className="flex-1 space-y-1.5">
-                      <div className="h-3 w-4/5 bg-[#F1EFE9] rounded" />
-                      <div className="h-2.5 w-1/2 bg-[#F7F5F0] rounded" />
+                      <div className="h-3 w-4/5 bg-[#E2E8F0] rounded" />
+                      <div className="h-2.5 w-1/2 bg-[#F1F5F9] rounded" />
                     </div>
                   </div>
                 ))}
               </div>
             ) : recentActivityForms.length === 0 ? (
-              <div className="rounded-xl bg-[#F7F5F0]/70 border border-dashed border-[#E7E3DA] p-6 text-center space-y-2">
-                <Send className="h-5 w-5 text-[#D97757] mx-auto" />
-                <p className="text-xs font-semibold text-[#292720]">No recent workspace activity</p>
-                <p className="text-[11px] text-[#68665F]">
+              <div className="rounded-xl bg-[#F8FAFC] border border-dashed border-[#CBD5E1] p-6 text-center space-y-2">
+                <Send className="h-5 w-5 text-[#4F46E5] mx-auto" />
+                <p className="text-xs font-semibold text-[#0F172A]">No recent workspace activity</p>
+                <p className="text-[11px] text-[#64748B]">
                   Create and publish a form to start tracking submissions and updates here.
                 </p>
               </div>
             ) : (
-              <div className="relative space-y-1 pl-0.5 before:content-[''] before:absolute before:left-[18px] before:top-4 before:bottom-4 before:w-px before:bg-[#E7E3DA]">
+              <div className="relative space-y-1 pl-0.5 before:content-[''] before:absolute before:left-[18px] before:top-4 before:bottom-4 before:w-px before:bg-[#E2E8F0]">
                 {recentActivityForms.map((f) => {
                   const hasResp = Boolean(f.lastResponseAt);
                   const isPub = f.status === 'published';
                   const iconStyle = hasResp
                     ? {
-                        bg: 'bg-[#D97757]/12',
-                        text: 'text-[#D97757]',
-                        border: 'border-[#D97757]/25',
+                        bg: 'bg-[#EEF2FF]',
+                        text: 'text-[#4F46E5]',
+                        border: 'border-[#C7D2FE]',
                         Icon: Inbox,
                       }
                     : isPub
                     ? {
-                        bg: 'bg-[#368467]/12',
-                        text: 'text-[#368467]',
-                        border: 'border-[#368467]/25',
+                        bg: 'bg-[#ECFDF5]',
+                        text: 'text-[#10B981]',
+                        border: 'border-[#A7F3D0]',
                         Icon: CheckCircle2,
                       }
                     : {
-                        bg: 'bg-[#4D766B]/12',
-                        text: 'text-[#4D766B]',
-                        border: 'border-[#4D766B]/25',
+                        bg: 'bg-[#F0F9FF]',
+                        text: 'text-[#0284C7]',
+                        border: 'border-[#BAE6FD]',
                         Icon: Edit,
                       };
                   const IconComp = iconStyle.Icon;
@@ -1429,28 +1441,28 @@ const Dashboard = () => {
                     <Link
                       key={f.id}
                       to={hasResp ? `/forms/${f.id}/responses` : `/forms/${f.id}/builder`}
-                      className="relative flex items-start gap-3 p-2 -mx-1 rounded-xl hover:bg-[#F1EFE9]/60 transition-colors duration-micro group"
+                      className="relative flex items-start gap-3 p-2 -mx-1 rounded-xl hover:bg-[#F8FAFC] transition-colors duration-150 group"
                     >
                       <div
-                        className={`relative z-10 h-9 w-9 rounded-full ${iconStyle.bg} ${iconStyle.text} border ${iconStyle.border} ring-4 ring-[#FFFFFF] flex items-center justify-center shrink-0 mt-0.5`}
+                        className={`relative z-10 h-9 w-9 rounded-full ${iconStyle.bg} ${iconStyle.text} border ${iconStyle.border} ring-4 ring-white flex items-center justify-center shrink-0 mt-0.5 transition-transform duration-200 group-hover:scale-105`}
                       >
                         <IconComp className="h-4 w-4" />
                       </div>
                       <div className="min-w-0 flex-1 pt-0.5">
-                        <p className="text-xs font-semibold text-[#292720] group-hover:text-[#D97757] transition-colors duration-micro line-clamp-2 leading-snug">
+                        <p className="text-xs font-semibold text-[#0F172A] group-hover:text-[#4F46E5] transition-colors duration-150 line-clamp-2 leading-snug">
                           {hasResp
                             ? `Submissions collected for ${f.title}`
                             : isPub
                             ? `${f.title} is live & published`
                             : `${f.title} saved as draft`}
                         </p>
-                        <div className="flex items-center justify-between gap-2 mt-1.5 text-[11px] text-[#68665F]">
+                        <div className="flex items-center justify-between gap-2 mt-1.5 text-[11px] text-[#64748B]">
                           <span>
                             {hasResp
                               ? formatRelativeTime(f.lastResponseAt)
                               : formatRelativeTime(f.updatedAt || f.createdAt)}
                           </span>
-                          <span className="font-mono font-semibold text-[#D97757] bg-[#F7F5F0] border border-[#E7E3DA] px-2 py-0.5 rounded-full shrink-0 tabular-nums">
+                          <span className="font-mono font-semibold text-[#4F46E5] bg-[#EEF2FF] border border-[#C7D2FE] px-2 py-0.5 rounded-full shrink-0 tabular-nums">
                             {Number(f.responseCount || 0)}{' '}
                             {Number(f.responseCount || 0) === 1 ? 'resp' : 'resps'}
                           </span>
@@ -1509,20 +1521,20 @@ const Dashboard = () => {
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={Boolean(formToDelete)} onOpenChange={() => setFormToDelete(null)}>
-        <DialogContent className="max-w-md rounded-xl p-6">
+        <DialogContent className="max-w-md rounded-2xl p-6">
           <DialogHeader>
-            <div className="h-12 w-12 rounded-xl bg-[#C45C55]/12 border border-[#C45C55]/30 text-[#C45C55] flex items-center justify-center mb-3">
+            <div className="h-12 w-12 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#EF4444] flex items-center justify-center mb-3">
               <Trash2 className="h-6 w-6" />
             </div>
-            <DialogTitle className="text-xl font-bold text-[#292720]">
+            <DialogTitle className="text-xl font-bold text-[#0F172A]">
               Delete Custom Form?
             </DialogTitle>
-            <DialogDescription className="text-xs text-[#68665F] mt-1 leading-relaxed">
+            <DialogDescription className="text-xs text-[#64748B] mt-1 leading-relaxed">
               Are you sure you want to delete{' '}
-              <strong className="text-[#292720]">&quot;{formToDelete?.title}&quot;</strong>? This
+              <strong className="text-[#0F172A]">&quot;{formToDelete?.title}&quot;</strong>? This
               action is permanent and will remove all form fields and respondent submissions.
               {!isPro && (
-                <span className="block mt-2 font-semibold text-[#C45C55]">
+                <span className="block mt-2 font-semibold text-[#EF4444]">
                   Important: Deleting a form does not restore your lifetime Free Plan creation quota.
                 </span>
               )}
@@ -1552,40 +1564,40 @@ const Dashboard = () => {
 
       {/* Upgrade to Pro Action Dialog */}
       <Dialog open={upgradeModalOpen} onOpenChange={setUpgradeModalOpen}>
-        <DialogContent className="max-w-md rounded-xl p-6">
+        <DialogContent className="max-w-md rounded-2xl p-6">
           <DialogHeader>
-            <div className="h-12 w-12 rounded-xl bg-[#D97757]/12 border border-[#D97757]/25 text-[#D97757] flex items-center justify-center mb-3">
+            <div className="h-12 w-12 rounded-xl bg-[#EEF2FF] border border-[#C7D2FE] text-[#4F46E5] flex items-center justify-center mb-3">
               <Sparkles className="h-6 w-6" />
             </div>
-            <DialogTitle className="text-xl font-bold text-[#292720]">
+            <DialogTitle className="text-xl font-bold text-[#0F172A]">
               Upgrade to CloudForms Pro
             </DialogTitle>
-            <DialogDescription className="text-xs text-[#68665F] mt-1 leading-relaxed">
+            <DialogDescription className="text-xs text-[#64748B] mt-1 leading-relaxed">
               Unlock unlimited form creations, advanced response collection, and premium themes.
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-3 my-4">
-            <div className="flex items-start space-x-2.5 text-xs text-[#292720]">
-              <Check className="h-4 w-4 text-[#368467] shrink-0 mt-0.5" />
+            <div className="flex items-start space-x-2.5 text-xs text-[#0F172A]">
+              <Check className="h-4 w-4 text-[#10B981] shrink-0 mt-0.5" />
               <span>
                 <strong>Unlimited Form Creations</strong> — No lifetime or monthly form caps.
               </span>
             </div>
-            <div className="flex items-start space-x-2.5 text-xs text-[#292720]">
-              <Check className="h-4 w-4 text-[#368467] shrink-0 mt-0.5" />
+            <div className="flex items-start space-x-2.5 text-xs text-[#0F172A]">
+              <Check className="h-4 w-4 text-[#10B981] shrink-0 mt-0.5" />
               <span>
                 <strong>Unlimited Responses</strong> — Collect and export unrestricted respondent submissions.
               </span>
             </div>
-            <div className="flex items-start space-x-2.5 text-xs text-[#292720]">
-              <Check className="h-4 w-4 text-[#368467] shrink-0 mt-0.5" />
+            <div className="flex items-start space-x-2.5 text-xs text-[#0F172A]">
+              <Check className="h-4 w-4 text-[#10B981] shrink-0 mt-0.5" />
               <span>
                 <strong>AES-256-GCM Encryption</strong> — Protect sensitive PAN &amp; Aadhaar fields.
               </span>
             </div>
-            <div className="flex items-start space-x-2.5 text-xs text-[#292720]">
-              <Check className="h-4 w-4 text-[#368467] shrink-0 mt-0.5" />
+            <div className="flex items-start space-x-2.5 text-xs text-[#0F172A]">
+              <Check className="h-4 w-4 text-[#10B981] shrink-0 mt-0.5" />
               <span>
                 <strong>Custom Branding &amp; Presets</strong> — Remove branding watermark and customize styles.
               </span>
@@ -1593,22 +1605,22 @@ const Dashboard = () => {
           </div>
 
           <div className="grid grid-cols-2 gap-3 my-4">
-            <div className="p-3.5 bg-[#F7F5F0] rounded-xl border border-[#E7E3DA] text-center">
-              <p className="text-xs font-bold text-[#292720]">Pro Monthly</p>
-              <p className="text-lg font-mono font-bold text-[#4D766B] mt-0.5">
-                ₹299<span className="text-[10px] text-[#68665F] font-normal">/mo</span>
+            <div className="p-3.5 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0] text-center">
+              <p className="text-xs font-bold text-[#0F172A]">Pro Monthly</p>
+              <p className="text-lg font-mono font-bold text-[#0F172A] mt-0.5">
+                ₹299<span className="text-[10px] text-[#64748B] font-normal">/mo</span>
               </p>
-              <p className="text-[10px] text-[#68665F] mt-0.5">Cancel anytime</p>
+              <p className="text-[10px] text-[#64748B] mt-0.5">Cancel anytime</p>
             </div>
-            <div className="p-3.5 bg-[#D97757]/10 rounded-xl border border-[#D97757]/30 text-center relative overflow-hidden">
-              <div className="text-[9px] font-bold uppercase bg-[#D97757] text-white py-0.5 px-2.5 rounded-full inline-block mb-0.5">
+            <div className="p-3.5 bg-[#EEF2FF]/70 rounded-xl border border-[#C7D2FE] text-center relative overflow-hidden">
+              <div className="text-[9px] font-bold uppercase bg-[#4F46E5] text-white py-0.5 px-2.5 rounded-full inline-block mb-0.5">
                 Save 16%
               </div>
-              <p className="text-xs font-bold text-[#292720]">Pro Yearly</p>
-              <p className="text-lg font-mono font-bold text-[#D97757]">
-                ₹2,999<span className="text-[10px] text-[#68665F] font-normal">/yr</span>
+              <p className="text-xs font-bold text-[#0F172A]">Pro Yearly</p>
+              <p className="text-lg font-mono font-bold text-[#4F46E5]">
+                ₹2,999<span className="text-[10px] text-[#64748B] font-normal">/yr</span>
               </p>
-              <p className="text-[10px] text-[#368467] font-semibold">2 months free</p>
+              <p className="text-[10px] text-[#10B981] font-semibold">2 months free</p>
             </div>
           </div>
 
@@ -1621,7 +1633,6 @@ const Dashboard = () => {
               Close
             </Button>
             <Button
-              variant="brand"
               onClick={() => {
                 setUpgradeModalOpen(false);
                 navigate('/pricing');
@@ -1646,41 +1657,41 @@ const Dashboard = () => {
           }
         }}
       >
-        <DialogContent className="max-w-md rounded-xl p-6">
+        <DialogContent className="max-w-md rounded-2xl p-6">
           <DialogHeader>
-            <div className="h-12 w-12 rounded-xl bg-[#C45C55]/12 border border-[#C45C55]/30 text-[#C45C55] flex items-center justify-center mb-3">
+            <div className="h-12 w-12 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#EF4444] flex items-center justify-center mb-3">
               <AlertCircle className="h-6 w-6" />
             </div>
-            <DialogTitle className="text-xl font-bold text-[#292720]">
+            <DialogTitle className="text-xl font-bold text-[#0F172A]">
               Cancel Pro Subscription?
             </DialogTitle>
-            <DialogDescription className="text-xs text-[#68665F] mt-1">
+            <DialogDescription className="text-xs text-[#64748B] mt-1">
               Review the details below before confirming cancellation.
             </DialogDescription>
           </DialogHeader>
 
           {cancelError && (
-            <div className="p-3 rounded-xl bg-[#C45C55]/10 border border-[#C45C55]/30 text-xs text-[#C45C55] flex items-center space-x-2">
+            <div className="p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#EF4444] flex items-center space-x-2">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{cancelError}</span>
             </div>
           )}
 
           {cancelSuccess && (
-            <div className="p-3 rounded-xl bg-[#368467]/10 border border-[#368467]/30 text-xs text-[#368467] flex items-center space-x-2">
+            <div className="p-3 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-xs text-[#047857] flex items-center space-x-2">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>{cancelSuccess}</span>
             </div>
           )}
 
-          <div className="space-y-3 my-2 text-xs text-[#68665F] bg-[#F7F5F0] p-4 rounded-xl border border-[#E7E3DA]">
+          <div className="space-y-3 my-2 text-xs text-[#64748B] bg-[#F8FAFC] p-4 rounded-xl border border-[#E2E8F0]">
             <div className="flex items-start space-x-2.5">
-              <Check className="h-4 w-4 text-[#368467] shrink-0 mt-0.5" />
+              <Check className="h-4 w-4 text-[#10B981] shrink-0 mt-0.5" />
               <div>
-                <strong className="text-[#292720]">Pro Access Kept Until Period End:</strong>
-                <p className="text-[11px] text-[#68665F] mt-0.5">
+                <strong className="text-[#0F172A]">Pro Access Kept Until Period End:</strong>
+                <p className="text-[11px] text-[#64748B] mt-0.5">
                   You keep full Pro privileges and unlimited forms until{' '}
-                  <strong className="text-[#292720]">
+                  <strong className="text-[#0F172A]">
                     {subscription?.subscription?.currentPeriodEnd
                       ? new Date(subscription.subscription.currentPeriodEnd).toLocaleDateString()
                       : 'the end of your current cycle'}
@@ -1691,30 +1702,30 @@ const Dashboard = () => {
             </div>
 
             <div className="flex items-start space-x-2.5">
-              <Check className="h-4 w-4 text-[#368467] shrink-0 mt-0.5" />
+              <Check className="h-4 w-4 text-[#10B981] shrink-0 mt-0.5" />
               <div>
-                <strong className="text-[#292720]">Zero Data Loss:</strong>
-                <p className="text-[11px] text-[#68665F] mt-0.5">
+                <strong className="text-[#0F172A]">Zero Data Loss:</strong>
+                <p className="text-[11px] text-[#64748B] mt-0.5">
                   All your existing forms, custom fields, and submitted responses remain completely safe and operational.
                 </p>
               </div>
             </div>
 
             <div className="flex items-start space-x-2.5">
-              <Check className="h-4 w-4 text-[#368467] shrink-0 mt-0.5" />
+              <Check className="h-4 w-4 text-[#10B981] shrink-0 mt-0.5" />
               <div>
-                <strong className="text-[#292720]">No Further Billing:</strong>
-                <p className="text-[11px] text-[#68665F] mt-0.5">
+                <strong className="text-[#0F172A]">No Further Billing:</strong>
+                <p className="text-[11px] text-[#64748B] mt-0.5">
                   Your recurring payment mandate will be stopped. You will never be charged again.
                 </p>
               </div>
             </div>
 
             <div className="flex items-start space-x-2.5">
-              <Info className="h-4 w-4 text-[#4D766B] shrink-0 mt-0.5" />
+              <Info className="h-4 w-4 text-[#0EA5E9] shrink-0 mt-0.5" />
               <div>
-                <strong className="text-[#292720]">Free Tier Reversion:</strong>
-                <p className="text-[11px] text-[#68665F] mt-0.5">
+                <strong className="text-[#0F172A]">Free Tier Reversion:</strong>
+                <p className="text-[11px] text-[#64748B] mt-0.5">
                   After your access period ends, your workspace transitions to the Free plan. The 5 lifetime forms quota will apply only to new form creations.
                 </p>
               </div>
@@ -1751,43 +1762,43 @@ const Dashboard = () => {
 
       {/* Retry Payment Modal */}
       <Dialog open={retryModalOpen} onOpenChange={setRetryModalOpen}>
-        <DialogContent className="max-w-md bg-[#FFFFFF] rounded-xl p-6 border border-[#E7E3DA]">
+        <DialogContent className="max-w-md bg-white rounded-2xl p-6 border border-[#E2E8F0]">
           <DialogHeader>
-            <div className="h-12 w-12 rounded-xl bg-[#D97757]/12 border border-[#D97757]/25 text-[#D97757] flex items-center justify-center mb-3">
+            <div className="h-12 w-12 rounded-xl bg-[#EEF2FF] border border-[#C7D2FE] text-[#4F46E5] flex items-center justify-center mb-3">
               <RefreshCw className="h-6 w-6" />
             </div>
-            <DialogTitle className="text-xl font-bold text-[#292720]">
+            <DialogTitle className="text-xl font-bold text-[#0F172A]">
               Retry Subscription Payment
             </DialogTitle>
-            <DialogDescription className="text-xs text-[#68665F] mt-1">
+            <DialogDescription className="text-xs text-[#64748B] mt-1">
               Re-authorize your recurring subscription to restore full Pro access immediately.
             </DialogDescription>
           </DialogHeader>
 
           {retryError && (
-            <div className="p-3 rounded-xl bg-[#C45C55]/10 border border-[#C45C55]/30 text-xs text-[#C45C55] flex items-center space-x-2">
+            <div className="p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#EF4444] flex items-center space-x-2">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{retryError}</span>
             </div>
           )}
 
           {retrySuccess && (
-            <div className="p-3 rounded-xl bg-[#368467]/10 border border-[#368467]/30 text-xs text-[#368467] flex items-center space-x-2">
+            <div className="p-3 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-xs text-[#047857] flex items-center space-x-2">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>{retrySuccess}</span>
             </div>
           )}
 
-          <div className="space-y-3 my-2 text-xs text-[#68665F] bg-[#F7F5F0] p-4 rounded-xl border border-[#E7E3DA]">
-            <div className="flex items-center justify-between pb-2 border-b border-[#E7E3DA]">
-              <span className="text-[#68665F] font-medium">Subscription Plan</span>
-              <span className="font-bold text-[#292720]">
+          <div className="space-y-3 my-2 text-xs text-[#64748B] bg-[#F8FAFC] p-4 rounded-xl border border-[#E2E8F0]">
+            <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0]">
+              <span className="text-[#64748B] font-medium">Subscription Plan</span>
+              <span className="font-bold text-[#0F172A]">
                 {paymentStatus?.plan?.name || subscription?.plan?.name || 'Pro Plan'}
               </span>
             </div>
-            <div className="flex items-center justify-between pb-2 border-b border-[#E7E3DA]">
-              <span className="text-[#68665F] font-medium">Amount Due</span>
-              <span className="font-mono font-bold text-[#292720] text-sm">
+            <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0]">
+              <span className="text-[#64748B] font-medium">Amount Due</span>
+              <span className="font-mono font-bold text-[#0F172A] text-sm">
                 ₹
                 {paymentStatus?.plan?.price
                   ? paymentStatus.plan.price / 100
@@ -1797,21 +1808,21 @@ const Dashboard = () => {
               </span>
             </div>
             {paymentStatus?.latestFailure?.failureReason && (
-              <div className="p-2.5 rounded-lg bg-[#B98137]/10 border border-[#B98137]/30 text-[11px] text-[#B98137]">
+              <div className="p-2.5 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[11px] text-[#B45309]">
                 <strong>Previous Failure:</strong> {paymentStatus.latestFailure.failureReason}
               </div>
             )}
-            <div className="text-[11px] text-[#68665F] space-y-1.5 pt-1">
+            <div className="text-[11px] text-[#64748B] space-y-1.5 pt-1">
               <p className="flex items-center">
-                <Check className="h-3.5 w-3.5 text-[#368467] mr-1.5 shrink-0" />
+                <Check className="h-3.5 w-3.5 text-[#10B981] mr-1.5 shrink-0" />
                 Supports UPI AutoPay mandates and Credit/Debit Cards
               </p>
               <p className="flex items-center">
-                <Check className="h-3.5 w-3.5 text-[#368467] mr-1.5 shrink-0" />
+                <Check className="h-3.5 w-3.5 text-[#10B981] mr-1.5 shrink-0" />
                 Instantly restores unlimited form creation &amp; Pro features
               </p>
               <p className="flex items-center">
-                <Check className="h-3.5 w-3.5 text-[#368467] mr-1.5 shrink-0" />
+                <Check className="h-3.5 w-3.5 text-[#10B981] mr-1.5 shrink-0" />
                 Securely authorized via Razorpay Test Mode checkout
               </p>
             </div>

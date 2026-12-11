@@ -136,7 +136,7 @@ const FormEditor = () => {
         <div className="flex items-center justify-between">
           <Link
             to={isEditing ? `/forms/${id}/builder` : '/dashboard'}
-            className="inline-flex items-center text-xs sm:text-sm font-semibold text-[#68665F] hover:text-[#D97757] transition-colors duration-micro"
+            className="inline-flex items-center text-xs sm:text-sm font-semibold text-[#64748B] hover:text-[#4F46E5] transition-colors duration-micro"
           >
             <ArrowLeft className="h-4 w-4 mr-1.5" />
             {isEditing ? 'Back to Form Studio' : 'Back to Dashboard'}
@@ -151,7 +151,7 @@ const FormEditor = () => {
               : 'Name your form and add optional instructions, then jump straight into the Field Studio.'
           }
           badge={
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#D97757]/12 text-[#D97757] border border-[#D97757]/25">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE]">
               {isEditing ? 'Form Settings' : 'Step 1 of 2'}
             </span>
           }
@@ -159,7 +159,7 @@ const FormEditor = () => {
             isEditing ? (
               <Button asChild variant="secondary" size="sm">
                 <Link to={`/forms/${id}/builder`}>
-                  <Sliders className="h-3.5 w-3.5 text-[#D97757]" />
+                  <Sliders className="h-3.5 w-3.5 text-[#4F46E5]" />
                   <span>Open Field Studio</span>
                 </Link>
               </Button>
@@ -169,10 +169,10 @@ const FormEditor = () => {
 
         {/* Main Grid: Form Details Card + Guidance Sidebar */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-8 bg-[#FFFFFF] rounded-xl border border-[#E7E3DA] overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#E7E3DA] bg-[#F1EFE9]">
-              <h2 className="font-display text-base font-semibold text-[#292720]">Form Workspace Details</h2>
-              <p className="text-xs text-[#68665F] mt-0.5">
+          <div className="lg:col-span-8 bg-white rounded-2xl border border-[#E2E8F0] cf-shadow-soft overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#E2E8F0] bg-[#F8FAFC]">
+              <h2 className="font-display text-base font-semibold text-[#0F172A]">Form Workspace Details</h2>
+              <p className="text-xs text-[#64748B] mt-0.5">
                 Respondents see these details at the top of your published form.
               </p>
             </div>
@@ -213,10 +213,10 @@ const FormEditor = () => {
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="form-title" className="text-xs sm:text-sm font-semibold text-[#292720]">
-                      Form Title <span className="text-[#C45C55]">*</span>
+                    <Label htmlFor="form-title" className="text-xs sm:text-sm font-semibold text-[#0F172A]">
+                      Form Title <span className="text-[#EF4444]">*</span>
                     </Label>
-                    <span className="text-[11px] font-mono font-medium text-[#68665F]">
+                    <span className="text-[11px] font-mono font-medium text-[#64748B]">
                       {title.length}/120
                     </span>
                   </div>
@@ -230,15 +230,15 @@ const FormEditor = () => {
                     required
                     className="h-11 text-sm"
                   />
-                  <p className="text-[11px] text-[#68665F]">
+                  <p className="text-[11px] text-[#64748B]">
                     Choose a clear, descriptive title so respondents immediately understand the form&apos;s purpose.
                   </p>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="form-desc" className="text-xs sm:text-sm font-semibold text-[#292720]">
+                  <Label htmlFor="form-desc" className="text-xs sm:text-sm font-semibold text-[#0F172A]">
                     Form Description &amp; Instructions{' '}
-                    <span className="text-[#68665F] font-normal">(Optional)</span>
+                    <span className="text-[#64748B] font-normal">(Optional)</span>
                   </Label>
                   <Textarea
                     id="form-desc"
@@ -250,7 +250,7 @@ const FormEditor = () => {
                   />
                 </div>
 
-                <div className="pt-5 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 border-t border-[#E7E3DA]">
+                <div className="pt-5 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 border-t border-[#E2E8F0]">
                   <Button asChild variant="outline" type="button" className="w-full sm:w-auto">
                     <Link to={isEditing ? `/forms/${id}/builder` : '/dashboard'}>Cancel</Link>
                   </Button>
@@ -284,52 +284,52 @@ const FormEditor = () => {
 
           {/* Right Guidance Column */}
           <div className="lg:col-span-4 space-y-4">
-            <div className="bg-[#FFFFFF] rounded-xl border border-[#E7E3DA] p-5 sm:p-6 space-y-4">
+            <div className="bg-[#FFFFFF] rounded-xl border border-[#E2E8F0] p-5 sm:p-6 space-y-4">
               <div className="flex items-center gap-2.5">
-                <div className="h-8 w-8 rounded-lg bg-[#D97757]/12 border border-[#D97757]/25 text-[#D97757] flex items-center justify-center">
+                <div className="h-8 w-8 rounded-lg bg-[#4F46E5]/12 border border-[#4F46E5]/25 text-[#4F46E5] flex items-center justify-center">
                   <Sparkles className="h-4 w-4" />
                 </div>
-                <h3 className="font-display text-sm font-semibold text-[#292720]">Quick Setup Flow</h3>
+                <h3 className="font-display text-sm font-semibold text-[#0F172A]">Quick Setup Flow</h3>
               </div>
 
               <div className="space-y-3.5 text-xs">
                 <div className="flex items-start gap-3">
-                  <span className="h-6 w-6 rounded-full bg-[#D97757] text-white font-mono font-bold flex items-center justify-center shrink-0 text-[11px]">
+                  <span className="h-6 w-6 rounded-full bg-[#4F46E5] text-white font-mono font-bold flex items-center justify-center shrink-0 text-[11px]">
                     1
                   </span>
                   <div>
-                    <p className="font-semibold text-[#292720]">Initialize Form</p>
-                    <p className="text-[#68665F] mt-0.5 leading-relaxed">
+                    <p className="font-semibold text-[#0F172A]">Initialize Form</p>
+                    <p className="text-[#64748B] mt-0.5 leading-relaxed">
                       Set your title and respondent instructions. Forms start safely in draft mode.
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <span className="h-6 w-6 rounded-full bg-[#4D766B]/12 text-[#4D766B] border border-[#4D766B]/25 font-mono font-bold flex items-center justify-center shrink-0 text-[11px]">
+                  <span className="h-6 w-6 rounded-full bg-[#0284C7]/12 text-[#0284C7] border border-[#0284C7]/25 font-mono font-bold flex items-center justify-center shrink-0 text-[11px]">
                     2
                   </span>
                   <div>
-                    <p className="font-semibold text-[#292720] flex items-center gap-1.5">
+                    <p className="font-semibold text-[#0F172A] flex items-center gap-1.5">
                       Add Custom Fields
-                      <Layers className="h-3.5 w-3.5 text-[#4D766B]" />
+                      <Layers className="h-3.5 w-3.5 text-[#0284C7]" />
                     </p>
-                    <p className="text-[#68665F] mt-0.5 leading-relaxed">
+                    <p className="text-[#64748B] mt-0.5 leading-relaxed">
                       Pick from 11 field types including file uploads, dropdowns, PAN, and Aadhaar.
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <span className="h-6 w-6 rounded-full bg-[#368467]/12 text-[#368467] border border-[#368467]/25 font-mono font-bold flex items-center justify-center shrink-0 text-[11px]">
+                  <span className="h-6 w-6 rounded-full bg-[#10B981]/12 text-[#10B981] border border-[#10B981]/25 font-mono font-bold flex items-center justify-center shrink-0 text-[11px]">
                     3
                   </span>
                   <div>
-                    <p className="font-semibold text-[#292720] flex items-center gap-1.5">
+                    <p className="font-semibold text-[#0F172A] flex items-center gap-1.5">
                       Theme &amp; Publish
-                      <Palette className="h-3.5 w-3.5 text-[#368467]" />
+                      <Palette className="h-3.5 w-3.5 text-[#10B981]" />
                     </p>
-                    <p className="text-[#68665F] mt-0.5 leading-relaxed">
+                    <p className="text-[#64748B] mt-0.5 leading-relaxed">
                       Customize colors, fonts, and presets, preview across devices, and share your link.
                     </p>
                   </div>
@@ -337,12 +337,12 @@ const FormEditor = () => {
               </div>
             </div>
 
-            <div className="rounded-xl bg-[#F1EFE9] border border-[#E7E3DA] text-[#292720] p-5 space-y-2">
-              <div className="flex items-center gap-2 text-[#D97757] text-xs font-semibold">
+            <div className="rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] text-[#0F172A] p-5 space-y-2">
+              <div className="flex items-center gap-2 text-[#4F46E5] text-xs font-semibold">
                 <ShieldCheck className="h-4 w-4 shrink-0" />
                 <span>Protection Built-In</span>
               </div>
-              <p className="text-xs text-[#68665F] leading-relaxed">
+              <p className="text-xs text-[#64748B] leading-relaxed">
                 Public submissions are protected by invisible Google reCAPTCHA v3 bot defense and AES-256-GCM encryption for sensitive identity fields.
               </p>
             </div>

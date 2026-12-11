@@ -403,12 +403,12 @@ const PublicForm = () => {
   // 1. Loading State
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F7F5F0] flex flex-col justify-center items-center px-4">
+      <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-center items-center px-4">
         <div className="flex flex-col items-center space-y-4">
-          <div className="h-12 w-12 rounded-xl bg-[#FFFFFF] border border-[#E7E3DA] flex items-center justify-center">
-            <Loader2 className="w-6 h-6 animate-spin text-[#D97757]" />
+          <div className="h-12 w-12 rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] flex items-center justify-center">
+            <Loader2 className="w-6 h-6 animate-spin text-[#4F46E5]" />
           </div>
-          <p className="text-sm font-semibold text-[#292720]">Loading form...</p>
+          <p className="text-sm font-semibold text-[#0F172A]">Loading form...</p>
         </div>
       </div>
     );
@@ -417,14 +417,14 @@ const PublicForm = () => {
   // 2. 404 Not Found State
   if (notFound) {
     return (
-      <div className="min-h-screen bg-[#F7F5F0] flex flex-col justify-center items-center px-4 py-12">
-        <Card className="max-w-md w-full border-[#E7E3DA] text-center bg-[#FFFFFF]">
+      <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-center items-center px-4 py-12">
+        <Card className="max-w-md w-full border-[#E2E8F0] text-center bg-[#FFFFFF]">
           <CardHeader className="pb-4">
-            <div className="w-14 h-14 bg-[#B98137]/12 text-[#B98137] rounded-2xl flex items-center justify-center mx-auto mb-3 border border-[#B98137]/30">
+            <div className="w-14 h-14 bg-[#F59E0B]/12 text-[#F59E0B] rounded-2xl flex items-center justify-center mx-auto mb-3 border border-[#F59E0B]/30">
               <AlertCircle className="w-8 h-8" />
             </div>
-            <CardTitle className="font-display text-2xl font-bold text-[#292720]">Form Not Found</CardTitle>
-            <CardDescription className="text-sm mt-2 leading-relaxed text-[#68665F]">
+            <CardTitle className="font-display text-2xl font-bold text-[#0F172A]">Form Not Found</CardTitle>
+            <CardDescription className="text-sm mt-2 leading-relaxed text-[#64748B]">
               The form you are looking for does not exist, has been unpublished by its author, or the link contains a typo.
             </CardDescription>
           </CardHeader>
@@ -441,14 +441,14 @@ const PublicForm = () => {
   // 3. Generic Loading Error State
   if (error) {
     return (
-      <div className="min-h-screen bg-[#F7F5F0] flex flex-col justify-center items-center px-4 py-12">
-        <Card className="max-w-md w-full border-[#C45C55]/30 text-center bg-[#FFFFFF]">
+      <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-center items-center px-4 py-12">
+        <Card className="max-w-md w-full border-[#EF4444]/30 text-center bg-[#FFFFFF]">
           <CardHeader className="pb-4">
-            <div className="w-14 h-14 bg-[#C45C55]/12 text-[#C45C55] rounded-full flex items-center justify-center mx-auto mb-3 border border-[#C45C55]/30">
+            <div className="w-14 h-14 bg-[#EF4444]/12 text-[#EF4444] rounded-full flex items-center justify-center mx-auto mb-3 border border-[#EF4444]/30">
               <AlertCircle className="w-8 h-8" />
             </div>
-            <CardTitle className="font-display text-xl font-bold text-[#292720]">Unable to Load Form</CardTitle>
-            <CardDescription className="text-sm mt-2 text-[#C45C55] font-medium">
+            <CardTitle className="font-display text-xl font-bold text-[#0F172A]">Unable to Load Form</CardTitle>
+            <CardDescription className="text-sm mt-2 text-[#EF4444] font-medium">
               {error}
             </CardDescription>
           </CardHeader>

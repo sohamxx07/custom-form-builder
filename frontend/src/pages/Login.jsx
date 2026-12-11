@@ -86,69 +86,69 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-[#F7F5F0] text-[#292720] grid grid-cols-1 lg:grid-cols-12">
+    <div className="min-h-[calc(100vh-4rem)] bg-[#F8FAFC] text-[#0F172A] grid grid-cols-1 lg:grid-cols-12">
       {/* Left Side: Full-Bleed Editorial Midnight Navy Canvas */}
       <div
-        className="hidden lg:flex lg:col-span-5 p-10 xl:p-14 text-[#292720] flex-col justify-between relative overflow-hidden border-r border-[#E7E3DA]"
+        className="hidden lg:flex lg:col-span-5 p-10 xl:p-14 text-[#0F172A] flex-col justify-between relative overflow-hidden border-r border-[#E2E8F0]"
         style={{
-          background: 'linear-gradient(155deg, #F7F5F0 0%, #F1EFE9 60%, #FFFFFF 100%)',
+          background: 'linear-gradient(155deg, #F8FAFC 0%, #EEF2FF 55%, #FFFFFF 100%)',
         }}
       >
-        <div className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-[#4D766B]/20 blur-3xl pointer-events-none" />
-        <div className="absolute -left-12 -bottom-16 w-56 h-56 rounded-full bg-[#D97757]/15 blur-3xl pointer-events-none" />
+        <div className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-[#0284C7]/20 blur-3xl pointer-events-none" />
+        <div className="absolute -left-12 -bottom-16 w-56 h-56 rounded-full bg-[#4F46E5]/15 blur-3xl pointer-events-none" />
 
         <div className="relative space-y-8">
           <Link to="/" className="inline-flex items-center space-x-2.5">
-            <div className="h-9 w-9 rounded-xl bg-[#FFFFFF] border border-[#E7E3DA] flex items-center justify-center p-1 shadow-sm">
+            <div className="h-9 w-9 rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] flex items-center justify-center p-1 shadow-sm">
               <img src="/logo.png" alt="CloudForms" className="h-full w-full object-contain" />
             </div>
-            <span className="font-display text-lg font-bold tracking-tight text-[#292720]">CloudForms</span>
+            <span className="font-display text-lg font-bold tracking-tight text-[#0F172A]">CloudForms</span>
           </Link>
 
           <div className="space-y-3 max-w-sm">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#D97757]">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#4F46E5]">
               Creator Workspace
             </p>
             <h1 className="font-display text-3xl xl:text-4xl font-bold tracking-tight leading-[1.12]">
               Welcome back to your workspace.
             </h1>
-            <p className="text-sm text-[#68665F] leading-relaxed">
+            <p className="text-sm text-[#64748B] leading-relaxed">
               Build validated forms in a 3-pane studio, publish instant links, and export clean Excel workbooks.
             </p>
           </div>
 
           {/* Subtle Architectural Workspace Preview Card */}
-          <div className="rounded-2xl border border-[#E7E3DA] bg-[#FFFFFF]/80 p-5 space-y-3 max-w-sm">
+          <div className="rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF]/80 p-5 space-y-3 max-w-sm">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-[#292720]">Workspace Readiness</span>
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#368467]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#368467]" />
+              <span className="font-semibold text-[#0F172A]">Workspace Readiness</span>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#10B981]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
                 Encrypted
               </span>
             </div>
-            <div className="space-y-2 text-xs text-[#292720]/90">
+            <div className="space-y-2 text-xs text-[#0F172A]/90">
               <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#D97757] shrink-0" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#4F46E5] shrink-0" />
                 <span>Manage draft &amp; published forms</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#D97757] shrink-0" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#4F46E5] shrink-0" />
                 <span>Filter &amp; export responses as .xlsx</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#D97757] shrink-0" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#4F46E5] shrink-0" />
                 <span>Share instant public links with respondents</span>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="relative pt-6 border-t border-[#E7E3DA] space-y-1.5 max-w-sm">
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D97757]">
+        <div className="relative pt-6 border-t border-[#E2E8F0] space-y-1.5 max-w-sm">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4F46E5]">
             <ShieldCheck className="h-4 w-4" />
             <span>Protected Workspace</span>
           </div>
-          <p className="text-xs text-[#68665F] leading-relaxed">
+          <p className="text-xs text-[#64748B] leading-relaxed">
             Secured with JWT sessions, Google reCAPTCHA v3 bot defense, and AES-256-GCM field encryption.
           </p>
         </div>
@@ -158,10 +158,10 @@ const Login = () => {
       <div className="lg:col-span-7 bg-white p-6 sm:p-10 lg:p-14 flex flex-col justify-center">
         <div className="max-w-[420px] w-full mx-auto space-y-6">
           <div className="space-y-1.5">
-            <h2 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-[#292720]">
+            <h2 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-[#0F172A]">
               Sign In to CloudForms
             </h2>
-            <p className="text-xs sm:text-sm text-[#68665F]">
+            <p className="text-xs sm:text-sm text-[#64748B]">
               Enter your registered credentials to access your dashboard.
             </p>
           </div>
@@ -188,9 +188,9 @@ const Login = () => {
 
               <div className="relative flex items-center justify-center my-3">
                 <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-[#E7E3DA]" />
+                  <div className="w-full border-t border-[#E2E8F0]" />
                 </div>
-                <div className="relative bg-white px-3 text-[11px] uppercase text-[#68665F] font-semibold tracking-wider">
+                <div className="relative bg-white px-3 text-[11px] uppercase text-[#64748B] font-semibold tracking-wider">
                   Or sign in with email
                 </div>
               </div>
@@ -235,7 +235,7 @@ const Login = () => {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-3 text-[#68665F] hover:text-[#D97757] focus:outline-none cursor-pointer"
+                    className="absolute right-3.5 top-3 text-[#64748B] hover:text-[#4F46E5] focus:outline-none cursor-pointer"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -262,11 +262,11 @@ const Login = () => {
               </Button>
             </form>
 
-            <div className="pt-4 border-t border-[#E7E3DA] text-center text-xs text-[#68665F]">
+            <div className="pt-4 border-t border-[#E2E8F0] text-center text-xs text-[#64748B]">
               Don&apos;t have an account yet?{' '}
               <Link
                 to="/register"
-                className="text-[#D97757] hover:text-[#4D766B] font-semibold hover:underline ml-1"
+                className="text-[#4F46E5] hover:text-[#0284C7] font-semibold hover:underline ml-1"
               >
                 Create an account &rarr;
               </Link>

@@ -18,10 +18,10 @@ const Checkbox = React.forwardRef(({ className, checked, onChange, disabled, id,
       <div
         onClick={() => !disabled && onChange?.({ target: { checked: !checked } })}
         className={cn(
-          'h-4 w-4 shrink-0 rounded border border-[#D8D2C7] ring-offset-background transition-colors flex items-center justify-center cursor-pointer',
-          'peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-[#D97757] peer-focus-visible:ring-offset-2',
+          'h-4 w-4 shrink-0 rounded border border-[#CBD5E1] ring-offset-background transition-colors flex items-center justify-center cursor-pointer',
+          'peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-[#4F46E5] peer-focus-visible:ring-offset-2',
           'peer-disabled:cursor-not-allowed peer-disabled:opacity-50',
-          checked ? 'bg-[#D97757] border-[#D97757] text-white' : 'bg-white hover:border-[#D97757]',
+          checked ? 'bg-[#4F46E5] border-[#4F46E5] text-white' : 'bg-white hover:border-[#4F46E5]',
           className
         )}
       >

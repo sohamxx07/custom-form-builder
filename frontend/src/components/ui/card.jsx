@@ -2,7 +2,7 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 
 const cardVariants = {
-  default: 'rounded-2xl border border-[#E2E8F0] bg-white text-[#0F172A] shadow-card',
+  default: 'rounded-2xl border border-[#E2E8F0] bg-white text-[#0F172A] cf-shadow-soft',
   hairline: 'rounded-2xl border border-[#E2E8F0] bg-white text-[#0F172A]',
   sunken: 'rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A]',
   elevated: 'rounded-2xl border border-[#CBD5E1] bg-white text-[#0F172A] shadow-elevated',
@@ -11,6 +11,8 @@ const cardVariants = {
 
 const cardInteractions = {
   none: '',
+  interactive: 'cf-card-interactive',
+  glow: 'cf-card-interactive cf-card-glow',
   feature: 'cf-card-feature',
   metric: 'cf-card-metric relative overflow-hidden',
   showcase: 'cf-card-showcase',

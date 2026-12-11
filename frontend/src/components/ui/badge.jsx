@@ -19,7 +19,7 @@ function Badge({ className, variant = 'default', ...props }) {
   return (
     <div
       className={cn(
-        'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors duration-micro focus:outline-none focus:ring-2 focus:ring-[#D97757]/30',
+        'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors duration-micro focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/30',
         badgeVariants[variant] || badgeVariants.default,
         className
       )}

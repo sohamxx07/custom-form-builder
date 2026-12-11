@@ -148,9 +148,11 @@ const DropdownMenuContent = ({ className, align = 'right', sideOffset = 6, child
         left: `${coords.left}px`,
         transformOrigin: coords.origin,
         opacity: coords.placed ? 1 : 0,
+        transform: coords.placed ? 'scale(1) translateY(0)' : 'scale(0.96) translateY(-4px)',
+        transition: 'opacity 160ms var(--cf-ease-standard), transform 160ms var(--cf-ease-standard)',
       }}
       className={cn(
-        'z-[90] min-w-[12.5rem] overflow-hidden rounded-xl border border-[#E7E3DA] bg-white p-1.5 text-[#292720] shadow-elevated transition-opacity duration-micro',
+        'z-[90] min-w-[12.5rem] overflow-hidden rounded-xl border border-[#E2E8F0] bg-white p-1.5 text-[#0F172A] shadow-elevated',
         className
       )}
       {...props}
@@ -172,7 +174,7 @@ const DropdownMenuItem = ({ className, children, onClick, disabled, ...props }) 
       role="menuitem"
       disabled={disabled}
       className={cn(
-        'relative flex w-full cursor-pointer select-none items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-[#292720] outline-none transition-colors duration-micro hover:bg-[#F1EFE9] hover:text-[#D97757] focus-visible:bg-[#F1EFE9] focus-visible:text-[#D97757] disabled:pointer-events-none disabled:opacity-50',
+        'relative flex w-full cursor-pointer select-none items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-[#0F172A] outline-none transition-colors duration-micro hover:bg-[#EEF2FF] hover:text-[#4F46E5] focus-visible:bg-[#EEF2FF] focus-visible:text-[#4F46E5] disabled:pointer-events-none disabled:opacity-50',
         className
       )}
       onClick={(e) => {
@@ -189,7 +191,7 @@ const DropdownMenuItem = ({ className, children, onClick, disabled, ...props }) 
 };
 
 const DropdownMenuSeparator = ({ className, ...props }) => (
-  <div role="separator" className={cn('-mx-1 my-1 h-px bg-[#E7E3DA]', className)} {...props} />
+  <div role="separator" className={cn('-mx-1 my-1 h-px bg-[#E2E8F0]', className)} {...props} />
 );
 
 export {

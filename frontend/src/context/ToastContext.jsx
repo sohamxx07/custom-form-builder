@@ -59,12 +59,12 @@ export const ToastProvider = ({ children }) => {
             const isError = item.type === 'error';
             const isWarning = item.type === 'warning';
             const borderAccent = isSuccess
-              ? 'border-l-[#368467]'
+              ? 'border-l-[#10B981]'
               : isError
-              ? 'border-l-[#C45C55]'
+              ? 'border-l-[#EF4444]'
               : isWarning
-              ? 'border-l-[#B98137]'
-              : 'border-l-[#D97757]';
+              ? 'border-l-[#F59E0B]'
+              : 'border-l-[#4F46E5]';
             const Icon = isSuccess
               ? CheckCircle2
               : isError
@@ -73,30 +73,30 @@ export const ToastProvider = ({ children }) => {
               ? AlertTriangle
               : Info;
             const iconColor = isSuccess
-              ? 'text-[#368467]'
+              ? 'text-[#10B981]'
               : isError
-              ? 'text-[#C45C55]'
+              ? 'text-[#EF4444]'
               : isWarning
-              ? 'text-[#B98137]'
-              : 'text-[#D97757]';
+              ? 'text-[#F59E0B]'
+              : 'text-[#4F46E5]';
 
             return (
               <div
                 key={item.id}
                 role={isError ? 'alert' : 'status'}
-                className={`pointer-events-auto rounded-xl border border-[#E7E3DA] border-l-4 ${borderAccent} bg-white px-4 py-3 shadow-elevated flex items-start justify-between gap-3 animate-in fade-in slide-in-from-bottom-2 duration-micro`}
+                className={`pointer-events-auto rounded-xl border border-[#E2E8F0] border-l-4 ${borderAccent} bg-white px-4 py-3 shadow-elevated flex items-start justify-between gap-3 animate-in fade-in slide-in-from-bottom-2 duration-micro`}
               >
                 <div className="flex items-start gap-2.5 min-w-0">
                   <Icon className={`h-4 w-4 shrink-0 mt-0.5 ${iconColor}`} />
                   <div className="min-w-0 text-xs">
-                    {item.title && <p className="font-bold text-[#292720]">{item.title}</p>}
-                    <p className="text-[#68665F] leading-snug">{item.message}</p>
+                    {item.title && <p className="font-bold text-[#0F172A]">{item.title}</p>}
+                    <p className="text-[#475569] leading-snug">{item.message}</p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => dismiss(item.id)}
-                  className="p-1 rounded-md text-[#68665F] hover:text-[#292720] hover:bg-[#F1EFE9] transition-colors duration-micro cursor-pointer shrink-0"
+                  className="p-1 rounded-md text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] transition-colors duration-micro cursor-pointer shrink-0"
                   aria-label="Close notification"
                 >
                   <X className="h-3.5 w-3.5" />

@@ -4,66 +4,66 @@
 
 @layer base {
   :root {
-    /* CloudForms Warm-Light Editorial Design System */
-    --cf-bg: #F7F5F0;
-    --cf-sidebar: #F1EFE9;
+    /* CloudForms CloudRegex Indigo & Slate Design System */
+    --cf-bg: #F8FAFC;
+    --cf-sidebar: #0F172A;
     --cf-surface: #FFFFFF;
     --cf-elevated: #FFFFFF;
-    --cf-border: #E7E3DA;
-    --cf-border-strong: #D8D2C7;
-    --cf-text: #292720;
-    --cf-text-secondary: #68665F;
-    --cf-text-muted: #918E85;
-    --cf-primary: #D97757;
-    --cf-primary-hover: #C76546;
-    --cf-primary-soft: #F8E9E2;
-    --cf-secondary: #4D766B;
-    --cf-secondary-soft: #E8F0EB;
-    --cf-success: #368467;
-    --cf-warning: #B98137;
-    --cf-danger: #C45C55;
-    --cf-focus-ring: rgba(217, 119, 87, 0.28);
+    --cf-border: #E2E8F0;
+    --cf-border-strong: #CBD5E1;
+    --cf-text: #0F172A;
+    --cf-text-secondary: #475569;
+    --cf-text-muted: #64748B;
+    --cf-primary: #4F46E5;
+    --cf-primary-hover: #4338CA;
+    --cf-primary-soft: #EEF2FF;
+    --cf-secondary: #0EA5E9;
+    --cf-secondary-soft: #F0F9FF;
+    --cf-success: #10B981;
+    --cf-warning: #F59E0B;
+    --cf-danger: #EF4444;
+    --cf-focus-ring: rgba(79, 70, 229, 0.25);
 
     /* Motion System Tokens */
     --cf-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
-    --cf-dur-micro: 180ms;
+    --cf-dur-micro: 200ms;
     --cf-dur-panel: 280ms;
 
     --font-display: 'Outfit', 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-    --background: 43 33% 95%;
-    --foreground: 44 13% 14%;
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
 
     --card: 0 0% 100%;
-    --card-foreground: 44 13% 14%;
+    --card-foreground: 222 47% 11%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 44 13% 14%;
+    --popover-foreground: 222 47% 11%;
 
-    /* Primary Warm Terracotta #D97757 */
-    --primary: 15 63% 59%;
+    /* Primary Indigo #4F46E5 */
+    --primary: 243 75% 59%;
     --primary-foreground: 0 0% 100%;
 
-    /* Secondary Warm Stone #F1EFE9 */
-    --secondary: 45 20% 93%;
-    --secondary-foreground: 44 13% 14%;
+    /* Secondary Soft Slate #F1F5F9 */
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
 
-    --muted: 45 20% 93%;
-    --muted-foreground: 46 4% 39%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
 
-    /* Secondary Sage #4D766B */
-    --accent: 164 21% 38%;
-    --accent-foreground: 0 0% 100%;
+    /* Accent Soft Indigo #EEF2FF */
+    --accent: 226 100% 97%;
+    --accent-foreground: 243 75% 59%;
 
-    /* Danger #C45C55 */
-    --destructive: 4 49% 55%;
+    /* Danger #EF4444 */
+    --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 42 22% 88%;
-    --input: 39 18% 81%;
-    --ring: 15 63% 59%;
+    --border: 214 32% 91%;
+    --input: 213 27% 84%;
+    --ring: 243 75% 59%;
 
     --radius: 0.625rem;
   }
@@ -75,7 +75,7 @@ select {
 
 select option {
   background-color: #FFFFFF;
-  color: #292720;
+  color: #0F172A;
 }
 
 @layer base {
@@ -87,7 +87,7 @@ select option {
     color-scheme: light;
   }
   body {
-    @apply bg-[#F7F5F0] text-[#292720] antialiased;
+    @apply bg-[#F8FAFC] text-[#0F172A] antialiased;
     font-family: var(--font-sans);
     font-feature-settings: "rlig" 1, "calt" 1;
   }
@@ -96,13 +96,13 @@ select option {
     letter-spacing: -0.02em;
   }
   .cf-dot-grid {
-    background-color: #F7F5F0;
-    background-image: radial-gradient(rgba(41, 39, 32, 0.11) 1px, transparent 1px);
+    background-color: #F8FAFC;
+    background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
     background-size: 18px 18px;
   }
   ::selection {
-    background-color: rgba(217, 119, 87, 0.22);
-    color: #292720;
+    background-color: rgba(79, 70, 229, 0.16);
+    color: #0F172A;
   }
 }
 
@@ -119,7 +119,7 @@ select option {
 .cf-scrollbar,
 .cf-sidebar-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(104, 102, 95, 0.28) transparent;
+  scrollbar-color: rgba(100, 116, 139, 0.28) transparent;
 }
 
 .cf-scrollbar::-webkit-scrollbar,
@@ -136,13 +136,13 @@ select option {
 
 .cf-scrollbar::-webkit-scrollbar-thumb,
 .cf-sidebar-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(104, 102, 95, 0.28);
+  background-color: rgba(100, 116, 139, 0.28);
   border-radius: 9999px;
 }
 
 .cf-scrollbar::-webkit-scrollbar-thumb:hover,
 .cf-sidebar-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(217, 119, 87, 0.55);
+  background-color: rgba(79, 70, 229, 0.55);
 }
 
 @keyframes cf-float-slow {
@@ -214,8 +214,69 @@ select option {
 .cf-card-metric,
 .cf-card-showcase,
 .cf-card-pricing,
-.cf-card-admin {
-  transition: transform 220ms var(--cf-ease-standard), box-shadow 220ms var(--cf-ease-standard), border-color 180ms var(--cf-ease-standard), background-color 180ms var(--cf-ease-standard);
+.cf-card-admin,
+.cf-card-interactive {
+  transition: transform 250ms var(--cf-ease-standard), box-shadow 250ms var(--cf-ease-standard), border-color 220ms var(--cf-ease-standard), background-color 200ms var(--cf-ease-standard);
+}
+
+.cf-shadow-soft {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -6px rgba(15, 23, 42, 0.07);
+}
+
+.cf-card-glow {
+  box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.2), 0 12px 30px -10px rgba(79, 70, 229, 0.16), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+}
+
+.cf-btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.cf-btn-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-115%) skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+  transition: transform 550ms var(--cf-ease-standard);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .cf-btn-shine:hover::after {
+    transform: translateX(115%) skewX(-18deg);
+  }
+}
+
+.cf-icon-shift {
+  transition: transform 220ms var(--cf-ease-standard);
+}
+
+@media (hover: hover) {
+  .group:hover .cf-icon-shift,
+  button:hover .cf-icon-shift,
+  a:hover .cf-icon-shift {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes cf-publish-pop {
+  0% {
+    transform: scale(0.96);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45);
+  }
+  50% {
+    transform: scale(1.015);
+    box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+.cf-publish-success {
+  animation: cf-publish-pop 520ms var(--cf-ease-standard) both;
 }
 
 .cf-card-studio {
@@ -230,14 +291,21 @@ select option {
 }
 
 @media (hover: hover) {
+  .cf-card-interactive:hover {
+    transform: translateY(-4px);
+    border-color: rgba(79, 70, 229, 0.34);
+    box-shadow: 0 18px 38px -12px rgba(15, 23, 42, 0.13), 0 8px 20px -8px rgba(79, 70, 229, 0.14);
+  }
   .cf-card-feature:hover {
-    transform: translateY(-3px);
+    transform: translateY(-4px);
     border-color: rgba(79, 70, 229, 0.35);
-    box-shadow: 0 14px 32px -10px rgba(15, 23, 42, 0.12), 0 4px 12px -4px rgba(79, 70, 229, 0.08);
+    box-shadow: 0 16px 34px -10px rgba(15, 23, 42, 0.12), 0 6px 16px -4px rgba(79, 70, 229, 0.12);
   }
   .cf-card-metric:hover {
-    transform: translateY(-1px);
-    background-color: rgba(248, 250, 252, 0.9);
+    transform: translateY(-2px);
+    background-color: #FFFFFF;
+    border-color: rgba(79, 70, 229, 0.28);
+    box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.1), 0 4px 12px -4px rgba(79, 70, 229, 0.08);
   }
   .cf-card-metric:hover .cf-metric-accent {
     transform: scaleX(1);
@@ -255,4 +323,32 @@ select option {
     border-color: #CBD5E1;
     box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.08);
   }
+}
+
+@keyframes cf-bar-scale {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes cf-line-draw {
+  from {
+    stroke-dashoffset: 1000;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.cf-bar-reveal {
+  transform-origin: left;
+  animation: cf-bar-scale 520ms var(--cf-ease-standard) both;
+}
+
+.cf-line-reveal {
+  stroke-dasharray: 1000;
+  animation: cf-line-draw 600ms var(--cf-ease-standard) both;
 }

@@ -70,10 +70,10 @@ const DashboardSubscriptionSection = ({
     <section id="subscription-section" aria-label="Subscription & Pro Workspace" className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2">
         <div>
-          <h2 className="font-display text-lg font-bold text-[#292720] tracking-tight">
+          <h2 className="font-display text-lg font-bold text-[#0F172A] tracking-tight">
             Subscription &amp; Pro Workspace
           </h2>
-          <p className="text-xs text-[#68665F]">
+          <p className="text-xs text-[#64748B]">
             Plan status, form creation limits, billing schedule, and payment receipts.
           </p>
         </div>
@@ -81,28 +81,28 @@ const DashboardSubscriptionSection = ({
 
       {/* 72-Hour AutoPay Grace Period Warning Banner */}
       {inGracePeriod && (
-        <div className="p-4 rounded-xl bg-[#B98137]/10 border border-[#B98137]/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="p-4 rounded-xl bg-[#F59E0B]/10 border border-[#F59E0B]/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start space-x-3.5">
-            <div className="p-2.5 rounded-xl bg-[#B98137]/15 text-[#B98137] shrink-0 mt-0.5 border border-[#B98137]/30">
+            <div className="p-2.5 rounded-xl bg-[#F59E0B]/15 text-[#F59E0B] shrink-0 mt-0.5 border border-[#F59E0B]/30">
               <Clock className="h-5 w-5" />
             </div>
             <div>
               <div className="flex items-center space-x-2 flex-wrap gap-y-1">
-                <h4 className="text-sm font-semibold text-[#292720]">
+                <h4 className="text-sm font-semibold text-[#0F172A]">
                   AutoPay Renewal Failed — 72-Hour Grace Period Active
                 </h4>
-                <span className="inline-flex items-center text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#B98137]/15 text-[#B98137] border border-[#B98137]/30">
+                <span className="inline-flex items-center text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#F59E0B]/15 text-[#F59E0B] border border-[#F59E0B]/30">
                   {remainingGraceHours}h Remaining
                 </span>
                 {paymentStatus?.mandate?.type && (
-                  <span className="inline-flex items-center text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#F1EFE9] text-[#292720] border border-[#E7E3DA]">
+                  <span className="inline-flex items-center text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#F1F5F9] text-[#0F172A] border border-[#E2E8F0]">
                     {paymentStatus.mandate.type}
                   </span>
                 )}
               </div>
-              <p className="text-xs text-[#68665F] mt-1">
+              <p className="text-xs text-[#64748B] mt-1">
                 Your scheduled AutoPay renewal payment failed. Pro features and unlimited form creation remain fully active during this approved 72-hour grace period until{' '}
-                <strong className="text-[#292720]">
+                <strong className="text-[#0F172A]">
                   {paymentStatus?.gracePeriod?.gracePeriodEndsAt
                     ? new Date(paymentStatus.gracePeriod.gracePeriodEndsAt).toLocaleString()
                     : 'your grace period expires'}
@@ -118,7 +118,7 @@ const DashboardSubscriptionSection = ({
                 setRetrySuccess('');
                 setRetryModalOpen(true);
               }}
-              className="bg-[#B98137] hover:bg-[#B98137] text-white font-semibold text-xs h-9 px-4 rounded-xl"
+              className="bg-[#F59E0B] hover:bg-[#F59E0B] text-white font-semibold text-xs h-9 px-4 rounded-xl"
             >
               <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
               Retry Payment Now
@@ -129,26 +129,26 @@ const DashboardSubscriptionSection = ({
 
       {/* Past-Due Without Grace Period Warning Banner */}
       {!inGracePeriod && (subscription?.subscription?.status === 'past_due' || paymentStatus?.canRetry) && (
-        <div className="p-4 rounded-xl bg-[#C45C55]/10 border border-[#C45C55]/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="p-4 rounded-xl bg-[#EF4444]/10 border border-[#EF4444]/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start space-x-3.5">
-            <div className="p-2.5 rounded-xl bg-[#C45C55]/15 text-[#C45C55] shrink-0 mt-0.5 border border-[#C45C55]/30">
+            <div className="p-2.5 rounded-xl bg-[#EF4444]/15 text-[#EF4444] shrink-0 mt-0.5 border border-[#EF4444]/30">
               <AlertTriangle className="h-5 w-5" />
             </div>
             <div>
               <div className="flex items-center space-x-2 flex-wrap gap-y-1">
-                <h4 className="text-sm font-semibold text-[#292720]">
+                <h4 className="text-sm font-semibold text-[#0F172A]">
                   Payment Failed – Pro Access Paused
                 </h4>
-                <span className="inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#C45C55]/15 text-[#C45C55] border border-[#C45C55]/30">
+                <span className="inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/30">
                   Past Due
                 </span>
                 {paymentStatus?.mandate?.type && (
-                  <span className="inline-flex items-center text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#F1EFE9] text-[#292720] border border-[#E7E3DA]">
+                  <span className="inline-flex items-center text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#F1F5F9] text-[#0F172A] border border-[#E2E8F0]">
                     {paymentStatus.mandate.type}
                   </span>
                 )}
               </div>
-              <p className="text-xs text-[#68665F] mt-1">
+              <p className="text-xs text-[#64748B] mt-1">
                 {paymentStatus?.latestFailure?.failureReason
                   ? `Reason: ${paymentStatus.latestFailure.failureReason}. `
                   : 'Your scheduled subscription payment could not be debited. '}
@@ -163,7 +163,7 @@ const DashboardSubscriptionSection = ({
                 setRetrySuccess('');
                 setRetryModalOpen(true);
               }}
-              className="bg-[#C45C55] hover:bg-[#C45C55] text-white font-semibold text-xs h-9 px-4 rounded-xl"
+              className="bg-[#EF4444] hover:bg-[#EF4444] text-white font-semibold text-xs h-9 px-4 rounded-xl"
             >
               <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
               Retry Payment
@@ -174,20 +174,20 @@ const DashboardSubscriptionSection = ({
 
       {/* SaaS Subscription & Quota Card */}
       {subLoading ? (
-        <div className="bg-[#FFFFFF] rounded-xl border border-[#E7E3DA] p-5 animate-pulse">
-          <div className="h-4 w-32 bg-[#F1EFE9] rounded mb-3" />
-          <div className="h-6 w-56 bg-[#F7F5F0] rounded mb-2" />
-          <div className="h-2 w-full bg-[#F7F5F0] rounded" />
+        <div className="bg-[#FFFFFF] cf-card-interactive cf-shadow-soft rounded-2xl border border-[#E2E8F0] p-5 animate-pulse">
+          <div className="h-4 w-32 bg-[#F1F5F9] rounded mb-3" />
+          <div className="h-6 w-56 bg-[#F8FAFC] rounded mb-2" />
+          <div className="h-2 w-full bg-[#F8FAFC] rounded" />
         </div>
       ) : subError ? (
-        <div className="bg-[#B98137]/10 border border-[#B98137]/30 rounded-xl p-4 text-xs text-[#B98137] flex items-center justify-between">
+        <div className="bg-[#F59E0B]/10 border border-[#F59E0B]/30 rounded-xl p-4 text-xs text-[#F59E0B] flex items-center justify-between">
           <span>{subError}</span>
           <Button size="sm" variant="ghost" onClick={fetchSubscription} className="h-7 text-xs">
             Retry
           </Button>
         </div>
       ) : subscription ? (
-        <div className="bg-[#FFFFFF] rounded-xl border border-[#E7E3DA] p-5 sm:p-6 transition-colors duration-micro hover:border-[#E7E3DA]">
+        <div className="bg-[#FFFFFF] cf-card-interactive cf-shadow-soft rounded-2xl border border-[#E2E8F0] p-5 sm:p-6 transition-colors duration-micro hover:border-[#E2E8F0]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             {/* Left: Plan & Status */}
             <div className="space-y-1.5">
@@ -195,11 +195,11 @@ const DashboardSubscriptionSection = ({
                 <Badge
                   className={
                     isPro
-                      ? 'bg-[#D97757]/12 text-[#D97757] border border-[#D97757]/25 font-semibold text-xs px-2.5 py-0.5'
-                      : 'bg-[#F1EFE9] text-[#292720] border border-[#E7E3DA] font-semibold text-xs px-2.5 py-0.5'
+                      ? 'bg-[#4F46E5]/12 text-[#4F46E5] border border-[#4F46E5]/25 font-semibold text-xs px-2.5 py-0.5'
+                      : 'bg-[#F1F5F9] text-[#0F172A] border border-[#E2E8F0] font-semibold text-xs px-2.5 py-0.5'
                   }
                 >
-                  {isPro && <Sparkles className="h-3 w-3 mr-1 inline text-[#D97757]" />}
+                  {isPro && <Sparkles className="h-3 w-3 mr-1 inline text-[#4F46E5]" />}
                   {subscription.plan?.name || (isPro ? 'Pro Plan' : 'Free Plan')}
                 </Badge>
 
@@ -207,19 +207,19 @@ const DashboardSubscriptionSection = ({
                 <span
                   className={`inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-full border ${
                     subscription.subscription?.status === 'active'
-                      ? 'text-[#368467] bg-[#368467]/10 border-[#368467]/25'
+                      ? 'text-[#10B981] bg-[#10B981]/10 border-[#10B981]/25'
                       : subscription.subscription?.status === 'pending'
-                      ? 'text-[#B98137] bg-[#B98137]/10 border-[#B98137]/25'
+                      ? 'text-[#F59E0B] bg-[#F59E0B]/10 border-[#F59E0B]/25'
                       : subscription.subscription?.status === 'past_due'
-                      ? 'text-[#B98137] bg-[#B98137]/15 border-[#B98137]/30'
+                      ? 'text-[#F59E0B] bg-[#F59E0B]/15 border-[#F59E0B]/30'
                       : subscription.subscription?.status === 'cancelled'
-                      ? 'text-[#C45C55] bg-[#C45C55]/10 border-[#C45C55]/25'
-                      : 'text-[#68665F] bg-[#F7F5F0] border-[#E7E3DA]'
+                      ? 'text-[#EF4444] bg-[#EF4444]/10 border-[#EF4444]/25'
+                      : 'text-[#64748B] bg-[#F8FAFC] border-[#E2E8F0]'
                   }`}
                 >
                   <span
                     className={`h-1.5 w-1.5 rounded-full mr-1.5 ${
-                      subscription.subscription?.status === 'active' ? 'bg-[#368467] animate-pulse' : 'bg-current'
+                      subscription.subscription?.status === 'active' ? 'bg-[#10B981] animate-pulse' : 'bg-current'
                     }`}
                   />
                   {subscription.subscription?.status === 'active'
@@ -236,7 +236,7 @@ const DashboardSubscriptionSection = ({
                 </span>
 
                 {/* Billing Interval & Renewal Date */}
-                <span className="text-[11px] text-[#68665F] font-medium">
+                <span className="text-[11px] text-[#64748B] font-medium">
                   · {subscription.plan?.billingInterval === 'year'
                     ? 'Yearly Plan'
                     : subscription.plan?.billingInterval === 'month'
@@ -245,17 +245,17 @@ const DashboardSubscriptionSection = ({
                 </span>
 
                 {isPro && subscription.subscription?.currentPeriodEnd && (
-                  <span className="text-[11px] text-[#68665F] font-medium">
+                  <span className="text-[11px] text-[#64748B] font-medium">
                     · {subscription.subscription?.cancelAtPeriodEnd ? 'Expires' : 'Renews'}{' '}
                     {new Date(subscription.subscription.currentPeriodEnd).toLocaleDateString()}
                   </span>
                 )}
               </div>
 
-              <h3 className="text-base font-display font-semibold text-[#292720]">
+              <h3 className="text-base font-display font-semibold text-[#0F172A]">
                 {isPro ? 'Pro Workspace Active' : 'Lifetime Form Creation Quota'}
               </h3>
-              <p className="text-xs text-[#68665F]">
+              <p className="text-xs text-[#64748B]">
                 {isPro
                   ? `Enjoy unlimited form creation and priority features · ${totalCount} total forms (${subscription.usage?.activeFormsCount ?? totalCount} active in workspace)`
                   : lifetimeFormsCreated === 0
@@ -315,7 +315,7 @@ const DashboardSubscriptionSection = ({
                       variant="outline"
                       size="sm"
                       onClick={() => setCancelModalOpen(true)}
-                      className="h-9 rounded-xl text-xs font-semibold border-[#C45C55]/35 text-[#C45C55] hover:text-[#C45C55] hover:bg-[#C45C55]/10"
+                      className="h-9 rounded-xl text-xs font-semibold border-[#EF4444]/35 text-[#EF4444] hover:text-[#EF4444] hover:bg-[#EF4444]/10"
                     >
                       Cancel Subscription
                     </Button>
@@ -367,29 +367,29 @@ const DashboardSubscriptionSection = ({
 
           {/* Progress bar and contextual banners for Free plan */}
           {!isPro && (
-            <div className="mt-4 pt-3 border-t border-[#E7E3DA]">
-              <div className="flex justify-between text-[11px] font-semibold text-[#68665F] mb-1.5">
+            <div className="mt-4 pt-3 border-t border-[#E2E8F0]">
+              <div className="flex justify-between text-[11px] font-semibold text-[#64748B] mb-1.5">
                 <span>Lifetime Quota Usage</span>
                 <span
                   className={`font-mono ${
                     lifetimeFormsCreated >= 5
-                      ? 'text-[#C45C55] font-bold'
+                      ? 'text-[#EF4444] font-bold'
                       : lifetimeFormsCreated === 4
-                      ? 'text-[#B98137] font-bold'
-                      : 'text-[#292720]'
+                      ? 'text-[#F59E0B] font-bold'
+                      : 'text-[#0F172A]'
                   }`}
                 >
                   {lifetimeFormsCreated} / {formLimit} Forms Used
                 </span>
               </div>
-              <div className="h-2.5 w-full bg-[#F7F5F0] border border-[#E7E3DA] rounded-full overflow-hidden">
+              <div className="h-2.5 w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-full overflow-hidden">
                 <div
                   className={`h-full transition-all duration-panel rounded-full ${
                     lifetimeFormsCreated >= 5
-                      ? 'bg-[#C45C55]'
+                      ? 'bg-[#EF4444]'
                       : lifetimeFormsCreated === 4
-                      ? 'bg-[#B98137]'
-                      : 'bg-[#D97757]'
+                      ? 'bg-[#F59E0B]'
+                      : 'bg-[#4F46E5]'
                   }`}
                   style={{
                     width: `${Math.min(100, Math.round((lifetimeFormsCreated / formLimit) * 100))}%`,
@@ -398,12 +398,12 @@ const DashboardSubscriptionSection = ({
               </div>
 
               {lifetimeFormsCreated >= 5 ? (
-                <div className="mt-3 p-3.5 rounded-xl bg-[#C45C55]/10 border border-[#C45C55]/30 text-xs text-[#292720] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div className="mt-3 p-3.5 rounded-xl bg-[#EF4444]/10 border border-[#EF4444]/30 text-xs text-[#0F172A] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                   <div className="flex items-start space-x-2">
-                    <AlertCircle className="h-4 w-4 text-[#C45C55] shrink-0 mt-0.5" />
+                    <AlertCircle className="h-4 w-4 text-[#EF4444] shrink-0 mt-0.5" />
                     <div>
                       <p className="font-semibold">Lifetime form creation limit reached (5/5 forms)</p>
-                      <p className="text-[11px] text-[#68665F] mt-0.5">
+                      <p className="text-[11px] text-[#64748B] mt-0.5">
                         You have used all 5 free forms allowed on this account. Note: Deleting forms does not restore this quota. Upgrade to CloudForms Pro for unlimited form creations.
                       </p>
                     </div>
@@ -411,32 +411,32 @@ const DashboardSubscriptionSection = ({
                   <Button
                     size="sm"
                     onClick={() => navigate('/pricing')}
-                    className="bg-[#C45C55] hover:bg-[#C45C55] text-white text-xs h-8 px-3 rounded-lg shrink-0 font-semibold"
+                    className="bg-[#EF4444] hover:bg-[#EF4444] text-white text-xs h-8 px-3 rounded-lg shrink-0 font-semibold"
                   >
                     <Sparkles className="h-3 w-3 mr-1" />
                     Upgrade to Pro
                   </Button>
                 </div>
               ) : lifetimeFormsCreated === 4 ? (
-                <div className="mt-3 p-2.5 rounded-xl bg-[#B98137]/10 border border-[#B98137]/30 text-xs text-[#292720] flex items-center justify-between gap-2">
+                <div className="mt-3 p-2.5 rounded-xl bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-xs text-[#0F172A] flex items-center justify-between gap-2">
                   <div className="flex items-center space-x-2">
-                    <AlertCircle className="h-4 w-4 text-[#B98137] shrink-0" />
-                    <span className="text-[11px] text-[#68665F]">
-                      <strong className="text-[#292720]">1 free form remaining.</strong> Note: Deleting forms does not restore lifetime quota.
+                    <AlertCircle className="h-4 w-4 text-[#F59E0B] shrink-0" />
+                    <span className="text-[11px] text-[#64748B]">
+                      <strong className="text-[#0F172A]">1 free form remaining.</strong> Note: Deleting forms does not restore lifetime quota.
                     </span>
                   </div>
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={() => navigate('/pricing')}
-                    className="text-xs h-7 px-2.5 rounded-lg border-[#B98137]/35 text-[#B98137] hover:bg-[#B98137]/15 font-semibold shrink-0"
+                    className="text-xs h-7 px-2.5 rounded-lg border-[#F59E0B]/35 text-[#F59E0B] hover:bg-[#F59E0B]/15 font-semibold shrink-0"
                   >
                     View Pro Plans
                   </Button>
                 </div>
               ) : (
-                <p className="text-[11px] text-[#68665F] mt-2 flex items-center">
-                  <Info className="h-3.5 w-3.5 mr-1 text-[#68665F] shrink-0" />
+                <p className="text-[11px] text-[#64748B] mt-2 flex items-center">
+                  <Info className="h-3.5 w-3.5 mr-1 text-[#64748B] shrink-0" />
                   The Free Plan provides 5 lifetime forms. Deleting a form does not restore your creation allowance.
                 </p>
               )}
@@ -445,62 +445,62 @@ const DashboardSubscriptionSection = ({
 
           {/* Pro Subscription Details & Scheduled Cancellation Notice */}
           {isPro && (
-            <div className="mt-4 pt-3 border-t border-[#E7E3DA] space-y-3">
+            <div className="mt-4 pt-3 border-t border-[#E2E8F0] space-y-3">
               {/* Subscription Lifecycle Details Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 p-3 rounded-xl bg-[#F7F5F0] border border-[#E7E3DA] text-xs">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs">
                 <div>
-                  <p className="text-[10px] uppercase font-semibold text-[#68665F] tracking-wider">Plan &amp; Interval</p>
-                  <p className="font-semibold text-[#292720] mt-0.5">
+                  <p className="text-[10px] uppercase font-semibold text-[#64748B] tracking-wider">Plan &amp; Interval</p>
+                  <p className="font-semibold text-[#0F172A] mt-0.5">
                     {subscription.plan?.billingInterval === 'year' ? 'Pro Yearly' : 'Pro Monthly'}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase font-semibold text-[#68665F] tracking-wider">Started On</p>
-                  <p className="font-semibold text-[#292720] mt-0.5">
+                  <p className="text-[10px] uppercase font-semibold text-[#64748B] tracking-wider">Started On</p>
+                  <p className="font-semibold text-[#0F172A] mt-0.5">
                     {subscription.subscription?.currentPeriodStart
                       ? new Date(subscription.subscription.currentPeriodStart).toLocaleDateString()
                       : 'Active'}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase font-semibold text-[#68665F] tracking-wider">
+                  <p className="text-[10px] uppercase font-semibold text-[#64748B] tracking-wider">
                     {subscription.subscription?.cancelAtPeriodEnd || isManual ? 'Access Until' : 'Next Renewal'}
                   </p>
-                  <p className="font-semibold text-[#292720] mt-0.5">
+                  <p className="font-semibold text-[#0F172A] mt-0.5">
                     {subscription.subscription?.currentPeriodEnd
                       ? new Date(subscription.subscription.currentPeriodEnd).toLocaleDateString()
                       : 'Continuous'}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase font-semibold text-[#68665F] tracking-wider">Billing Status</p>
+                  <p className="text-[10px] uppercase font-semibold text-[#64748B] tracking-wider">Billing Status</p>
                   <p className="font-semibold mt-0.5">
                     {subscription.subscription?.status === 'past_due' ? (
                       inGracePeriod ? (
-                        <span className="text-[#B98137] font-semibold">Past Due (Grace Period)</span>
+                        <span className="text-[#F59E0B] font-semibold">Past Due (Grace Period)</span>
                       ) : (
-                        <span className="text-[#C45C55] font-semibold">Past Due (Paused)</span>
+                        <span className="text-[#EF4444] font-semibold">Past Due (Paused)</span>
                       )
                     ) : subscription.subscription?.cancelAtPeriodEnd ? (
-                      <span className="text-[#B98137] font-semibold">Cancellation Scheduled</span>
+                      <span className="text-[#F59E0B] font-semibold">Cancellation Scheduled</span>
                     ) : isManual ? (
-                      <span className="text-[#4D766B] font-semibold">Manual Active</span>
+                      <span className="text-[#0284C7] font-semibold">Manual Active</span>
                     ) : (
-                      <span className="text-[#368467] font-semibold">Auto-Renewing</span>
+                      <span className="text-[#10B981] font-semibold">Auto-Renewing</span>
                     )}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase font-semibold text-[#68665F] tracking-wider">Billing Method</p>
-                  <p className="font-semibold text-[#292720] mt-0.5 flex items-center">
+                  <p className="text-[10px] uppercase font-semibold text-[#64748B] tracking-wider">Billing Method</p>
+                  <p className="font-semibold text-[#0F172A] mt-0.5 flex items-center">
                     {isManual ? (
-                      <span className="text-[#292720] font-semibold">Manual (One-Time)</span>
+                      <span className="text-[#0F172A] font-semibold">Manual (One-Time)</span>
                     ) : paymentStatus?.mandate?.type ? (
                       <>
                         {paymentStatus.mandate.type.includes('UPI') ? (
-                          <Smartphone className="h-3.5 w-3.5 mr-1 text-[#368467] inline shrink-0" />
+                          <Smartphone className="h-3.5 w-3.5 mr-1 text-[#10B981] inline shrink-0" />
                         ) : (
-                          <CreditCard className="h-3.5 w-3.5 mr-1 text-[#4D766B] inline shrink-0" />
+                          <CreditCard className="h-3.5 w-3.5 mr-1 text-[#0284C7] inline shrink-0" />
                         )}
                         <span className="truncate">{paymentStatus.mandate.type}</span>
                       </>
@@ -513,14 +513,14 @@ const DashboardSubscriptionSection = ({
 
               {/* Scheduled Cancellation Notice Banner */}
               {subscription.subscription?.cancelAtPeriodEnd && (
-                <div className="p-3.5 rounded-xl bg-[#B98137]/10 border border-[#B98137]/30 text-xs text-[#292720] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div className="p-3.5 rounded-xl bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-xs text-[#0F172A] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                   <div className="flex items-start space-x-2.5">
-                    <AlertCircle className="h-4 w-4 text-[#B98137] shrink-0 mt-0.5" />
+                    <AlertCircle className="h-4 w-4 text-[#F59E0B] shrink-0 mt-0.5" />
                     <div>
                       <p className="font-semibold">Cancellation Scheduled</p>
-                      <p className="text-[11px] text-[#68665F] mt-0.5">
+                      <p className="text-[11px] text-[#64748B] mt-0.5">
                         Your Pro subscription will end on{' '}
-                        <strong className="text-[#292720]">
+                        <strong className="text-[#0F172A]">
                           {subscription.subscription?.currentPeriodEnd
                             ? new Date(subscription.subscription.currentPeriodEnd).toLocaleDateString()
                             : 'the end of your billing cycle'}
@@ -549,10 +549,10 @@ const DashboardSubscriptionSection = ({
 
           {/* Collapsible Subscription History Section */}
           {showHistory && (
-            <div className="mt-4 pt-4 border-t border-[#E7E3DA] space-y-3">
+            <div className="mt-4 pt-4 border-t border-[#E2E8F0] space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="text-xs font-semibold text-[#292720] flex items-center">
-                  <History className="h-3.5 w-3.5 mr-1 text-[#D97757]" />
+                <h4 className="text-xs font-semibold text-[#0F172A] flex items-center">
+                  <History className="h-3.5 w-3.5 mr-1 text-[#4F46E5]" />
                   Subscription &amp; Billing History
                 </h4>
                 <Button
@@ -560,7 +560,7 @@ const DashboardSubscriptionSection = ({
                   variant="ghost"
                   onClick={fetchSubscriptionHistory}
                   disabled={historyLoading}
-                  className="h-7 text-xs text-[#68665F] hover:text-[#292720]"
+                  className="h-7 text-xs text-[#64748B] hover:text-[#0F172A]"
                 >
                   {historyLoading ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : null}
                   Refresh
@@ -568,13 +568,13 @@ const DashboardSubscriptionSection = ({
               </div>
 
               {historyLoading && subHistory.length === 0 ? (
-                <div className="py-6 text-center text-xs text-[#68665F]">Loading history...</div>
+                <div className="py-6 text-center text-xs text-[#64748B]">Loading history...</div>
               ) : subHistory.length === 0 ? (
-                <div className="py-4 text-center text-xs text-[#68665F]">No subscription history recorded yet.</div>
+                <div className="py-4 text-center text-xs text-[#64748B]">No subscription history recorded yet.</div>
               ) : (
-                <div className="overflow-x-auto rounded-xl border border-[#E7E3DA]">
+                <div className="overflow-x-auto rounded-xl border border-[#E2E8F0]">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#F7F5F0] text-[#68665F] border-b border-[#E7E3DA]">
+                    <thead className="bg-[#F8FAFC] text-[#64748B] border-b border-[#E2E8F0]">
                       <tr>
                         <th className="py-2.5 px-3 font-semibold">Plan</th>
                         <th className="py-2.5 px-3 font-semibold">Status</th>
@@ -583,38 +583,38 @@ const DashboardSubscriptionSection = ({
                         <th className="py-2.5 px-3 font-semibold">Date Started</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E7E3DA]">
+                    <tbody className="divide-y divide-[#E2E8F0]">
                       {subHistory.map((item) => (
-                        <tr key={item.id} className="hover:bg-[#F1EFE9]/60 transition-colors duration-micro">
-                          <td className="py-2.5 px-3 font-semibold text-[#292720]">
+                        <tr key={item.id} className="hover:bg-[#F1F5F9]/60 transition-colors duration-micro">
+                          <td className="py-2.5 px-3 font-semibold text-[#0F172A]">
                             {item.plan?.name || (item.billingInterval === 'year' ? 'Pro Yearly' : item.billingInterval === 'month' ? 'Pro Monthly' : 'Free Plan')}
                           </td>
                           <td className="py-2.5 px-3">
                             <span
                               className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase border ${
                                 item.status === 'active'
-                                  ? 'bg-[#368467]/10 text-[#368467] border-[#368467]/25'
+                                  ? 'bg-[#10B981]/10 text-[#10B981] border-[#10B981]/25'
                                   : item.status === 'pending'
-                                  ? 'bg-[#B98137]/10 text-[#B98137] border-[#B98137]/25'
+                                  ? 'bg-[#F59E0B]/10 text-[#F59E0B] border-[#F59E0B]/25'
                                   : item.status === 'past_due'
-                                  ? 'bg-[#B98137]/15 text-[#B98137] border-[#B98137]/30'
+                                  ? 'bg-[#F59E0B]/15 text-[#F59E0B] border-[#F59E0B]/30'
                                   : item.status === 'cancelled'
-                                  ? 'bg-[#C45C55]/10 text-[#C45C55] border-[#C45C55]/25'
-                                  : 'bg-[#F1EFE9] text-[#68665F] border-[#E7E3DA]'
+                                  ? 'bg-[#EF4444]/10 text-[#EF4444] border-[#EF4444]/25'
+                                  : 'bg-[#F1F5F9] text-[#64748B] border-[#E2E8F0]'
                               }`}
                             >
                               {item.status}
                             </span>
                           </td>
-                          <td className="py-2.5 px-3 capitalize text-[#292720]">
+                          <td className="py-2.5 px-3 capitalize text-[#0F172A]">
                             {item.billingInterval || 'lifetime'}
                           </td>
-                          <td className="py-2.5 px-3 text-[#68665F] text-[11px]">
+                          <td className="py-2.5 px-3 text-[#64748B] text-[11px]">
                             {item.currentPeriodStart
                               ? `${new Date(item.currentPeriodStart).toLocaleDateString()} – ${item.currentPeriodEnd ? new Date(item.currentPeriodEnd).toLocaleDateString() : 'Active'}`
                               : 'Lifetime'}
                           </td>
-                          <td className="py-2.5 px-3 text-[#68665F] text-[11px]">
+                          <td className="py-2.5 px-3 text-[#64748B] text-[11px]">
                             {new Date(item.createdAt).toLocaleDateString()}
                           </td>
                         </tr>
@@ -628,20 +628,20 @@ const DashboardSubscriptionSection = ({
 
           {/* Collapsible Payment History & Invoices Section */}
           {showPaymentHistory && (
-            <div className="mt-4 pt-4 border-t border-[#E7E3DA] space-y-4">
+            <div className="mt-4 pt-4 border-t border-[#E2E8F0] space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h4 className="text-xs font-semibold text-[#292720] flex items-center">
-                    <CreditCard className="h-3.5 w-3.5 mr-1.5 text-[#D97757]" />
+                  <h4 className="text-xs font-semibold text-[#0F172A] flex items-center">
+                    <CreditCard className="h-3.5 w-3.5 mr-1.5 text-[#4F46E5]" />
                     Payment History &amp; Invoices
                   </h4>
-                  <p className="text-[11px] text-[#68665F] mt-0.5">
+                  <p className="text-[11px] text-[#64748B] mt-0.5">
                     Download official PDF payment receipts for your subscription transactions.
                   </p>
                 </div>
 
                 <div className="flex items-center space-x-2 flex-wrap gap-y-1">
-                  <div className="flex items-center bg-[#F7F5F0] border border-[#E7E3DA] p-0.5 rounded-lg text-[11px] font-medium text-[#68665F]">
+                  <div className="flex items-center bg-[#F8FAFC] border border-[#E2E8F0] p-0.5 rounded-lg text-[11px] font-medium text-[#64748B]">
                     {['all', 'captured', 'failed', 'refunded'].map((statusKey) => (
                       <button
                         key={statusKey}
@@ -652,8 +652,8 @@ const DashboardSubscriptionSection = ({
                         }}
                         className={`px-2.5 py-1 rounded-md capitalize transition-colors duration-micro cursor-pointer ${
                           paymentStatusFilter === statusKey
-                            ? 'bg-[#F1EFE9] text-[#D97757] font-semibold'
-                            : 'hover:text-[#292720]'
+                            ? 'bg-[#F1F5F9] text-[#4F46E5] font-semibold'
+                            : 'hover:text-[#0F172A]'
                         }`}
                       >
                         {statusKey}
@@ -666,7 +666,7 @@ const DashboardSubscriptionSection = ({
                     variant="ghost"
                     onClick={() => fetchPayments(paymentPage, paymentStatusFilter)}
                     disabled={paymentsLoading}
-                    className="h-7 text-xs text-[#68665F] hover:text-[#292720]"
+                    className="h-7 text-xs text-[#64748B] hover:text-[#0F172A]"
                   >
                     {paymentsLoading ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : null}
                     Refresh
@@ -675,12 +675,12 @@ const DashboardSubscriptionSection = ({
               </div>
 
               {paymentsLoading && payments.length === 0 ? (
-                <div className="py-8 text-center text-xs text-[#68665F] flex items-center justify-center space-x-2">
-                  <Loader2 className="h-4 w-4 animate-spin text-[#D97757]" />
+                <div className="py-8 text-center text-xs text-[#64748B] flex items-center justify-center space-x-2">
+                  <Loader2 className="h-4 w-4 animate-spin text-[#4F46E5]" />
                   <span>Loading payments...</span>
                 </div>
               ) : paymentsError ? (
-                <div className="p-3 rounded-xl bg-[#B98137]/10 border border-[#B98137]/30 text-xs text-[#B98137] flex items-center justify-between">
+                <div className="p-3 rounded-xl bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-xs text-[#F59E0B] flex items-center justify-between">
                   <span>{paymentsError}</span>
                   <Button
                     size="sm"
@@ -692,10 +692,10 @@ const DashboardSubscriptionSection = ({
                   </Button>
                 </div>
               ) : payments.length === 0 ? (
-                <div className="py-8 text-center text-xs text-[#68665F] bg-[#F7F5F0]/60 rounded-xl border border-dashed border-[#E7E3DA]">
-                  <CreditCard className="h-8 w-8 text-[#68665F] mx-auto mb-2" />
-                  <p className="font-semibold text-[#292720]">No payment records found</p>
-                  <p className="text-[11px] text-[#68665F] mt-0.5">
+                <div className="py-8 text-center text-xs text-[#64748B] bg-[#F8FAFC]/60 rounded-xl border border-dashed border-[#E2E8F0]">
+                  <CreditCard className="h-8 w-8 text-[#64748B] mx-auto mb-2" />
+                  <p className="font-semibold text-[#0F172A]">No payment records found</p>
+                  <p className="text-[11px] text-[#64748B] mt-0.5">
                     {paymentStatusFilter !== 'all'
                       ? `No ${paymentStatusFilter} payments match the selected filter.`
                       : 'You have not made any subscription payments yet.'}
@@ -703,9 +703,9 @@ const DashboardSubscriptionSection = ({
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <div className="overflow-x-auto rounded-xl border border-[#E7E3DA]">
+                  <div className="overflow-x-auto rounded-xl border border-[#E2E8F0]">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-[#F7F5F0] text-[#68665F] border-b border-[#E7E3DA]">
+                      <thead className="bg-[#F8FAFC] text-[#64748B] border-b border-[#E2E8F0]">
                         <tr>
                           <th className="py-2.5 px-3 font-semibold">Receipt / Reference</th>
                           <th className="py-2.5 px-3 font-semibold">Plan</th>
@@ -716,58 +716,58 @@ const DashboardSubscriptionSection = ({
                           <th className="py-2.5 px-3 font-semibold text-right">Invoice</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#E7E3DA]">
+                      <tbody className="divide-y divide-[#E2E8F0]">
                         {payments.map((p) => (
-                          <tr key={p.id} className="hover:bg-[#F1EFE9]/60 transition-colors duration-micro">
+                          <tr key={p.id} className="hover:bg-[#F1F5F9]/60 transition-colors duration-micro">
                             <td className="py-2.5 px-3">
-                              <div className="font-semibold text-[#292720]">{p.receiptNumber}</div>
-                              <div className="text-[10px] text-[#68665F] font-mono">
+                              <div className="font-semibold text-[#0F172A]">{p.receiptNumber}</div>
+                              <div className="text-[10px] text-[#64748B] font-mono">
                                 {p.razorpayPaymentId || `REF-${p.id}`}
                               </div>
                             </td>
-                            <td className="py-2.5 px-3 font-semibold text-[#292720]">
+                            <td className="py-2.5 px-3 font-semibold text-[#0F172A]">
                               {p.plan?.name || 'Pro Subscription'}
                             </td>
-                            <td className="py-2.5 px-3 font-mono font-bold text-[#292720]">
+                            <td className="py-2.5 px-3 font-mono font-bold text-[#0F172A]">
                               {p.formattedAmount}
                             </td>
-                            <td className="py-2.5 px-3 uppercase text-[#68665F] font-medium text-[11px]">
+                            <td className="py-2.5 px-3 uppercase text-[#64748B] font-medium text-[11px]">
                               {p.method}
                             </td>
                             <td className="py-2.5 px-3">
                               <span
                                 className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase border ${
                                   p.status === 'captured'
-                                    ? 'bg-[#368467]/10 text-[#368467] border-[#368467]/25'
+                                    ? 'bg-[#10B981]/10 text-[#10B981] border-[#10B981]/25'
                                     : p.status === 'failed'
-                                    ? 'bg-[#C45C55]/10 text-[#C45C55] border-[#C45C55]/25'
+                                    ? 'bg-[#EF4444]/10 text-[#EF4444] border-[#EF4444]/25'
                                     : p.status === 'refunded'
-                                    ? 'bg-[#F1EFE9] text-[#68665F] border-[#E7E3DA]'
+                                    ? 'bg-[#F1F5F9] text-[#64748B] border-[#E2E8F0]'
                                     : p.status === 'authorized'
-                                    ? 'bg-[#4D766B]/10 text-[#4D766B] border-[#4D766B]/25'
-                                    : 'bg-[#F1EFE9] text-[#68665F] border-[#E7E3DA]'
+                                    ? 'bg-[#0284C7]/10 text-[#0284C7] border-[#0284C7]/25'
+                                    : 'bg-[#F1F5F9] text-[#64748B] border-[#E2E8F0]'
                                 }`}
                               >
                                 <span
                                   className={`h-1.5 w-1.5 rounded-full mr-1.5 ${
                                     p.status === 'captured'
-                                      ? 'bg-[#368467]'
+                                      ? 'bg-[#10B981]'
                                       : p.status === 'failed'
-                                      ? 'bg-[#C45C55]'
+                                      ? 'bg-[#EF4444]'
                                       : p.status === 'refunded'
-                                      ? 'bg-[#68665F]'
+                                      ? 'bg-[#64748B]'
                                       : 'bg-current'
                                   }`}
                                 />
                                 {p.status}
                               </span>
                               {p.failureReason && (
-                                <div className="text-[10px] text-[#C45C55] mt-0.5 max-w-xs truncate" title={p.failureReason}>
+                                <div className="text-[10px] text-[#EF4444] mt-0.5 max-w-xs truncate" title={p.failureReason}>
                                   {p.failureReason}
                                 </div>
                               )}
                             </td>
-                            <td className="py-2.5 px-3 text-[#68665F] text-[11px]">
+                            <td className="py-2.5 px-3 text-[#64748B] text-[11px]">
                               {new Date(p.capturedAt || p.createdAt).toLocaleDateString()}
                             </td>
                             <td className="py-2.5 px-3 text-right">
@@ -788,7 +788,7 @@ const DashboardSubscriptionSection = ({
                                   PDF
                                 </Button>
                               ) : (
-                                <span className="text-[#68665F] text-[11px] font-medium">—</span>
+                                <span className="text-[#64748B] text-[11px] font-medium">—</span>
                               )}
                             </td>
                           </tr>
@@ -798,10 +798,10 @@ const DashboardSubscriptionSection = ({
                   </div>
 
                   {paymentPagination.totalPages > 1 && (
-                    <div className="flex items-center justify-between pt-2 text-xs text-[#68665F]">
+                    <div className="flex items-center justify-between pt-2 text-xs text-[#64748B]">
                       <div>
-                        Showing page <strong className="text-[#292720]">{paymentPagination.page}</strong> of{' '}
-                        <strong className="text-[#292720]">{paymentPagination.totalPages}</strong> ({paymentPagination.total} total payments)
+                        Showing page <strong className="text-[#0F172A]">{paymentPagination.page}</strong> of{' '}
+                        <strong className="text-[#0F172A]">{paymentPagination.totalPages}</strong> ({paymentPagination.total} total payments)
                       </div>
                       <div className="flex items-center space-x-1.5">
                         <Button

@@ -25,7 +25,7 @@ const TabsList = React.forwardRef(({ className, ...props }, ref) => (
   <div
     ref={ref}
     className={cn(
-      'inline-flex flex-wrap min-h-10 items-center gap-1 rounded-[10px] bg-[#F1EFE9] p-1 text-[#68665F] border border-[#E7E3DA]',
+      'inline-flex flex-wrap min-h-10 items-center gap-1 rounded-[10px] bg-[#F8FAFC] p-1 text-[#64748B] border border-[#E2E8F0]',
       className
     )}
     {...props}
@@ -65,7 +65,7 @@ const TabsContent = React.forwardRef(({ className, value: contentValue, children
     <div
       ref={ref}
       className={cn(
-        'mt-4 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97757] focus-visible:ring-offset-2',
+        'mt-4 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-2',
         className
       )}
       {...props}
