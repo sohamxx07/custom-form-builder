@@ -145,7 +145,7 @@ const Footer = () => {
             <Link to="/privacy" className="text-[#0F172A] hover:text-[#4F46E5] transition-colors font-medium">
               Privacy Policy
             </Link>
-            <span className="text-[#918E85]" aria-hidden="true">
+            <span className="text-[#94A3B8]" aria-hidden="true">
               &bull;
             </span>
             <Link to="/terms" className="text-[#0F172A] hover:text-[#4F46E5] transition-colors font-medium">
