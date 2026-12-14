@@ -2,9 +2,10 @@ const express = require('express');
 const router = express.Router();
 const responseController = require('../controllers/responseController');
 const authMiddleware = require('../middleware/authMiddleware');
+const requireCreator = require('../middleware/creatorMiddleware');
 
-// Protect all creator response routes
-router.use(authMiddleware);
+// Protect all creator response routes (Creator workspace only)
+router.use(authMiddleware, requireCreator);
 
 // GET /api/forms/:formId/responses - Get all responses for a form
 router.get('/:formId/responses', responseController.getFormResponses);

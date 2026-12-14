@@ -2,9 +2,10 @@ const express = require('express');
 const router = express.Router();
 const formController = require('../controllers/formController');
 const authMiddleware = require('../middleware/authMiddleware');
+const requireCreator = require('../middleware/creatorMiddleware');
 
-// Protect all form management routes
-router.use(authMiddleware);
+// Protect all form management routes (Creator workspace only)
+router.use(authMiddleware, requireCreator);
 
 // CRUD endpoints
 router.post('/', formController.createForm);

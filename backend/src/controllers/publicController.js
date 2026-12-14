@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { Form, FormField, FormResponse } = require('../models');
 const { encryptValue, getMaskedValue, maskPan, maskAadhaar } = require('../utils/crypto');
+const { signFileToken } = require('../utils/fileAccess');
 
 // Global safe extension whitelist & expected MIME prefixes for public uploads
 const SAFE_UPLOAD_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'doc', 'docx', 'xls', 'xlsx'];
@@ -191,13 +192,14 @@ const uploadPublicFile = async (req, res) => {
       });
     }
 
-    // Return stored file path & relative URL (accessible via static uploads route)
+    // Return stored file path & relative URL + short-lived signed previewUrl
     const filePayload = {
       fileName: file.originalname,
       originalName: file.originalname,
       storedName: file.filename,
       path: `/uploads/${file.filename}`,
       url: `/uploads/${file.filename}`,
+      previewUrl: `/uploads/${file.filename}?ft=${encodeURIComponent(signFileToken(file.filename))}`,
       size: file.size,
       mimetype: file.mimetype,
       isImage,
@@ -280,13 +282,42 @@ const submitPublicForm = async (req, res) => {
 
     // If files were directly included in a multipart submission:
     if (Array.isArray(req.files) && req.files.length > 0) {
-      req.files.forEach((file) => {
+      const cleanupMultipartFiles = () => {
+        req.files.forEach((f) => {
+          if (f.path && fs.existsSync(f.path)) {
+            try {
+              fs.unlinkSync(f.path);
+            } catch (_) {}
+          }
+        });
+      };
+
+      for (const file of req.files) {
         const match = file.fieldname.match(/^(?:field_|file_)?(\d+)$/);
         const fieldId = match ? match[1] : file.fieldname;
         const ext = (file.originalname || '').split('.').pop().toLowerCase();
+
+        if (!SAFE_UPLOAD_EXTENSIONS.includes(ext)) {
+          cleanupMultipartFiles();
+          return res.status(400).json({
+            data: null,
+            message: `File extension .${ext} is not allowed for security reasons. Allowed: ${SAFE_UPLOAD_EXTENSIONS.join(', ')}`,
+          });
+        }
+
+        const normalizedMime = (file.mimetype || '').toLowerCase().split(';')[0].trim();
+        const expectedMimes = SAFE_EXTENSION_MIMES[ext] || [];
+        if (normalizedMime && expectedMimes.length > 0 && !expectedMimes.includes(normalizedMime)) {
+          cleanupMultipartFiles();
+          return res.status(400).json({
+            data: null,
+            message: `Uploaded file MIME type (${normalizedMime}) does not match extension .${ext}.`,
+          });
+        }
+
         const isImage =
-          ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'].includes(ext) ||
-          (file.mimetype && file.mimetype.toLowerCase().startsWith('image/'));
+          ['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(ext) ||
+          (file.mimetype && file.mimetype.toLowerCase().startsWith('image/') && ext !== 'svg');
 
         submittedAnswers[fieldId] = {
           fileName: file.originalname,
@@ -298,7 +329,7 @@ const submitPublicForm = async (req, res) => {
           mimetype: file.mimetype,
           isImage,
         };
-      });
+      }
     }
 
     // 4. Validate submitted field IDs and ensure they belong to this form
@@ -456,8 +487,8 @@ const submitPublicForm = async (req, res) => {
           if (typeof val === 'object' && val !== null) {
             const ext = (fileName || '').split('.').pop().toLowerCase();
             const isImage =
-              ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'].includes(ext) ||
-              (val.mimetype && val.mimetype.toLowerCase().startsWith('image/'));
+              ['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(ext) ||
+              (val.mimetype && val.mimetype.toLowerCase().startsWith('image/') && ext !== 'svg');
 
             fileMeta = {
               ...val,

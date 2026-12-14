@@ -69,7 +69,7 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('token', userToken);
       localStorage.setItem('user', JSON.stringify(userData));
 
-      return { success: true };
+      return { success: true, user: userData };
     } catch (error) {
       const message = error.response?.data?.message || 'Login failed. Please check your credentials.';
       return { success: false, message };
@@ -135,6 +135,7 @@ export const AuthProvider = ({ children }) => {
         token,
         user,
         isAuthenticated: !!token,
+        isCreator: user?.role === 'user',
         isSuperAdmin: user?.role === 'superadmin',
         authSyncing,
         loading,

@@ -3,12 +3,13 @@ const router = express.Router();
 const subscriptionController = require('../controllers/subscriptionController');
 const planController = require('../controllers/planController');
 const authMiddleware = require('../middleware/authMiddleware');
+const requireCreator = require('../middleware/creatorMiddleware');
 
 // Public route alias to fetch active plans
 router.get('/plans', planController.getActivePlans);
 
-// Protected routes requiring authentication
-router.use(authMiddleware);
+// Protected routes requiring Creator authentication
+router.use(authMiddleware, requireCreator);
 
 // POST /api/subscriptions/create - Initiate an AutoPay Pro subscription
 router.post('/create', subscriptionController.createSubscription);

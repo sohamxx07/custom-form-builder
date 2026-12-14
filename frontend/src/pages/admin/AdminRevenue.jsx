@@ -64,10 +64,10 @@ const AdminRevenue = () => {
 
   const scopeBadgeColor =
     scope === 'live'
-      ? 'bg-[#368467]/12 text-[#368467] border-[#368467]/30'
+      ? 'bg-[#10B981]/12 text-[#10B981] border-[#10B981]/30'
       : scope === 'test'
-      ? 'bg-[#B98137]/12 text-[#B98137] border-[#B98137]/30'
-      : 'bg-[#4D766B]/12 text-[#4D766B] border-[#4D766B]/30';
+      ? 'bg-[#F59E0B]/12 text-[#F59E0B] border-[#F59E0B]/30'
+      : 'bg-[#4F46E5]/12 text-[#4F46E5] border-[#4F46E5]/30';
 
   return (
     <AdminShell
@@ -85,7 +85,7 @@ const AdminRevenue = () => {
       ) : error ? (
         <AdminErrorState message={error} onRetry={() => loadData(scope)} />
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-6 cf-enter">
           <AdminPageHeader
             badge="Admin Console · Financial Ledger"
             title="Revenue Analytics &amp; Reconciliation"
@@ -109,10 +109,10 @@ const AdminRevenue = () => {
           />
 
           {scope !== 'live' && (
-            <div className="rounded-xl border border-[#B98137]/30 bg-[#B98137]/10 px-4 py-3 flex items-start gap-3 text-xs text-[#292720]">
-              <AlertTriangle className="h-4 w-4 text-[#B98137] shrink-0 mt-0.5" />
-              <p className="text-[#68665F] leading-relaxed">
-                <strong className="text-[#B98137]">
+            <div className="rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/10 px-4 py-3 flex items-start gap-3 text-xs text-[#0F172A]">
+              <AlertTriangle className="h-4 w-4 text-[#F59E0B] shrink-0 mt-0.5" />
+              <p className="text-[#64748B] leading-relaxed">
+                <strong className="text-[#F59E0B]">
                   {scope === 'test'
                     ? 'Test & Synthetic Revenue View:'
                     : 'Combined Audit View (Non-Production Included):'}
@@ -184,6 +184,7 @@ const AdminRevenue = () => {
           <AdminPanel
             title="Recent Transactions"
             description="Latest payments ordered chronologically. Pending and failed charges are never counted toward collected revenue."
+            contentClassName={recentTransactions.length > 0 ? 'p-0' : 'p-5'}
             actions={
               <Button asChild variant="outline" size="sm" className="h-8 text-xs">
                 <Link to="/admin/payments">
@@ -194,16 +195,16 @@ const AdminRevenue = () => {
             }
           >
             {recentTransactions.length === 0 ? (
-              <p className="py-8 text-center text-xs text-[#68665F]">
+              <p className="py-8 text-center text-xs text-[#64748B]">
                 {scope === 'live'
                   ? 'No verified live production transactions recorded yet.'
                   : 'No transactions recorded in this scope yet.'}
               </p>
             ) : (
               <>
-                <div className="hidden md:block overflow-x-auto rounded-xl border border-[#E7E3DA]">
+                <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#F7F5F0] text-[#68665F] border-b border-[#E7E3DA]">
+                    <thead className="bg-[#F8FAFC] text-[#64748B] border-b border-[#CBD5E1]">
                       <tr>
                         <th className="py-2.5 px-3.5 font-semibold">Receipt</th>
                         <th className="py-2.5 px-3.5 font-semibold">User</th>
@@ -215,20 +216,20 @@ const AdminRevenue = () => {
                         <th className="py-2.5 px-3.5 font-semibold">Date</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E7E3DA]">
+                    <tbody className="divide-y divide-[#CBD5E1]">
                       {recentTransactions.map((tx) => (
-                        <tr key={tx.id} className="hover:bg-[#F1EFE9]/60 transition-colors duration-micro">
-                          <td className="py-2.5 px-3.5 font-mono font-semibold text-[#292720]">{tx.receiptNumber}</td>
+                        <tr key={tx.id} className="hover:bg-[#F1F5F9]/60 transition-colors duration-micro">
+                          <td className="py-2.5 px-3.5 font-mono font-semibold text-[#0F172A]">{tx.receiptNumber}</td>
                           <td className="py-2.5 px-3.5">
-                            <div className="font-medium text-[#292720]">{tx.user?.name || 'User'}</div>
-                            <div className="text-[11px] text-[#68665F]">{tx.user?.email || '—'}</div>
+                            <div className="font-medium text-[#0F172A]">{tx.user?.name || 'User'}</div>
+                            <div className="text-[11px] text-[#64748B]">{tx.user?.email || '—'}</div>
                           </td>
-                          <td className="py-2.5 px-3.5 text-[#292720]">{tx.planName}</td>
+                          <td className="py-2.5 px-3.5 text-[#0F172A]">{tx.planName}</td>
                           <td className="py-2.5 px-3.5"><AdminStatusBadge status={tx.billingMethod} /></td>
                           <td className="py-2.5 px-3.5"><AdminEnvironmentBadge gatewayMode={tx.gatewayMode} /></td>
-                          <td className="py-2.5 px-3.5 font-mono font-bold text-[#292720] tabular-nums">{tx.formattedAmount}</td>
+                          <td className="py-2.5 px-3.5 font-mono font-bold text-[#0F172A] tabular-nums">{tx.formattedAmount}</td>
                           <td className="py-2.5 px-3.5"><AdminStatusBadge status={tx.status} /></td>
-                          <td className="py-2.5 px-3.5 text-[#68665F]">{new Date(tx.createdAt).toLocaleDateString()}</td>
+                          <td className="py-2.5 px-3.5 text-[#64748B]">{new Date(tx.createdAt).toLocaleDateString()}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -236,18 +237,18 @@ const AdminRevenue = () => {
                 </div>
 
                 {/* Mobile Cards */}
-                <div className="md:hidden space-y-3">
+                <div className="md:hidden p-4 space-y-3">
                   {recentTransactions.map((tx) => (
                     <div
                       key={tx.id}
-                      className="rounded-xl border border-[#E7E3DA] bg-[#F7F5F0]/70 p-4 space-y-2.5 text-xs"
+                      className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC]/70 p-4 space-y-2.5 text-xs"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="font-mono font-semibold text-[#292720] truncate">{tx.receiptNumber}</p>
-                          <p className="text-[11px] text-[#68665F] truncate">{tx.user?.name || 'User'} · {tx.planName}</p>
+                          <p className="font-mono font-semibold text-[#0F172A] truncate">{tx.receiptNumber}</p>
+                          <p className="text-[11px] text-[#64748B] truncate">{tx.user?.name || 'User'} · {tx.planName}</p>
                         </div>
-                        <span className="font-mono font-bold text-[#292720] shrink-0">{tx.formattedAmount}</span>
+                        <span className="font-mono font-bold text-[#0F172A] shrink-0">{tx.formattedAmount}</span>
                       </div>
                       <div className="flex items-center flex-wrap gap-1.5">
                         <AdminStatusBadge status={tx.status} />

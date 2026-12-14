@@ -456,28 +456,7 @@ const WorkspaceShell = ({
                   </button>
                 )}
 
-              {user?.role === 'superadmin' && (() => {
-                const active = location.pathname.startsWith('/admin');
-                return wrapCollapsedTooltip(
-                  'Super Admin',
-                  <Link
-                    to="/admin"
-                    onClick={() => setSidebarOpen(false)}
-                    className={navItemClass(active)}
-                  >
-                    {active && <ActiveBar />}
-                    <span className="flex items-center gap-2.5 min-w-0">
-                      <ShieldCheck
-                        className={`h-4 w-4 shrink-0 transition-colors duration-micro ${
-                          active ? 'text-white' : 'text-emerald-400 group-hover:text-emerald-300'
-                        }`}
-                      />
-                      <span className={`truncate ${sidebarCollapsed ? 'lg:hidden' : ''}`}>Super Admin</span>
-                    </span>
-                  </Link>
-                );
-              })()}
-            </div>
+              </div>
 
             {/* Active Form Studio Context Links */}
             {activeFormId && (
@@ -802,7 +781,7 @@ const WorkspaceShell = ({
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs font-bold text-[#0F172A] truncate">{user?.name}</p>
                     <span className="text-[10px] font-semibold text-[#4F46E5] shrink-0">
-                      {user?.role === 'superadmin' ? 'Super Admin' : 'Creator'}
+                      Creator
                     </span>
                   </div>
                   <p className="text-[11px] text-[#64748B] truncate">{user?.email}</p>
@@ -823,12 +802,6 @@ const WorkspaceShell = ({
                   <Sparkles className="h-3.5 w-3.5 text-[#4F46E5]" />
                   <span>Pricing &amp; Billing</span>
                 </DropdownMenuItem>
-                {user?.role === 'superadmin' && (
-                  <DropdownMenuItem onClick={() => navigate('/admin')}>
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#10B981]" />
-                    <span>Super Admin</span>
-                  </DropdownMenuItem>
-                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={handleLogout}

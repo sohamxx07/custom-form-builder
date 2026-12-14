@@ -124,8 +124,13 @@ const Landing = () => {
   const [fieldCategory, setFieldCategory] = useState('text');
   const [selectedFieldId, setSelectedFieldId] = useState('short-text');
   const [themeDemo, setThemeDemo] = useState('indigo');
-  const [responseDemoScope, setResponseDemoScope] = useState('all');
   const [demoCopied, setDemoCopied] = useState(false);
+
+  // Stage 8E Interactive Responses & Excel Preview State (Illustrative sample data only)
+  const [responseSearch, setResponseSearch] = useState('');
+  const [responseFormFilter, setResponseFormFilter] = useState('all');
+  const [selectedSampleId, setSelectedSampleId] = useState('aarav');
+  const [excelExportScope, setExcelExportScope] = useState('all');
 
   // Hero Interactive Studio State
   const [heroFields, setHeroFields] = useState(HERO_PRESET_FIELDS);
@@ -584,6 +589,64 @@ const Landing = () => {
       icon: FileCheck2,
     },
   ];
+
+  const sampleResponses = [
+    {
+      id: 'aarav',
+      respondent: 'Aarav Patil',
+      email: 'aarav.patil@example.com',
+      formName: 'Sample Registration Form',
+      submitted: '11 Dec, 10:14 AM',
+      status: 'Verified',
+      panMasked: 'ABCDE****F',
+      aadhaarMasked: 'XXXX-XXXX-4821',
+      track: 'Full-Stack Workshop',
+    },
+    {
+      id: 'neha',
+      respondent: 'Neha Sharma',
+      email: 'neha.sharma@example.com',
+      formName: 'Sample Registration Form',
+      submitted: '10 Dec, 04:42 PM',
+      status: 'Verified',
+      panMasked: 'PQRSX****K',
+      aadhaarMasked: 'XXXX-XXXX-9012',
+      track: 'UI/UX Design Track',
+    },
+    {
+      id: 'rohan',
+      respondent: 'Rohan Deshmukh',
+      email: 'rohan.d@example.com',
+      formName: 'Sample Feedback Form',
+      submitted: '09 Dec, 02:15 PM',
+      status: 'Submitted',
+      panMasked: '—',
+      aadhaarMasked: '—',
+      track: 'Product Feedback',
+    },
+  ];
+
+  const filteredSampleResponses = sampleResponses.filter((row) => {
+    const matchesForm =
+      responseFormFilter === 'all' || row.formName === responseFormFilter;
+    const q = responseSearch.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      row.respondent.toLowerCase().includes(q) ||
+      row.email.toLowerCase().includes(q) ||
+      row.formName.toLowerCase().includes(q);
+    return matchesForm && matchesSearch;
+  });
+
+  const activeSampleResponse =
+    sampleResponses.find((r) => r.id === selectedSampleId) ||
+    filteredSampleResponses[0] ||
+    sampleResponses[0];
+
+  const excelPreviewRows =
+    excelExportScope === 'filtered'
+      ? filteredSampleResponses
+      : sampleResponses;
 
   const faqs = [
     {
@@ -1880,123 +1943,478 @@ const Landing = () => {
       </section>
 
       {/* =====================================================================
-          6. RESPONSES & EXCEL EXPORT SHOWCASE
+          6. STAGE 8E — PREMIUM RESPONSES & EXCEL EXPORT SHOWCASE
       ====================================================================== */}
-      <section id="responses-export" className="scroll-mt-20 py-20 lg:py-24 bg-[#F8FAFC] border-b border-[#E2E8F0]">
-        <RevealBlock className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-            <div className="max-w-2xl space-y-2">
-              <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#0284C7]">
-                Structured Data &amp; Exports
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#0F172A] tracking-tight">
-                Response Management &amp; Excel Export
-              </h2>
-              <p className="text-sm text-[#64748B]">
-                PAN and Aadhaar remain masked by default; .xlsx exports neutralize spreadsheet formula injection.
-              </p>
+      <section id="responses-export" className="scroll-mt-20 py-20 lg:py-28 bg-[#F8FAFC] border-b border-[#E2E8F0]">
+        <RevealBlock className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          {/* Section Heading */}
+          <div className="max-w-3xl space-y-3">
+            <p className="text-xs font-mono font-bold uppercase tracking-[0.18em] text-[#4F46E5]">
+              RESPONSE MANAGEMENT
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold text-[#0F172A] tracking-tight leading-[1.12]">
+              Every response. Organized and ready to use.
+            </h2>
+            <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
+              Review submissions, find the information you need and export structured Excel workbooks — all from one workspace.
+            </p>
+          </div>
+
+          {/* 1. Wide Dark Dashboard Preview */}
+          <div className="rounded-[22px] border border-[#334155] bg-[#0F172A] shadow-[0_22px_50px_-15px_rgba(15,23,42,0.4)] overflow-hidden">
+            {/* Dashboard Top Header */}
+            <div className="px-5 sm:px-7 py-4 bg-[#1E293B] border-b border-[#334155] flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="font-display text-base sm:text-lg font-bold text-white">
+                  Responses Overview
+                </span>
+                <span className="rounded-full bg-[#4F46E5]/20 border border-[#818CF8]/40 px-2.5 py-0.5 text-[10px] font-mono font-semibold text-[#818CF8]">
+                  Illustrative Sample ({filteredSampleResponses.length} shown)
+                </span>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#334155] bg-[#151F30] px-3 py-1.5 text-xs font-semibold text-[#CBD5E1]">
+                <FileSpreadsheet className="w-3.5 h-3.5 text-[#34D399]" />
+                <span>Excel Export Ready</span>
+              </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded-lg border border-[#CBD5E1] bg-white p-0.5 text-xs">
-                <button
-                  type="button"
-                  onClick={() => setResponseDemoScope('all')}
-                  className={`px-3 py-1.5 rounded-md font-semibold cursor-pointer ${
-                    responseDemoScope === 'all' ? 'bg-[#F1F5F9] text-[#0F172A]' : 'text-[#64748B]'
-                  }`}
-                >
-                  All Rows (3)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setResponseDemoScope('filtered')}
-                  className={`px-3 py-1.5 rounded-md font-semibold cursor-pointer ${
-                    responseDemoScope === 'filtered' ? 'bg-[#F1F5F9] text-[#0F172A]' : 'text-[#64748B]'
-                  }`}
-                >
-                  Verified Only (2)
-                </button>
+            {/* Search & Form Filter Bar */}
+            <div className="px-5 sm:px-7 py-3.5 bg-[#151F30] border-b border-[#334155] flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div className="relative flex-1 max-w-md">
+                <Search className="w-3.5 h-3.5 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={responseSearch}
+                  onChange={(e) => setResponseSearch(e.target.value)}
+                  placeholder="Search sample responses by name or email..."
+                  aria-label="Search sample responses"
+                  className="w-full h-9 rounded-lg border border-[#334155] bg-[#0F172A] pl-9 pr-3 text-xs text-white placeholder:text-[#64748B] focus:outline-none focus:border-[#818CF8]"
+                />
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F172A] px-3.5 py-2 text-xs font-semibold text-white">
-                <Download className="w-3.5 h-3.5" />
-                Export .xlsx
-              </span>
+
+              <div className="inline-flex flex-wrap items-center gap-1.5">
+                {[
+                  { id: 'all', label: 'All Forms' },
+                  { id: 'Sample Registration Form', label: 'Sample Registration Form' },
+                  { id: 'Sample Feedback Form', label: 'Sample Feedback Form' },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setResponseFormFilter(opt.id)}
+                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
+                      responseFormFilter === opt.id
+                        ? 'bg-[#4F46E5] text-white'
+                        : 'bg-[#1E293B] border border-[#334155] text-[#CBD5E1] hover:text-white'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Clean Dark Response Table */}
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[#151F30] border-b border-[#334155] text-[#94A3B8] font-mono text-[11px] uppercase tracking-wider">
+                  <tr>
+                    <th className="py-3 px-5 sm:px-7 font-semibold">Respondent</th>
+                    <th className="py-3 px-4 font-semibold">Email</th>
+                    <th className="py-3 px-4 font-semibold">Submitted</th>
+                    <th className="py-3 px-5 sm:px-7 font-semibold text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#334155]">
+                  {filteredSampleResponses.length > 0 ? (
+                    filteredSampleResponses.map((row) => {
+                      const isSelected = activeSampleResponse?.id === row.id;
+                      return (
+                        <tr
+                          key={row.id}
+                          onClick={() => setSelectedSampleId(row.id)}
+                          className={`cursor-pointer transition-colors ${
+                            isSelected
+                              ? 'bg-[#1E293B]'
+                              : 'hover:bg-[#151F30]'
+                          }`}
+                        >
+                          <td className="py-3.5 px-5 sm:px-7 font-semibold text-white whitespace-nowrap">
+                            <div className="flex items-center gap-2">
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                                  isSelected ? 'bg-[#818CF8]' : 'bg-[#334155]'
+                                }`}
+                              />
+                              <span>{row.respondent}</span>
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-4 text-[#CBD5E1] whitespace-nowrap">{row.email}</td>
+                          <td className="py-3.5 px-4 font-mono text-[11px] text-[#94A3B8] whitespace-nowrap">
+                            {row.submitted}
+                          </td>
+                          <td className="py-3.5 px-5 sm:px-7 text-right whitespace-nowrap">
+                            <span
+                              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-mono font-semibold ${
+                                row.status === 'Verified'
+                                  ? 'bg-[#34D399]/15 text-[#34D399] border border-[#34D399]/30'
+                                  : 'bg-[#818CF8]/15 text-[#818CF8] border border-[#818CF8]/30'
+                              }`}
+                            >
+                              {row.status}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  ) : (
+                    <tr>
+                      <td colSpan={4} className="py-6 px-6 text-center text-xs text-[#94A3B8]">
+                        No sample rows match your search filter.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white shadow-card overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#F1F5F9] border-b border-[#E2E8F0] text-[#64748B]">
-                <tr>
-                  <th className="py-3 px-4 font-semibold">Respondent</th>
-                  <th className="py-3 px-4 font-semibold">Email</th>
-                  <th className="py-3 px-4 font-semibold">PAN (Masked)</th>
-                  <th className="py-3 px-4 font-semibold">Aadhaar (Masked)</th>
-                  <th className="py-3 px-4 font-semibold">Submitted</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E2E8F0]">
-                <tr>
-                  <td className="py-3 px-4 font-medium text-[#0F172A]">Riya Kulkarni</td>
-                  <td className="py-3 px-4 text-[#64748B]">riya@cloudregex.in</td>
-                  <td className="py-3 px-4 font-mono text-[#10B981]">ABCDE****F</td>
-                  <td className="py-3 px-4 font-mono text-[#10B981]">XXXX-XXXX-4821</td>
-                  <td className="py-3 px-4 text-[#64748B]">Today, 10:14 AM</td>
-                </tr>
-                <tr>
-                  <td className="py-3 px-4 font-medium text-[#0F172A]">Karan Mehta</td>
-                  <td className="py-3 px-4 text-[#64748B]">karan@acme.co</td>
-                  <td className="py-3 px-4 font-mono text-[#10B981]">PQRSX****K</td>
-                  <td className="py-3 px-4 font-mono text-[#10B981]">XXXX-XXXX-9012</td>
-                  <td className="py-3 px-4 text-[#64748B]">Yesterday</td>
-                </tr>
-                {responseDemoScope === 'all' && (
-                  <tr>
-                    <td className="py-3 px-4 font-medium text-[#0F172A]">Neha Joshi</td>
-                    <td className="py-3 px-4 text-[#64748B]">neha@studio.dev</td>
-                    <td className="py-3 px-4 font-mono text-[#64748B]">—</td>
-                    <td className="py-3 px-4 font-mono text-[#64748B]">—</td>
-                    <td className="py-3 px-4 text-[#64748B]">2 days ago</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+          {/* 2. Separate Split Layout: Response Detail Preview + Excel Export Showcase */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            {/* LEFT: Response Detail Preview (Dark Interface) */}
+            <div className="lg:col-span-5 rounded-[20px] border border-[#334155] bg-[#0F172A] p-6 sm:p-7 flex flex-col justify-between space-y-6 shadow-[0_16px_36px_-12px_rgba(15,23,42,0.35)]">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-[#334155]">
+                  <div>
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#818CF8] block">
+                      Response Detail Preview
+                    </span>
+                    <h3 className="font-display text-lg font-bold text-white mt-0.5">
+                      {activeSampleResponse.respondent}
+                    </h3>
+                  </div>
+                  <span className="rounded-md bg-[#1E293B] border border-[#334155] px-2.5 py-1 text-[10px] font-mono text-[#CBD5E1]">
+                    Sample Entry
+                  </span>
+                </div>
+
+                <div className="space-y-2.5 text-xs">
+                  <div className="rounded-xl border border-[#334155] bg-[#151F30] px-3.5 py-2.5 flex items-center justify-between gap-2">
+                    <span className="text-[#94A3B8]">Form</span>
+                    <span className="font-semibold text-white text-right">{activeSampleResponse.formName}</span>
+                  </div>
+                  <div className="rounded-xl border border-[#334155] bg-[#151F30] px-3.5 py-2.5 flex items-center justify-between gap-2">
+                    <span className="text-[#94A3B8]">Email</span>
+                    <span className="font-mono text-[#CBD5E1] text-right truncate">{activeSampleResponse.email}</span>
+                  </div>
+                  <div className="rounded-xl border border-[#334155] bg-[#151F30] px-3.5 py-2.5 flex items-center justify-between gap-2">
+                    <span className="text-[#94A3B8]">Selection</span>
+                    <span className="text-white text-right">{activeSampleResponse.track}</span>
+                  </div>
+                  <div className="rounded-xl border border-[#334155] bg-[#1E293B] px-3.5 py-2.5 flex items-center justify-between gap-2">
+                    <span className="text-[#94A3B8]">PAN (Masked)</span>
+                    <span className="font-mono font-semibold text-[#34D399]">{activeSampleResponse.panMasked}</span>
+                  </div>
+                  <div className="rounded-xl border border-[#334155] bg-[#1E293B] px-3.5 py-2.5 flex items-center justify-between gap-2">
+                    <span className="text-[#94A3B8]">Aadhaar (Masked)</span>
+                    <span className="font-mono font-semibold text-[#34D399]">{activeSampleResponse.aadhaarMasked}</span>
+                  </div>
+                </div>
+              </div>
+
+              <p className="text-[11px] font-mono text-[#94A3B8] pt-2 border-t border-[#334155]">
+                Sensitive KYC fields are encrypted at rest (AES-256-GCM) and masked by default.
+              </p>
+            </div>
+
+            {/* RIGHT: Excel Export Feature Showcase */}
+            <div className="lg:col-span-7 rounded-[20px] border border-[#CBD5E1] bg-white p-6 sm:p-8 flex flex-col justify-between space-y-6 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.08)]">
+              <div className="space-y-2">
+                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#059669]">
+                  ExcelJS Workbook Export
+                </span>
+                <h3 className="font-display text-2xl sm:text-[26px] font-bold text-[#0F172A] tracking-tight">
+                  Your responses. Ready for spreadsheets.
+                </h3>
+                <p className="text-sm text-[#475569] leading-relaxed">
+                  Export every submission or only the responses matching your current filters, with formula-safe Excel workbooks.
+                </p>
+              </div>
+
+              {/* Dark Frame Around White Spreadsheet Surface */}
+              <div className="rounded-2xl border border-[#334155] bg-[#0F172A] p-3.5 sm:p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#10B981]" />
+                    <span className="font-mono text-xs font-semibold text-white">
+                      responses-export.xlsx
+                    </span>
+                  </div>
+                  <div className="inline-flex rounded-lg border border-[#334155] bg-[#1E293B] p-0.5 text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => setExcelExportScope('all')}
+                      className={`px-2.5 py-1 rounded-md font-semibold transition-colors cursor-pointer ${
+                        excelExportScope === 'all'
+                          ? 'bg-[#10B981] text-[#0F172A]'
+                          : 'text-[#CBD5E1] hover:text-white'
+                      }`}
+                    >
+                      All Responses
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setExcelExportScope('filtered')}
+                      className={`px-2.5 py-1 rounded-md font-semibold transition-colors cursor-pointer ${
+                        excelExportScope === 'filtered'
+                          ? 'bg-[#10B981] text-[#0F172A]'
+                          : 'text-[#CBD5E1] hover:text-white'
+                      }`}
+                    >
+                      Filtered Responses
+                    </button>
+                  </div>
+                </div>
+
+                {/* White Spreadsheet Surface */}
+                <div className="rounded-xl border border-[#CBD5E1] bg-white overflow-x-auto">
+                  <table className="w-full text-left text-[11px] border-collapse">
+                    <thead className="bg-[#ECFDF5] border-b border-[#CBD5E1] text-[#0F172A] font-mono">
+                      <tr className="divide-x divide-[#CBD5E1]">
+                        <th className="py-2 px-3 font-semibold">Respondent</th>
+                        <th className="py-2 px-3 font-semibold">Email</th>
+                        <th className="py-2 px-3 font-semibold">PAN (Masked)</th>
+                        <th className="py-2 px-3 font-semibold">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E2E8F0] text-[#0F172A]">
+                      {excelPreviewRows.map((row) => (
+                        <tr key={row.id} className="divide-x divide-[#E2E8F0] hover:bg-[#F8FAFC]">
+                          <td className="py-2 px-3 font-medium whitespace-nowrap">{row.respondent}</td>
+                          <td className="py-2 px-3 text-[#475569] whitespace-nowrap">{row.email}</td>
+                          <td className="py-2 px-3 font-mono text-[#059669] whitespace-nowrap">{row.panMasked}</td>
+                          <td className="py-2 px-3 font-mono text-[#4F46E5] whitespace-nowrap">{row.status}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <p className="text-[11px] font-mono text-[#94A3B8] px-1">
+                  Illustrative preview · Workspace exports generate real formula-safe .xlsx files.
+                </p>
+              </div>
+            </div>
           </div>
         </RevealBlock>
       </section>
 
       {/* =====================================================================
-          7. SECURITY & TRUST ARCHITECTURE (Deep Slate Band)
+          7. STAGE 8F — PREMIUM SECURITY & DATA PROTECTION SHOWCASE
       ====================================================================== */}
-      <section id="security" className="scroll-mt-20 py-20 lg:py-24 bg-[#0F172A] text-[#F8FAFC]">
-        <RevealBlock className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-            <div className="max-w-2xl space-y-2">
-              <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#818CF8]">
-                Security Architecture
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-white">
-                Engineered for sensitive data from input to Excel export
-              </h2>
+      <section id="security" className="scroll-mt-20 py-20 lg:py-28 bg-[#F8FAFC] border-b border-[#E2E8F0]">
+        <RevealBlock className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          {/* Section Heading */}
+          <div className="max-w-3xl space-y-3">
+            <p className="text-xs font-mono font-bold uppercase tracking-[0.18em] text-[#4F46E5]">
+              SECURITY BY DESIGN
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold text-[#0F172A] tracking-tight leading-[1.12]">
+              Sensitive data deserves a safer workflow.
+            </h2>
+            <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
+              CloudForms combines encryption, authentication and server-side protections to help safeguard form submissions and sensitive information.
+            </p>
+          </div>
+
+          {/* Main Dark Security Visualization */}
+          <div className="rounded-[22px] border border-[#334155] bg-[#0F172A] p-5 sm:p-8 shadow-[0_22px_50px_-15px_rgba(15,23,42,0.4)] space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#334155]">
+              <div className="flex items-center gap-2.5">
+                <ShieldCheck className="w-5 h-5 text-[#818CF8]" />
+                <span className="font-display text-base sm:text-lg font-bold text-white">
+                  Data Protection Flow
+                </span>
+              </div>
+              <span className="rounded-full border border-[#334155] bg-[#1E293B] px-3 py-1 text-[11px] font-mono text-[#CBD5E1]">
+                Illustrative Example
+              </span>
             </div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#1E293B] px-4 py-1.5 text-xs text-[#94A3B8]">
-              <ShieldCheck className="w-4 h-4 text-[#818CF8] shrink-0" />
-              <span>Public Submission → Server Validation → Encrypted Storage</span>
+
+            {/* Connected 5-Stage Pipeline */}
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-3 items-stretch">
+              {[
+                { step: '01', label: 'FORM SUBMISSION', sub: 'Public form input', icon: SquarePen },
+                { step: '02', label: 'SERVER-SIDE VALIDATION', sub: 'Schema & file checks', icon: Server },
+                { step: '03', label: 'ACCESS & ABUSE PROTECTION', sub: 'reCAPTCHA v3 & rate limits', icon: Bot },
+                { step: '04', label: 'SENSITIVE DATA ENCRYPTION', sub: 'AES-256-GCM at rest', icon: KeyRound, highlight: true },
+                { step: '05', label: 'MASKED RESPONSE DISPLAY', sub: 'Masked KYC in views & .xlsx', icon: Lock, success: true },
+              ].map((stage) => {
+                const Icon = stage.icon;
+                return (
+                  <div
+                    key={stage.step}
+                    className={`rounded-xl border p-4 flex flex-col justify-between space-y-3 transition-colors duration-200 ${
+                      stage.highlight
+                        ? 'border-[#818CF8]/70 bg-[#1E293B]'
+                        : 'border-[#334155] bg-[#151F30]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-xs font-bold text-[#818CF8]">{stage.step}</span>
+                      <Icon className={`w-4 h-4 ${stage.success ? 'text-[#34D399]' : 'text-[#818CF8]'}`} />
+                    </div>
+                    <div className="space-y-1">
+                      <p className="font-mono text-[11px] font-bold tracking-wide text-white leading-snug">
+                        {stage.label}
+                      </p>
+                      <p className="text-[11px] text-[#CBD5E1]">{stage.sub}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Illustrative Example Strip */}
+            <div className="rounded-xl border border-[#334155] bg-[#151F30] p-4 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div className="rounded-lg border border-[#334155] bg-[#1E293B] px-3.5 py-2.5">
+                <span className="text-[10px] font-mono uppercase text-[#CBD5E1] block">Illustrative Input</span>
+                <span className="font-mono text-white font-semibold mt-0.5 block">PAN / Aadhaar KYC Field</span>
+              </div>
+              <div className="rounded-lg border border-[#818CF8]/50 bg-[#1E293B] px-3.5 py-2.5">
+                <span className="text-[10px] font-mono uppercase text-[#818CF8] block">Encrypted Envelope</span>
+                <span className="font-mono text-white font-semibold mt-0.5 block">AES-256-GCM Ciphertext</span>
+              </div>
+              <div className="rounded-lg border border-[#34D399]/40 bg-[#1E293B] px-3.5 py-2.5">
+                <span className="text-[10px] font-mono uppercase text-[#34D399] block">Masked Display</span>
+                <span className="font-mono text-[#34D399] font-semibold mt-0.5 block">ABCDE****F · XXXX-XXXX-4821</span>
+              </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px rounded-2xl border border-white/10 overflow-hidden bg-white/10">
-            {securityItems.map((sec) => {
-              const Icon = sec.icon;
-              return (
-                <div key={sec.title} className="p-6 space-y-2.5 bg-[#1E293B]/90">
-                  <Icon className="w-5 h-5 text-[#818CF8]" />
-                  <h3 className="font-display text-base font-bold text-white">{sec.title}</h3>
-                  <p className="text-xs text-[#94A3B8] leading-relaxed">{sec.detail}</p>
+          {/* Four Distinct Editorial Security Layers (Asymmetric 2-Row Composition) */}
+          <div className="space-y-6">
+            {/* Row 1: 7 cols (AES-256-GCM) + 5 cols (JWT Authentication) */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+              {/* A. AES-256-GCM ENCRYPTION */}
+              <div className="lg:col-span-7 rounded-[20px] border border-[#CBD5E1] bg-white p-6 sm:p-8 flex flex-col justify-between space-y-6 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)] transition-all duration-200 hover:border-[#4F46E5]/55">
+                <div className="space-y-2.5">
+                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#4F46E5]">
+                    A · AES-256-GCM ENCRYPTION
+                  </span>
+                  <h3 className="font-display text-2xl font-bold text-[#0F172A]">
+                    Sensitive data, protected.
+                  </h3>
+                  <p className="text-sm text-[#475569] leading-relaxed">
+                    PAN and Aadhaar values are encrypted using AES-256-GCM and masked in response views.
+                  </p>
                 </div>
-              );
-            })}
+
+                <div className="rounded-xl border border-[#334155] bg-[#0F172A] p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div className="rounded-lg border border-[#334155] bg-[#1E293B] px-3.5 py-2.5 flex items-center justify-between">
+                    <span className="text-[#CBD5E1]">PAN (Masked)</span>
+                    <span className="font-mono font-semibold text-[#34D399]">ABCDE****F</span>
+                  </div>
+                  <div className="rounded-lg border border-[#334155] bg-[#1E293B] px-3.5 py-2.5 flex items-center justify-between">
+                    <span className="text-[#CBD5E1]">Aadhaar (Masked)</span>
+                    <span className="font-mono font-semibold text-[#34D399]">XXXX-XXXX-4821</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* B. JWT AUTHENTICATION */}
+              <div className="lg:col-span-5 rounded-[20px] border border-[#CBD5E1] bg-white p-6 sm:p-8 flex flex-col justify-between space-y-6 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)] transition-all duration-200 hover:border-[#4F46E5]/55">
+                <div className="space-y-2.5">
+                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#4F46E5]">
+                    B · JWT AUTHENTICATION
+                  </span>
+                  <h3 className="font-display text-2xl font-bold text-[#0F172A]">
+                    Authenticated access.
+                  </h3>
+                  <p className="text-sm text-[#475569] leading-relaxed">
+                    JWT-based authentication helps protect access to authorized CloudForms workspaces and APIs.
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-[#334155] bg-[#0F172A] px-4 py-3 flex items-center justify-between gap-2 text-xs">
+                  <span className="inline-flex items-center gap-2 font-mono text-white">
+                    <Lock className="w-3.5 h-3.5 text-[#818CF8]" />
+                    Signed Bearer Session
+                  </span>
+                  <span className="font-mono text-[11px] text-[#34D399]">Authorized</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Row 2: 5 cols (Google reCAPTCHA v3) + 7 cols (Server-Side Validation & Ownership) */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+              {/* C. GOOGLE reCAPTCHA v3 */}
+              <div className="lg:col-span-5 rounded-[20px] border border-[#CBD5E1] bg-white p-6 sm:p-8 flex flex-col justify-between space-y-6 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)] transition-all duration-200 hover:border-[#4F46E5]/55">
+                <div className="space-y-2.5">
+                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#4F46E5]">
+                    C · GOOGLE reCAPTCHA v3
+                  </span>
+                  <h3 className="font-display text-2xl font-bold text-[#0F172A]">
+                    Protection against automated abuse.
+                  </h3>
+                  <p className="text-sm text-[#475569] leading-relaxed">
+                    Google reCAPTCHA v3 helps assess suspicious form-submission activity.
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-[#334155] bg-[#0F172A] px-4 py-3 flex items-center justify-between gap-2 text-xs">
+                  <span className="inline-flex items-center gap-2 font-mono text-white">
+                    <Bot className="w-3.5 h-3.5 text-[#818CF8]" />
+                    Risk Assessment Token
+                  </span>
+                  <span className="font-mono text-[11px] text-[#818CF8]">Server-verified</span>
+                </div>
+              </div>
+
+              {/* D. SERVER-SIDE VALIDATION & OWNERSHIP */}
+              <div className="lg:col-span-7 rounded-[20px] border border-[#CBD5E1] bg-white p-6 sm:p-8 flex flex-col justify-between space-y-6 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)] transition-all duration-200 hover:border-[#4F46E5]/55">
+                <div className="space-y-2.5">
+                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#4F46E5]">
+                    D · SERVER-SIDE VALIDATION &amp; OWNERSHIP
+                  </span>
+                  <h3 className="font-display text-2xl font-bold text-[#0F172A]">
+                    Validation where it matters.
+                  </h3>
+                  <p className="text-sm text-[#475569] leading-relaxed">
+                    Server-side validation and ownership checks help ensure requests are processed according to the application&apos;s rules and permissions.
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-[#334155] bg-[#0F172A] p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div className="rounded-lg border border-[#334155] bg-[#1E293B] px-3.5 py-2.5 flex items-center justify-between">
+                    <span className="text-[#CBD5E1]">Schema Rules</span>
+                    <span className="font-mono text-[#34D399]">Enforced</span>
+                  </div>
+                  <div className="rounded-lg border border-[#334155] bg-[#1E293B] px-3.5 py-2.5 flex items-center justify-between">
+                    <span className="text-[#CBD5E1]">Workspace Scope</span>
+                    <span className="font-mono text-[#818CF8]">Owner-isolated</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Refined Technical Trust Indicators Strip */}
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5">
+            {[
+              'AES-256-GCM',
+              'JWT Authentication',
+              'Google reCAPTCHA v3',
+              'Server-side Validation',
+              'Masked Sensitive Data',
+            ].map((label) => (
+              <span
+                key={label}
+                className="rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-1.5 text-xs font-mono font-medium text-[#0F172A]"
+              >
+                {label}
+              </span>
+            ))}
           </div>
         </RevealBlock>
       </section>

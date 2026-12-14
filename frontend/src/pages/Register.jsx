@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { GoogleLogin } from '@react-oauth/google';
@@ -27,10 +27,20 @@ const Register = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const { register, loginWithGoogle, loading } = useAuth();
+  const { register, loginWithGoogle, loading, isAuthenticated, authSyncing, user } = useAuth();
   const { toast } = useToast();
   const { executeRecaptcha } = useGoogleReCaptcha();
   const navigate = useNavigate();
+
+  const getRoleDestination = (role) => {
+    if (role === 'superadmin') return '/admin';
+    if (role === 'user') return '/dashboard';
+    return '/';
+  };
+
+  if (isAuthenticated && !authSyncing && user?.role) {
+    return <Navigate to={getRoleDestination(user.role)} replace />;
+  }
 
   const handleGoogleSuccess = async (credentialResponse) => {
     setError('');
@@ -52,8 +62,13 @@ const Register = () => {
 
     const result = await loginWithGoogle(idToken, null, recaptchaToken);
     if (result.success) {
-      toast.success('Workspace ready!');
-      navigate('/dashboard');
+      const dest = getRoleDestination(result.user?.role);
+      toast.success(
+        result.user?.role === 'superadmin'
+          ? 'Signed in to CloudForms Admin Console.'
+          : 'Workspace ready!'
+      );
+      navigate(dest, { replace: true });
     } else {
       setError(result.message);
     }

@@ -82,7 +82,7 @@ const Navbar = () => {
           {/* Brand Logo & Name */}
           <div className="flex items-center gap-8">
             <Link
-              to={isAuthenticated ? '/dashboard' : '/'}
+              to={isAuthenticated ? (user?.role === 'superadmin' ? '/admin' : '/dashboard') : '/'}
               className="flex items-center gap-2.5 transition-opacity hover:opacity-90 group shrink-0"
             >
               <div className="flex h-9 w-9 items-center justify-center rounded-xl overflow-hidden bg-[#FFFFFF] border border-[#E2E8F0] p-1 group-hover:scale-105 transition-transform duration-micro">
@@ -148,42 +148,58 @@ const Navbar = () => {
               </nav>
             )}
 
-            {/* Desktop Navigation for Authenticated Creators */}
+            {/* Desktop Navigation for Authenticated Users (Role-Separated) */}
             {isAuthenticated && !isPublicForm && (
               <nav className="hidden md:flex items-center space-x-1" aria-label="Workspace quick navigation">
-                <Link
-                  to="/dashboard"
-                  className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors duration-micro flex items-center gap-1.5 ${
-                    location.pathname === '/dashboard'
-                      ? 'bg-[#4F46E5]/15 text-[#4F46E5] font-semibold'
-                      : 'text-[#64748B] hover:text-[#0F172A] hover:bg-[#FFFFFF]'
-                  }`}
-                >
-                  <LayoutDashboard className="h-4 w-4" />
-                  Dashboard
-                </Link>
-                <Link
-                  to="/forms/new"
-                  className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors duration-micro flex items-center gap-1.5 ${
-                    location.pathname === '/forms/new'
-                      ? 'bg-[#4F46E5]/15 text-[#4F46E5] font-semibold'
-                      : 'text-[#64748B] hover:text-[#0F172A] hover:bg-[#FFFFFF]'
-                  }`}
-                >
-                  <Plus className="h-4 w-4" />
-                  New Form
-                </Link>
-                <Link
-                  to="/pricing"
-                  className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors duration-micro flex items-center gap-1.5 ${
-                    location.pathname === '/pricing' || location.pathname === '/dashboard/pricing'
-                      ? 'bg-[#4F46E5]/15 text-[#4F46E5] font-semibold'
-                      : 'text-[#64748B] hover:text-[#0F172A] hover:bg-[#FFFFFF]'
-                  }`}
-                >
-                  <Sparkles className="h-4 w-4 text-[#4F46E5]" />
-                  Pricing
-                </Link>
+                {user?.role === 'superadmin' ? (
+                  <Link
+                    to="/admin"
+                    className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors duration-micro flex items-center gap-1.5 ${
+                      location.pathname.startsWith('/admin')
+                        ? 'bg-[#4F46E5]/15 text-[#4F46E5] font-semibold'
+                        : 'text-[#64748B] hover:text-[#0F172A] hover:bg-[#FFFFFF]'
+                    }`}
+                  >
+                    <ShieldCheck className="h-4 w-4 text-[#4F46E5]" />
+                    Admin Console
+                  </Link>
+                ) : (
+                  <>
+                    <Link
+                      to="/dashboard"
+                      className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors duration-micro flex items-center gap-1.5 ${
+                        location.pathname === '/dashboard'
+                          ? 'bg-[#4F46E5]/15 text-[#4F46E5] font-semibold'
+                          : 'text-[#64748B] hover:text-[#0F172A] hover:bg-[#FFFFFF]'
+                      }`}
+                    >
+                      <LayoutDashboard className="h-4 w-4" />
+                      Dashboard
+                    </Link>
+                    <Link
+                      to="/forms/new"
+                      className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors duration-micro flex items-center gap-1.5 ${
+                        location.pathname === '/forms/new'
+                          ? 'bg-[#4F46E5]/15 text-[#4F46E5] font-semibold'
+                          : 'text-[#64748B] hover:text-[#0F172A] hover:bg-[#FFFFFF]'
+                      }`}
+                    >
+                      <Plus className="h-4 w-4" />
+                      New Form
+                    </Link>
+                    <Link
+                      to="/pricing"
+                      className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors duration-micro flex items-center gap-1.5 ${
+                        location.pathname === '/pricing' || location.pathname === '/dashboard/pricing'
+                          ? 'bg-[#4F46E5]/15 text-[#4F46E5] font-semibold'
+                          : 'text-[#64748B] hover:text-[#0F172A] hover:bg-[#FFFFFF]'
+                      }`}
+                    >
+                      <Sparkles className="h-4 w-4 text-[#4F46E5]" />
+                      Pricing
+                    </Link>
+                  </>
+                )}
               </nav>
             )}
           </div>
@@ -193,12 +209,21 @@ const Navbar = () => {
             {isAuthenticated ? (
               !isPublicForm && (
                 <>
-                  <Link to="/forms/new" className="hidden sm:inline-flex">
-                    <Button size="sm" className="h-9 px-4 text-xs sm:text-sm font-semibold">
-                      <Plus className="h-4 w-4" />
-                      <span>Create Form</span>
-                    </Button>
-                  </Link>
+                  {user?.role === 'superadmin' ? (
+                    <Link to="/admin" className="hidden sm:inline-flex">
+                      <Button size="sm" className="h-9 px-4 text-xs sm:text-sm font-semibold">
+                        <ShieldCheck className="h-4 w-4" />
+                        <span>Admin Console</span>
+                      </Button>
+                    </Link>
+                  ) : (
+                    <Link to="/forms/new" className="hidden sm:inline-flex">
+                      <Button size="sm" className="h-9 px-4 text-xs sm:text-sm font-semibold">
+                        <Plus className="h-4 w-4" />
+                        <span>Create Form</span>
+                      </Button>
+                    </Link>
+                  )}
 
                   <div className="hidden sm:block h-6 w-px bg-[#E2E8F0] mx-0.5" />
 
@@ -222,26 +247,29 @@ const Navbar = () => {
                         <p className="text-xs font-semibold text-[#0F172A] truncate">{user?.name}</p>
                         <p className="text-[11px] text-[#64748B] truncate">{user?.email}</p>
                       </div>
-                      <DropdownMenuItem
-                        onClick={() => navigate('/dashboard')}
-                        className={location.pathname === '/dashboard' ? 'bg-[#4F46E5]/15 text-[#4F46E5] font-semibold' : ''}
-                      >
-                        <LayoutDashboard className="h-3.5 w-3.5 mr-2 text-[#4F46E5]" />
-                        Dashboard
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => navigate('/forms/new')}>
-                        <Plus className="h-3.5 w-3.5 mr-2 text-[#0284C7]" />
-                        New Form
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => navigate('/pricing')}>
-                        <Sparkles className="h-3.5 w-3.5 mr-2 text-[#4F46E5]" />
-                        Pricing
-                      </DropdownMenuItem>
-                      {user?.role === 'superadmin' && (
+                      {user?.role === 'superadmin' ? (
                         <DropdownMenuItem onClick={() => navigate('/admin')}>
-                          <ShieldCheck className="h-3.5 w-3.5 mr-2 text-[#0284C7]" />
-                          Super Admin
+                          <ShieldCheck className="h-3.5 w-3.5 mr-2 text-[#4F46E5]" />
+                          Admin Console
                         </DropdownMenuItem>
+                      ) : (
+                        <>
+                          <DropdownMenuItem
+                            onClick={() => navigate('/dashboard')}
+                            className={location.pathname === '/dashboard' ? 'bg-[#4F46E5]/15 text-[#4F46E5] font-semibold' : ''}
+                          >
+                            <LayoutDashboard className="h-3.5 w-3.5 mr-2 text-[#4F46E5]" />
+                            Dashboard
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => navigate('/forms/new')}>
+                            <Plus className="h-3.5 w-3.5 mr-2 text-[#0284C7]" />
+                            New Form
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => navigate('/pricing')}>
+                            <Sparkles className="h-3.5 w-3.5 mr-2 text-[#4F46E5]" />
+                            Pricing
+                          </DropdownMenuItem>
+                        </>
                       )}
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
@@ -346,59 +374,73 @@ const Navbar = () => {
                 <p className="text-xs font-bold text-[#0F172A]">{user?.name}</p>
                 <p className="text-[11px] text-[#64748B] truncate">{user?.email}</p>
               </div>
-              <Link
-                to="/dashboard"
-                onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium ${
-                  location.pathname === '/dashboard'
-                    ? 'bg-[#4F46E5]/15 text-[#4F46E5] font-semibold'
-                    : 'text-[#0F172A] hover:bg-[#F1F5F9]'
-                }`}
-              >
-                <LayoutDashboard className="h-4 w-4 text-[#4F46E5]" />
-                Dashboard
-              </Link>
-              <Link
-                to="/forms/new"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#0F172A] hover:bg-[#F1F5F9]"
-              >
-                <Plus className="h-4 w-4 text-[#0284C7]" />
-                New Form
-              </Link>
-              <Link
-                to="/pricing"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#0F172A] hover:bg-[#F1F5F9]"
-              >
-                <Sparkles className="h-4 w-4 text-[#4F46E5]" />
-                Pricing
-              </Link>
-              {user?.role === 'superadmin' && (
-                <Link
-                  to="/admin"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#0F172A] hover:bg-[#F1F5F9]"
-                >
-                  <ShieldCheck className="h-4 w-4 text-[#0284C7]" />
-                  Super Admin
-                </Link>
+              {user?.role === 'superadmin' ? (
+                <>
+                  <Link
+                    to="/admin"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#0F172A] hover:bg-[#F1F5F9]"
+                  >
+                    <ShieldCheck className="h-4 w-4 text-[#4F46E5]" />
+                    Admin Console
+                  </Link>
+                  <div className="pt-3 border-t border-[#E2E8F0] space-y-2">
+                    <button
+                      onClick={handleLogout}
+                      className="flex items-center justify-center gap-2 w-full px-3.5 py-2.5 rounded-lg text-sm font-semibold text-[#EF4444] hover:bg-[#EF4444]/10 transition-colors"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      Logout
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <Link
+                    to="/dashboard"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium ${
+                      location.pathname === '/dashboard'
+                        ? 'bg-[#4F46E5]/15 text-[#4F46E5] font-semibold'
+                        : 'text-[#0F172A] hover:bg-[#F1F5F9]'
+                    }`}
+                  >
+                    <LayoutDashboard className="h-4 w-4 text-[#4F46E5]" />
+                    Dashboard
+                  </Link>
+                  <Link
+                    to="/forms/new"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#0F172A] hover:bg-[#F1F5F9]"
+                  >
+                    <Plus className="h-4 w-4 text-[#0284C7]" />
+                    New Form
+                  </Link>
+                  <Link
+                    to="/pricing"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#0F172A] hover:bg-[#F1F5F9]"
+                  >
+                    <Sparkles className="h-4 w-4 text-[#4F46E5]" />
+                    Pricing
+                  </Link>
+                  <div className="pt-3 border-t border-[#E2E8F0] space-y-2">
+                    <Link to="/forms/new" onClick={() => setMobileMenuOpen(false)}>
+                      <Button className="w-full">
+                        <Plus className="h-4 w-4 mr-1.5" />
+                        Create Form
+                      </Button>
+                    </Link>
+                    <button
+                      onClick={handleLogout}
+                      className="flex items-center justify-center gap-2 w-full px-3.5 py-2.5 rounded-lg text-sm font-semibold text-[#EF4444] hover:bg-[#EF4444]/10 transition-colors"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      Logout
+                    </button>
+                  </div>
+                </>
               )}
-              <div className="pt-3 border-t border-[#E2E8F0] space-y-2">
-                <Link to="/forms/new" onClick={() => setMobileMenuOpen(false)}>
-                  <Button className="w-full">
-                    <Plus className="h-4 w-4 mr-1.5" />
-                    Create Form
-                  </Button>
-                </Link>
-                <button
-                  onClick={handleLogout}
-                  className="flex items-center justify-center gap-2 w-full px-3.5 py-2.5 rounded-lg text-sm font-semibold text-[#EF4444] hover:bg-[#EF4444]/10 transition-colors"
-                >
-                  <LogOut className="h-4 w-4" />
-                  Logout
-                </button>
-              </div>
             </>
           )}
         </div>

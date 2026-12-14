@@ -1,8 +1,9 @@
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 const path = require('path');
 const sequelize = require('./config/db');
-const { uploadsDir } = require('./middleware/uploadMiddleware');
+const { serveProtectedUpload } = require('./controllers/fileController');
 
 const authRoutes = require('./routes/authRoutes');
 const planRoutes = require('./routes/planRoutes');
@@ -17,6 +18,15 @@ const adminRoutes = require('./routes/adminRoutes');
 const errorMiddleware = require('./middleware/errorMiddleware');
 
 const app = express();
+
+// Security headers (CSP disabled on API server so Google Sign-In, reCAPTCHA, and Razorpay work cleanly on frontend)
+app.use(
+  helmet({
+    contentSecurityPolicy: false,
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+    crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
+  })
+);
 
 // Trust proxy configuration for environments behind reverse proxies (Nginx, Cloudflare, etc.)
 // Disabled by default to prevent client IP spoofing via arbitrary X-Forwarded-For headers
@@ -65,8 +75,8 @@ app.use(
 );
 app.use(express.urlencoded({ extended: true }));
 
-// Serve static uploaded files (images, documents)
-app.use('/uploads', express.static(uploadsDir));
+// Serve uploaded files with ownership/token access control and safe headers
+app.get('/uploads/:filename', serveProtectedUpload);
 
 async function handleHealthCheck(req, res) {
   const dialect = sequelize.getDialect();

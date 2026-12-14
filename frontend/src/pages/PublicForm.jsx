@@ -291,9 +291,10 @@ const PublicForm = () => {
   const getFilePreviewUrl = (val) => {
     if (!val) return '';
     const apiBase = import.meta.env.VITE_BACKEND_URL || '';
-    if (typeof val === 'object' && val.url) {
-      if (val.url.startsWith('http')) return val.url;
-      const cleanPath = val.url.startsWith('/') ? val.url : '/' + val.url;
+    if (typeof val === 'object' && (val.previewUrl || val.url)) {
+      const targetUrl = val.previewUrl || val.url;
+      if (targetUrl.startsWith('http')) return targetUrl;
+      const cleanPath = targetUrl.startsWith('/') ? targetUrl : '/' + targetUrl;
       return `${apiBase}${cleanPath}`;
     }
     if (typeof val === 'string') {

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Component, Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { AdminScopeProvider } from './context/AdminScopeContext';
@@ -10,28 +10,70 @@ import AdminRoute from './components/AdminRoute';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Register from './pages/Register';
-import Dashboard from './pages/Dashboard';
-import MyForms from './pages/MyForms';
-import FormEditor from './pages/FormEditor';
-import FormBuilder from './pages/FormBuilder';
-import FormPreview from './pages/FormPreview';
 import PublicForm from './pages/PublicForm';
-import Responses from './pages/Responses';
-import ResponsesOverview from './pages/ResponsesOverview';
 import PricingPage from './pages/PricingPage';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService';
 import NotFound from './pages/NotFound';
-import AdminDashboard from './pages/admin/AdminDashboard';
-import AdminUsers from './pages/admin/AdminUsers';
-import AdminForms from './pages/admin/AdminForms';
-import AdminResponses from './pages/admin/AdminResponses';
-import AdminSubscriptions from './pages/admin/AdminSubscriptions';
-import AdminPayments from './pages/admin/AdminPayments';
-import AdminRevenue from './pages/admin/AdminRevenue';
-import AdminWebhooks from './pages/admin/AdminWebhooks';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { GoogleReCaptchaProvider } from 'react-google-recaptcha-v3';
+
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const MyForms = lazy(() => import('./pages/MyForms'));
+const FormEditor = lazy(() => import('./pages/FormEditor'));
+const FormBuilder = lazy(() => import('./pages/FormBuilder'));
+const FormPreview = lazy(() => import('./pages/FormPreview'));
+const Responses = lazy(() => import('./pages/Responses'));
+const ResponsesOverview = lazy(() => import('./pages/ResponsesOverview'));
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
+const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'));
+const AdminForms = lazy(() => import('./pages/admin/AdminForms'));
+const AdminResponses = lazy(() => import('./pages/admin/AdminResponses'));
+const AdminSubscriptions = lazy(() => import('./pages/admin/AdminSubscriptions'));
+const AdminPayments = lazy(() => import('./pages/admin/AdminPayments'));
+const AdminRevenue = lazy(() => import('./pages/admin/AdminRevenue'));
+const AdminWebhooks = lazy(() => import('./pages/admin/AdminWebhooks'));
+
+class RouteErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-[60vh] flex flex-col items-center justify-center p-6 text-center space-y-3">
+          <p className="font-display text-base font-semibold text-[#0F172A]">
+            Unable to load this view
+          </p>
+          <p className="text-xs text-[#64748B] max-w-sm">
+            A network interruption or updated release prevented this page from loading.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="px-4 py-2 rounded-lg bg-[#4F46E5] text-white text-xs font-semibold hover:bg-[#4338CA] transition-colors cursor-pointer"
+          >
+            Reload Page
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+const RouteFallback = () => (
+  <div className="min-h-[60vh] flex items-center justify-center p-6" role="status" aria-live="polite">
+    <div className="flex flex-col items-center gap-3 text-center">
+      <div className="h-7 w-7 rounded-full border-2 border-[#E2E8F0] border-t-[#4F46E5] animate-spin motion-reduce:animate-none" />
+      <p className="text-xs font-medium text-[#64748B]">Loading CloudForms...</p>
+    </div>
+  </div>
+);
 
 const GOOGLE_CLIENT_ID =
   import.meta.env.VITE_GOOGLE_CLIENT_ID ||
@@ -60,7 +102,9 @@ function App() {
                 <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col">
               <Navbar />
               <main className="flex-1 flex flex-col min-h-0">
-                <Routes>
+                <RouteErrorBoundary>
+                  <Suspense fallback={<RouteFallback />}>
+                    <Routes>
               {/* Public Marketing Landing, Pricing & Legal Pages */}
               <Route path="/" element={<Landing />} />
               <Route path="/pricing" element={<PricingPage />} />
@@ -224,7 +268,9 @@ function App() {
 
               {/* Catch-all 404 route */}
               <Route path="*" element={<NotFound />} />
-            </Routes>
+                    </Routes>
+                  </Suspense>
+                </RouteErrorBoundary>
               </main>
             </div>
               </ToastProvider>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { GoogleLogin } from '@react-oauth/google';
@@ -23,10 +23,20 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
-  const { login, loginWithGoogle, loading } = useAuth();
+  const { login, loginWithGoogle, loading, isAuthenticated, authSyncing, user } = useAuth();
   const { toast } = useToast();
   const { executeRecaptcha } = useGoogleReCaptcha();
   const navigate = useNavigate();
+
+  const getRoleDestination = (role) => {
+    if (role === 'superadmin') return '/admin';
+    if (role === 'user') return '/dashboard';
+    return '/';
+  };
+
+  if (isAuthenticated && !authSyncing && user?.role) {
+    return <Navigate to={getRoleDestination(user.role)} replace />;
+  }
 
   const handleGoogleSuccess = async (credentialResponse) => {
     setError('');
@@ -47,8 +57,13 @@ const Login = () => {
 
     const result = await loginWithGoogle(idToken, null, recaptchaToken);
     if (result.success) {
-      toast.success('Signed in to your CloudForms workspace.');
-      navigate('/dashboard');
+      const dest = getRoleDestination(result.user?.role);
+      toast.success(
+        result.user?.role === 'superadmin'
+          ? 'Signed in to CloudForms Admin Console.'
+          : 'Signed in to your CloudForms workspace.'
+      );
+      navigate(dest, { replace: true });
     } else {
       setError(result.message);
     }
@@ -78,8 +93,13 @@ const Login = () => {
 
     const result = await login(email.trim(), password, recaptchaToken);
     if (result.success) {
-      toast.success('Welcome back to CloudForms.');
-      navigate('/dashboard');
+      const dest = getRoleDestination(result.user?.role);
+      toast.success(
+        result.user?.role === 'superadmin'
+          ? 'Welcome back to CloudForms Admin Console.'
+          : 'Welcome back to CloudForms.'
+      );
+      navigate(dest, { replace: true });
     } else {
       setError(result.message);
     }

@@ -5,6 +5,7 @@ const path = require('path');
 const os = require('os');
 const formFieldController = require('../controllers/formFieldController');
 const authMiddleware = require('../middleware/authMiddleware');
+const requireCreator = require('../middleware/creatorMiddleware');
 
 // Multer temporary storage configuration for testing uploads
 const upload = multer({
@@ -12,8 +13,8 @@ const upload = multer({
   limits: { fileSize: 100 * 1024 * 1024 }, // 100MB max limit
 });
 
-// Protect all form field routes
-router.use(authMiddleware);
+// Protect all form field routes (Creator workspace only)
+router.use(authMiddleware, requireCreator);
 
 // Form field endpoints
 router.post('/:formId/fields', formFieldController.createField);

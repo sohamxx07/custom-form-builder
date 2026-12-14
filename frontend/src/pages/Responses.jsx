@@ -223,7 +223,7 @@ const Responses = () => {
       const apiBase = import.meta.env.VITE_BACKEND_URL || '';
       const trimmed = val.trim();
       const ext = trimmed.split('.').pop()?.toLowerCase();
-      const isImage = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'].includes(ext);
+      const isImage = ['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(ext);
       let url = '';
       if (trimmed.startsWith('http')) {
         url = trimmed;

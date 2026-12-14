@@ -1,49 +1,117 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, AlertCircle, RefreshCw, Inbox, Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
+export const AdminAnimatedValue = ({
+  value = 0,
+  formattedFallback = null,
+  prefix = '',
+  suffix = '',
+  decimals = 0,
+  duration = 650,
+  delay = 0,
+}) => {
+  const numericTarget = typeof value === 'number' && Number.isFinite(value) ? value : null;
+  const [displayValue, setDisplayValue] = useState(numericTarget ?? 0);
+  const hasAnimatedRef = useRef(false);
+
+  useEffect(() => {
+    if (numericTarget === null) return undefined;
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReduced || hasAnimatedRef.current) {
+      setDisplayValue(numericTarget);
+      hasAnimatedRef.current = true;
+      return undefined;
+    }
+
+    let rafId = null;
+    let timeoutId = null;
+
+    const startAnimation = () => {
+      const startTime = performance.now();
+      const step = (now) => {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        // cubic-bezier(0.22, 1, 0.36, 1)-like easeOutQuart
+        const eased = 1 - Math.pow(1 - t, 4);
+        const current = numericTarget * eased;
+        setDisplayValue(current);
+        if (t < 1) {
+          rafId = requestAnimationFrame(step);
+        } else {
+          setDisplayValue(numericTarget);
+          hasAnimatedRef.current = true;
+        }
+      };
+      rafId = requestAnimationFrame(step);
+    };
+
+    if (delay > 0) {
+      timeoutId = setTimeout(startAnimation, delay);
+    } else {
+      startAnimation();
+    }
+
+    return () => {
+      if (timeoutId) clearTimeout(timeoutId);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, [numericTarget, duration, delay]);
+
+  if (numericTarget === null) {
+    return <>{formattedFallback ?? '—'}</>;
+  }
+
+  const formatted =
+    decimals > 0
+      ? displayValue.toLocaleString('en-IN', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals,
+        })
+      : Math.round(displayValue).toLocaleString('en-IN');
+
+  return (
+    <>
+      {prefix}
+      {formatted}
+      {suffix}
+    </>
+  );
+};
+
 const TONE_MAP = {
   indigo: {
-    iconBox: 'bg-[#4D766B]/12 text-[#4D766B] border-[#4D766B]/25',
-    dot: 'bg-[#4D766B]',
-    bar: 'bg-[#4D766B]',
-    topAccent: 'from-[#4D766B]/70 via-[#4D766B]/20 to-transparent',
+    iconBox: 'bg-[#EEF2FF] text-[#4F46E5] border-[#C7D2FE]',
+    bar: 'bg-[#4F46E5]',
   },
   cyan: {
-    iconBox: 'bg-[#D97757]/12 text-[#D97757] border-[#D97757]/25',
-    dot: 'bg-[#D97757]',
-    bar: 'bg-[#D97757]',
-    topAccent: 'from-[#D97757]/75 via-[#D97757]/20 to-transparent',
+    iconBox: 'bg-[#F0F9FF] text-[#0284C7] border-[#BAE6FD]',
+    bar: 'bg-[#0284C7]',
   },
   blue: {
-    iconBox: 'bg-[#4D766B]/12 text-[#4D766B] border-[#4D766B]/25',
-    dot: 'bg-[#4D766B]',
-    bar: 'bg-[#4D766B]',
-    topAccent: 'from-[#4D766B]/75 via-[#4D766B]/20 to-transparent',
+    iconBox: 'bg-[#EEF2FF] text-[#4F46E5] border-[#C7D2FE]',
+    bar: 'bg-[#4F46E5]',
   },
   emerald: {
-    iconBox: 'bg-[#368467]/12 text-[#368467] border-[#368467]/25',
-    dot: 'bg-[#368467]',
-    bar: 'bg-[#368467]',
-    topAccent: 'from-[#368467]/75 via-[#368467]/20 to-transparent',
+    iconBox: 'bg-[#ECFDF5] text-[#10B981] border-[#A7F3D0]',
+    bar: 'bg-[#10B981]',
   },
   amber: {
-    iconBox: 'bg-[#B98137]/12 text-[#B98137] border-[#B98137]/25',
-    dot: 'bg-[#B98137]',
-    bar: 'bg-[#B98137]',
-    topAccent: 'from-[#B98137]/75 via-[#B98137]/20 to-transparent',
+    iconBox: 'bg-[#FFFBEB] text-[#D97706] border-[#FDE68A]',
+    bar: 'bg-[#F59E0B]',
   },
   rose: {
-    iconBox: 'bg-[#C45C55]/12 text-[#C45C55] border-[#C45C55]/25',
-    dot: 'bg-[#C45C55]',
-    bar: 'bg-[#C45C55]',
-    topAccent: 'from-[#C45C55]/75 via-[#C45C55]/20 to-transparent',
+    iconBox: 'bg-[#FEF2F2] text-[#EF4444] border-[#FECACA]',
+    bar: 'bg-[#EF4444]',
   },
   slate: {
-    iconBox: 'bg-[#F1EFE9] text-[#292720] border-[#E7E3DA]',
-    dot: 'bg-[#68665F]',
-    bar: 'bg-[#68665F]',
-    topAccent: 'from-[#68665F]/50 via-[#68665F]/10 to-transparent',
+    iconBox: 'bg-[#F1F5F9] text-[#0F172A] border-[#CBD5E1]',
+    bar: 'bg-[#64748B]',
   },
 };
 
@@ -54,21 +122,23 @@ export const AdminPageHeader = ({
   scopeNotice = null,
   actions = null,
 }) => (
-  <header className="rounded-xl border border-[#E7E3DA] bg-gradient-to-br from-[#FFFFFF] via-[#F1EFE9] to-[#F7F5F0] px-5 py-5 sm:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-    <div className="min-w-0 space-y-1.5">
-      <div className="flex items-center gap-2 flex-wrap">
-        {badge && (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#4D766B]/12 border border-[#4D766B]/25 text-[11px] font-semibold text-[#4D766B]">
-            {badge}
-          </span>
-        )}
-        {scopeNotice}
-      </div>
-      <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#292720] leading-tight">
+  <header className="pb-4 border-b border-[#CBD5E1]/80 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+    <div className="min-w-0 space-y-1">
+      {(badge || scopeNotice) && (
+        <div className="flex items-center gap-2 flex-wrap">
+          {badge && (
+            <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#4F46E5]">
+              {badge}
+            </span>
+          )}
+          {scopeNotice}
+        </div>
+      )}
+      <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#0F172A] leading-tight">
         {title}
       </h1>
       {description && (
-        <p className="text-xs sm:text-sm text-[#68665F] leading-relaxed max-w-2xl">
+        <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed max-w-2xl">
           {description}
         </p>
       )}
@@ -87,23 +157,23 @@ export const AdminFilterToolbar = ({
   onReset = null,
   hasActiveFilters = false,
 }) => (
-  <div className="rounded-xl border border-[#E7E3DA] bg-[#FFFFFF] p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+  <div className="rounded-2xl border border-[#CBD5E1] bg-white p-3.5 sm:p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
     {onSearchChange && (
       <div className="relative w-full lg:max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#68665F] pointer-events-none" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B] pointer-events-none" />
         <input
           type="text"
           value={searchValue}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder={searchPlaceholder}
           aria-label={searchPlaceholder}
-          className="w-full h-9 pl-9 pr-8 rounded-lg border border-[#E7E3DA] bg-[#F7F5F0] text-xs sm:text-sm text-[#292720] placeholder:text-[#68665F]/70 focus:outline-none focus:border-[#4D766B] focus:ring-2 focus:ring-[#4D766B]/20 transition-colors duration-micro"
+          className="w-full h-9 pl-9 pr-8 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] text-xs sm:text-sm text-[#0F172A] placeholder:text-[#64748B]/75 focus:outline-none focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/15 transition-colors duration-200"
         />
         {searchValue && (
           <button
             type="button"
             onClick={() => onSearchChange('')}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#68665F] hover:text-[#292720] cursor-pointer"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A] cursor-pointer"
             aria-label="Clear search"
           >
             <X className="h-3.5 w-3.5" />
@@ -120,7 +190,7 @@ export const AdminFilterToolbar = ({
           variant="ghost"
           size="sm"
           onClick={onReset}
-          className="h-9 px-3 text-xs text-[#68665F] hover:text-[#292720]"
+          className="h-9 px-3 text-xs text-[#64748B] hover:text-[#0F172A]"
         >
           Reset
         </Button>
@@ -132,6 +202,11 @@ export const AdminFilterToolbar = ({
 export const AdminStatCard = ({
   label,
   value,
+  numericValue = null,
+  prefix = '',
+  suffix = '',
+  decimals = 0,
+  staggerIndex = 0,
   hint,
   icon: Icon,
   tone = 'blue',
@@ -141,26 +216,32 @@ export const AdminStatCard = ({
   const t = TONE_MAP[tone] || TONE_MAP.blue;
 
   return (
-    <div className="cf-card-admin group relative overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-5">
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${t.topAccent} opacity-80 group-hover:opacity-100 transition-opacity duration-micro`}
-      />
-
+    <div
+      className="group cf-card-admin cf-enter rounded-2xl border border-[#CBD5E1] bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col justify-between"
+      style={staggerIndex > 0 ? { animationDelay: `${staggerIndex * 60}ms` } : undefined}
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${t.dot}`} />
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#68665F] leading-snug">
-              {label}
-            </p>
-          </div>
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] leading-snug">
+            {label}
+          </p>
           <div className="mt-2.5 flex items-baseline gap-2.5 flex-wrap">
-            <p className="font-display text-3xl sm:text-[32px] leading-none font-bold tracking-tight text-[#292720] tabular-nums">
-              {value}
+            <p className="font-display text-3xl leading-none font-bold tracking-tight text-[#0F172A] tabular-nums">
+              {typeof numericValue === 'number' && Number.isFinite(numericValue) ? (
+                <AdminAnimatedValue
+                  value={numericValue}
+                  formattedFallback={value}
+                  prefix={prefix}
+                  suffix={suffix}
+                  decimals={decimals}
+                  delay={staggerIndex * 70}
+                />
+              ) : (
+                value
+              )}
             </p>
             {badge && (
-              <span className="inline-flex items-center rounded-full bg-[#F1EFE9] border border-[#E7E3DA] px-2 py-0.5 text-[10px] font-mono font-semibold text-[#292720]">
+              <span className="text-[11px] font-mono font-semibold text-[#4F46E5]">
                 {badge}
               </span>
             )}
@@ -169,25 +250,27 @@ export const AdminStatCard = ({
 
         {Icon && (
           <div
-            className={`h-8 w-8 rounded-lg border flex items-center justify-center shrink-0 transition-transform duration-micro group-hover:scale-105 ${t.iconBox}`}
+            className={`h-9 w-9 rounded-xl border flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${t.iconBox}`}
           >
             <Icon className="h-4 w-4" />
           </div>
         )}
       </div>
 
-      {typeof progress === 'number' && !Number.isNaN(progress) && (
-        <div className="mt-3.5 h-1.5 w-full rounded-full bg-[#F7F5F0] border border-[#E7E3DA] overflow-hidden">
-          <div
-            className={`h-full rounded-full transition-all duration-panel ${t.bar}`}
-            style={{ width: `${Math.max(4, Math.min(100, Math.round(progress)))}%` }}
-          />
-        </div>
-      )}
+      <div>
+        {typeof progress === 'number' && !Number.isNaN(progress) && (
+          <div className="mt-3.5 h-1.5 w-full rounded-full bg-[#F1F5F9] overflow-hidden">
+            <div
+              className={`h-full rounded-full transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${t.bar}`}
+              style={{ width: `${Math.max(4, Math.min(100, Math.round(progress)))}%` }}
+            />
+          </div>
+        )}
 
-      {hint && (
-        <p className="mt-2.5 text-xs text-[#68665F] leading-relaxed">{hint}</p>
-      )}
+        {hint && (
+          <p className="mt-2.5 text-xs text-[#64748B] leading-relaxed">{hint}</p>
+        )}
+      </div>
     </div>
   );
 };
@@ -201,18 +284,18 @@ export const AdminPanel = ({
   contentClassName = 'p-5',
 }) => (
   <section
-    className={`cf-card-admin rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] overflow-hidden flex flex-col ${className}`}
+    className={`rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden flex flex-col ${className}`}
   >
     {(title || description || actions) && (
-      <div className="px-5 py-4 border-b border-[#E7E3DA] bg-[#F1EFE9] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="px-5 py-4 border-b border-[#E2E8F0] bg-[#F8FAFC] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="min-w-0">
           {title && (
-            <h3 className="font-display text-sm sm:text-[15px] font-semibold text-[#292720] tracking-tight">
+            <h3 className="font-display text-sm sm:text-[15px] font-semibold text-[#0F172A] tracking-tight">
               {title}
             </h3>
           )}
           {description && (
-            <p className="text-xs text-[#68665F] mt-0.5 leading-snug">{description}</p>
+            <p className="text-xs text-[#64748B] mt-0.5 leading-snug">{description}</p>
           )}
         </div>
         {actions && <div className="shrink-0">{actions}</div>}
@@ -225,10 +308,10 @@ export const AdminPanel = ({
 export const AdminSectionHeader = ({ title, subtitle, right = null }) => (
   <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
     <div>
-      <h2 className="font-display text-xs sm:text-sm font-semibold uppercase tracking-wider text-[#292720]">
+      <h2 className="font-display text-xs sm:text-sm font-semibold uppercase tracking-wider text-[#0F172A]">
         {title}
       </h2>
-      {subtitle && <p className="text-xs text-[#68665F] mt-0.5">{subtitle}</p>}
+      {subtitle && <p className="text-xs text-[#64748B] mt-0.5">{subtitle}</p>}
     </div>
     {right && <div className="shrink-0">{right}</div>}
   </div>
@@ -237,24 +320,24 @@ export const AdminSectionHeader = ({ title, subtitle, right = null }) => (
 export const AdminStatusBadge = ({ status }) => {
   const s = String(status || '').toLowerCase();
   const map = {
-    active: { cls: 'bg-[#368467]/12 text-[#368467] border-[#368467]/30', dot: 'bg-[#368467]' },
-    published: { cls: 'bg-[#368467]/12 text-[#368467] border-[#368467]/30', dot: 'bg-[#368467]' },
-    captured: { cls: 'bg-[#368467]/12 text-[#368467] border-[#368467]/30', dot: 'bg-[#368467]' },
-    processed: { cls: 'bg-[#368467]/12 text-[#368467] border-[#368467]/30', dot: 'bg-[#368467]' },
-    manual: { cls: 'bg-[#4D766B]/12 text-[#4D766B] border-[#4D766B]/30', dot: 'bg-[#4D766B]' },
-    autopay: { cls: 'bg-[#D97757]/12 text-[#D97757] border-[#D97757]/30', dot: 'bg-[#D97757]' },
-    draft: { cls: 'bg-[#F1EFE9] text-[#68665F] border-[#E7E3DA]', dot: 'bg-[#68665F]' },
-    pending: { cls: 'bg-[#B98137]/12 text-[#B98137] border-[#B98137]/30', dot: 'bg-[#B98137]' },
-    created: { cls: 'bg-[#B98137]/12 text-[#B98137] border-[#B98137]/30', dot: 'bg-[#B98137]' },
-    authorized: { cls: 'bg-[#4D766B]/12 text-[#4D766B] border-[#4D766B]/30', dot: 'bg-[#4D766B]' },
-    past_due: { cls: 'bg-[#B98137]/15 text-[#B98137] border-[#B98137]/35', dot: 'bg-[#B98137]' },
-    ignored: { cls: 'bg-[#F1EFE9] text-[#68665F] border-[#E7E3DA]', dot: 'bg-[#68665F]' },
-    cancelled: { cls: 'bg-[#C45C55]/12 text-[#C45C55] border-[#C45C55]/30', dot: 'bg-[#C45C55]' },
-    failed: { cls: 'bg-[#C45C55]/12 text-[#C45C55] border-[#C45C55]/30', dot: 'bg-[#C45C55]' },
-    expired: { cls: 'bg-[#F1EFE9] text-[#68665F] border-[#E7E3DA]', dot: 'bg-[#68665F]' },
-    refunded: { cls: 'bg-[#F1EFE9] text-[#292720] border-[#E7E3DA]', dot: 'bg-[#68665F]' },
+    active: { cls: 'bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]', dot: 'bg-[#10B981]' },
+    published: { cls: 'bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]', dot: 'bg-[#10B981]' },
+    captured: { cls: 'bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]', dot: 'bg-[#10B981]' },
+    processed: { cls: 'bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]', dot: 'bg-[#10B981]' },
+    manual: { cls: 'bg-[#EEF2FF] text-[#4F46E5] border-[#C7D2FE]', dot: 'bg-[#4F46E5]' },
+    autopay: { cls: 'bg-[#F0F9FF] text-[#0284C7] border-[#BAE6FD]', dot: 'bg-[#0284C7]' },
+    draft: { cls: 'bg-[#F1F5F9] text-[#64748B] border-[#CBD5E1]', dot: 'bg-[#64748B]' },
+    pending: { cls: 'bg-[#FFFBEB] text-[#D97706] border-[#FDE68A]', dot: 'bg-[#F59E0B]' },
+    created: { cls: 'bg-[#FFFBEB] text-[#D97706] border-[#FDE68A]', dot: 'bg-[#F59E0B]' },
+    authorized: { cls: 'bg-[#EEF2FF] text-[#4F46E5] border-[#C7D2FE]', dot: 'bg-[#4F46E5]' },
+    past_due: { cls: 'bg-[#FFFBEB] text-[#D97706] border-[#FDE68A]', dot: 'bg-[#F59E0B]' },
+    ignored: { cls: 'bg-[#F1F5F9] text-[#64748B] border-[#CBD5E1]', dot: 'bg-[#64748B]' },
+    cancelled: { cls: 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]', dot: 'bg-[#EF4444]' },
+    failed: { cls: 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]', dot: 'bg-[#EF4444]' },
+    expired: { cls: 'bg-[#F1F5F9] text-[#64748B] border-[#CBD5E1]', dot: 'bg-[#64748B]' },
+    refunded: { cls: 'bg-[#F1F5F9] text-[#0F172A] border-[#CBD5E1]', dot: 'bg-[#64748B]' },
   };
-  const entry = map[s] || { cls: 'bg-[#F1EFE9] text-[#68665F] border-[#E7E3DA]', dot: 'bg-[#68665F]' };
+  const entry = map[s] || { cls: 'bg-[#F1F5F9] text-[#64748B] border-[#CBD5E1]', dot: 'bg-[#64748B]' };
   return (
     <span
       className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold capitalize border ${entry.cls}`}
@@ -268,16 +351,16 @@ export const AdminStatusBadge = ({ status }) => {
 export const AdminEnvironmentBadge = ({ gatewayMode }) => {
   const mode = String(gatewayMode || 'unknown').toLowerCase();
   const styles = {
-    live: 'bg-[#368467]/12 text-[#368467] border-[#368467]/30',
-    test: 'bg-[#B98137]/12 text-[#B98137] border-[#B98137]/30',
-    synthetic: 'bg-[#F1EFE9] text-[#68665F] border-[#E7E3DA]',
-    unknown: 'bg-[#F1EFE9] text-[#68665F] border-[#E7E3DA]',
+    live: 'bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]',
+    test: 'bg-[#FFFBEB] text-[#D97706] border-[#FDE68A]',
+    synthetic: 'bg-[#F1F5F9] text-[#64748B] border-[#CBD5E1]',
+    unknown: 'bg-[#F1F5F9] text-[#64748B] border-[#CBD5E1]',
   };
   const dots = {
-    live: 'bg-[#368467]',
-    test: 'bg-[#B98137]',
-    synthetic: 'bg-[#68665F]',
-    unknown: 'bg-[#68665F]',
+    live: 'bg-[#10B981]',
+    test: 'bg-[#F59E0B]',
+    synthetic: 'bg-[#64748B]',
+    unknown: 'bg-[#64748B]',
   };
   const labels = {
     live: 'Live',
@@ -300,10 +383,10 @@ export const AdminEnvironmentBadge = ({ gatewayMode }) => {
 export const AdminPagination = ({ pagination, onPageChange, loading = false }) => {
   if (!pagination || pagination.totalPages <= 1) return null;
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 text-xs text-[#68665F]">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 text-xs text-[#64748B]">
       <div>
-        Showing page <strong className="text-[#292720] font-mono">{pagination.page}</strong> of{' '}
-        <strong className="text-[#292720] font-mono">{pagination.totalPages}</strong> (
+        Showing page <strong className="text-[#0F172A] font-mono">{pagination.page}</strong> of{' '}
+        <strong className="text-[#0F172A] font-mono">{pagination.totalPages}</strong> (
         <span className="font-mono">{pagination.total}</span> total records)
       </div>
       <div className="flex items-center gap-2">
@@ -312,7 +395,7 @@ export const AdminPagination = ({ pagination, onPageChange, loading = false }) =
           size="sm"
           disabled={pagination.page <= 1 || loading}
           onClick={() => onPageChange(Math.max(1, pagination.page - 1))}
-          className="h-8 px-3 text-xs"
+          className="h-8 px-3 text-xs border-[#CBD5E1]"
         >
           <ChevronLeft className="h-3.5 w-3.5 mr-1" />
           Previous
@@ -322,7 +405,7 @@ export const AdminPagination = ({ pagination, onPageChange, loading = false }) =
           size="sm"
           disabled={pagination.page >= pagination.totalPages || loading}
           onClick={() => onPageChange(Math.min(pagination.totalPages, pagination.page + 1))}
-          className="h-8 px-3 text-xs"
+          className="h-8 px-3 text-xs border-[#CBD5E1]"
         >
           Next
           <ChevronRight className="h-3.5 w-3.5 ml-1" />
@@ -338,26 +421,26 @@ export const AdminLoadingState = ({ label = 'Loading administrator data...' }) =
       {[0, 1, 2, 3].map((i) => (
         <div
           key={i}
-          className="rounded-xl border border-[#E7E3DA] bg-[#FFFFFF] p-5 space-y-3"
+          className="rounded-2xl border border-[#CBD5E1] bg-white p-5 space-y-3"
         >
-          <div className="h-3 w-28 rounded bg-[#F1EFE9] animate-pulse motion-reduce:animate-none" />
-          <div className="h-8 w-20 rounded bg-[#F1EFE9] animate-pulse motion-reduce:animate-none" />
-          <div className="h-3 w-36 rounded bg-[#F7F5F0] animate-pulse motion-reduce:animate-none" />
+          <div className="h-3 w-28 rounded cf-shimmer" />
+          <div className="h-8 w-20 rounded cf-shimmer" />
+          <div className="h-3 w-36 rounded cf-shimmer" />
         </div>
       ))}
     </div>
-    <div className="rounded-xl border border-[#E7E3DA] bg-[#FFFFFF] p-6 space-y-3">
-      <div className="h-4 w-44 rounded bg-[#F1EFE9] animate-pulse motion-reduce:animate-none" />
-      <div className="h-24 w-full rounded-xl bg-[#F7F5F0] border border-[#E7E3DA] animate-pulse motion-reduce:animate-none" />
-      <p className="text-xs text-[#68665F] pt-1">{label}</p>
+    <div className="rounded-2xl border border-[#CBD5E1] bg-white p-6 space-y-3">
+      <div className="h-4 w-44 rounded cf-shimmer" />
+      <div className="h-24 w-full rounded-xl cf-shimmer border border-[#E2E8F0]" />
+      <p className="text-xs text-[#64748B] pt-1">{label}</p>
     </div>
   </div>
 );
 
 export const AdminErrorState = ({ message, onRetry }) => (
-  <div className="rounded-xl border border-[#C45C55]/30 bg-[#C45C55]/10 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#292720]">
+  <div className="rounded-2xl border border-[#FECACA] bg-[#FEF2F2] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#0F172A]">
     <div className="flex items-center gap-3">
-      <div className="h-8 w-8 rounded-lg bg-[#C45C55]/15 text-[#C45C55] border border-[#C45C55]/30 flex items-center justify-center shrink-0">
+      <div className="h-8 w-8 rounded-lg bg-[#EF4444]/15 text-[#EF4444] border border-[#FECACA] flex items-center justify-center shrink-0">
         <AlertCircle className="h-4 w-4" />
       </div>
       <span className="font-medium leading-relaxed">{message}</span>
@@ -367,7 +450,7 @@ export const AdminErrorState = ({ message, onRetry }) => (
         size="sm"
         variant="outline"
         onClick={onRetry}
-        className="h-8 text-xs shrink-0 border-[#C45C55]/35 text-[#C45C55] hover:bg-[#C45C55]/10"
+        className="h-8 text-xs shrink-0 border-[#FECACA] text-[#DC2626] hover:bg-[#FEE2E2]"
       >
         <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
         Retry
@@ -377,13 +460,13 @@ export const AdminErrorState = ({ message, onRetry }) => (
 );
 
 export const AdminEmptyState = ({ icon: Icon = Inbox, title, description, action = null }) => (
-  <div className="rounded-xl border border-dashed border-[#E7E3DA] bg-[#F7F5F0]/70 p-10 text-center space-y-2.5">
-    <div className="h-11 w-11 rounded-xl bg-[#FFFFFF] border border-[#E7E3DA] flex items-center justify-center mx-auto">
-      <Icon className="h-5 w-5 text-[#68665F]" />
+  <div className="rounded-2xl border border-dashed border-[#CBD5E1] bg-white p-10 text-center space-y-2.5">
+    <div className="h-11 w-11 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] flex items-center justify-center mx-auto">
+      <Icon className="h-5 w-5 text-[#64748B]" />
     </div>
-    <p className="font-display text-sm font-semibold text-[#292720]">{title}</p>
+    <p className="font-display text-sm font-semibold text-[#0F172A]">{title}</p>
     {description && (
-      <p className="text-xs text-[#68665F] max-w-md mx-auto leading-relaxed">{description}</p>
+      <p className="text-xs text-[#64748B] max-w-md mx-auto leading-relaxed">{description}</p>
     )}
     {action && <div className="pt-2">{action}</div>}
   </div>
@@ -411,24 +494,24 @@ export const AdminDetailPanel = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#F7F5F0]/75 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex justify-end bg-[#0F172A]/50 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-label={title || 'Detail inspector'}
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-xl h-full bg-[#FFFFFF] border-l border-[#E7E3DA] shadow-2xl flex flex-col animate-in slide-in-from-right duration-panel motion-reduce:animate-none"
+        className="relative w-full max-w-xl h-full bg-white border-l border-[#CBD5E1] shadow-2xl flex flex-col animate-in slide-in-from-right duration-200 motion-reduce:animate-none"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-5 py-4 border-b border-[#E7E3DA] bg-[#F1EFE9] flex items-start justify-between gap-3 shrink-0">
+        <div className="px-5 py-4 border-b border-[#E2E8F0] bg-[#F8FAFC] flex items-start justify-between gap-3 shrink-0">
           <div className="min-w-0 space-y-1">
             {badge && <div>{badge}</div>}
-            <h2 className="font-display text-base sm:text-lg font-semibold text-[#292720] truncate">
+            <h2 className="font-display text-base sm:text-lg font-semibold text-[#0F172A] truncate">
               {title}
             </h2>
             {subtitle && (
-              <p className="text-xs text-[#68665F] truncate">{subtitle}</p>
+              <p className="text-xs text-[#64748B] truncate">{subtitle}</p>
             )}
           </div>
           <Button
@@ -436,7 +519,7 @@ export const AdminDetailPanel = ({
             variant="ghost"
             size="icon"
             onClick={onClose}
-            className="h-8 w-8 rounded-lg text-[#68665F] hover:text-[#292720] hover:bg-[#F1EFE9] shrink-0"
+            className="h-8 w-8 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-[#E2E8F0]/60 shrink-0"
             aria-label="Close detail panel"
           >
             <X className="h-4 w-4" />
@@ -446,7 +529,7 @@ export const AdminDetailPanel = ({
         <div className="flex-1 overflow-y-auto p-5 space-y-5">{children}</div>
 
         {footer && (
-          <div className="px-5 py-3.5 border-t border-[#E7E3DA] bg-[#F1EFE9] flex items-center justify-end gap-2 shrink-0">
+          <div className="px-5 py-3.5 border-t border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-end gap-2 shrink-0">
             {footer}
           </div>
         )}

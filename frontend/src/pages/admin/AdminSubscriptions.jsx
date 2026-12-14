@@ -76,13 +76,13 @@ const AdminSubscriptions = () => {
         </Button>
       }
     >
-      <div className="space-y-5">
+      <div className="space-y-5 cf-enter">
         <AdminPageHeader
           badge="Admin Console · Subscriptions"
           title="Subscription Lifecycle &amp; Entitlements"
           description="Monitor active, expired, cancelled, and past-due subscriptions across Manual one-time passes and AutoPay mandates."
           scopeNotice={
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#D97757]/12 border border-[#D97757]/25 text-[11px] font-semibold text-[#D97757]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#4F46E5]/12 border border-[#4F46E5]/25 text-[11px] font-semibold text-[#4F46E5]">
               <ShieldCheck className="h-3 w-3" />
               72h AutoPay-Only Grace Policy
             </span>
@@ -90,10 +90,10 @@ const AdminSubscriptions = () => {
         />
 
         {/* Filters */}
-        <div className="rounded-xl border border-[#E7E3DA] bg-[#FFFFFF] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="rounded-xl border border-[#CBD5E1] bg-[#FFFFFF] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1 max-w-md">
             <div className="relative flex-1">
-              <Search className="h-4 w-4 text-[#68665F] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-4 w-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -110,7 +110,7 @@ const AdminSubscriptions = () => {
             <select
               value={planFilter}
               onChange={(e) => setPlanFilter(e.target.value)}
-              className="h-9 rounded-lg border border-[#E7E3DA] bg-[#F7F5F0] px-3 text-xs font-medium text-[#292720] focus:outline-none focus:border-[#4D766B]"
+              className="h-9 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 text-xs font-medium text-[#0F172A] focus:outline-none focus:border-[#4F46E5]"
               aria-label="Filter by plan"
             >
               <option value="pro_only">Pro Subscriptions Only</option>
@@ -122,7 +122,7 @@ const AdminSubscriptions = () => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-9 rounded-lg border border-[#E7E3DA] bg-[#F7F5F0] px-3 text-xs font-medium text-[#292720] focus:outline-none focus:border-[#4D766B]"
+              className="h-9 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 text-xs font-medium text-[#0F172A] focus:outline-none focus:border-[#4F46E5]"
               aria-label="Filter by status"
             >
               <option value="all">All Statuses</option>
@@ -136,7 +136,7 @@ const AdminSubscriptions = () => {
             <select
               value={methodFilter}
               onChange={(e) => setMethodFilter(e.target.value)}
-              className="h-9 rounded-lg border border-[#E7E3DA] bg-[#F7F5F0] px-3 text-xs font-medium text-[#292720] focus:outline-none focus:border-[#4D766B]"
+              className="h-9 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 text-xs font-medium text-[#0F172A] focus:outline-none focus:border-[#4F46E5]"
               aria-label="Filter by billing method"
             >
               <option value="all">All Methods</option>
@@ -157,11 +157,11 @@ const AdminSubscriptions = () => {
             description="Clear or broaden your status and plan filters to view more records."
           />
         ) : (
-          <AdminPanel contentClassName="p-4 sm:p-5 space-y-4">
+          <AdminPanel contentClassName="p-0">
             {/* Desktop Table */}
-            <div className="hidden md:block overflow-x-auto rounded-xl border border-[#E7E3DA]">
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#F7F5F0] text-[#68665F] border-b border-[#E7E3DA]">
+                <thead className="bg-[#F8FAFC] text-[#64748B] border-b border-[#CBD5E1]">
                   <tr>
                     <th className="py-3 px-3.5 font-semibold">User</th>
                     <th className="py-3 px-3.5 font-semibold">Plan &amp; Interval</th>
@@ -174,22 +174,22 @@ const AdminSubscriptions = () => {
                     <th className="py-3 px-3.5 font-semibold">Gateway Sub ID</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E7E3DA]">
+                <tbody className="divide-y divide-[#CBD5E1]">
                   {subscriptions.map((sub) => (
-                    <tr key={sub.id} className="hover:bg-[#F1EFE9]/60 transition-colors duration-micro">
+                    <tr key={sub.id} className="hover:bg-[#F1F5F9]/60 transition-colors duration-micro">
                       <td className="py-3 px-3.5">
-                        <div className="font-semibold text-[#292720]">{sub.user?.name || 'User'}</div>
-                        <div className="text-[11px] text-[#68665F]">{sub.user?.email || '—'}</div>
+                        <div className="font-semibold text-[#0F172A]">{sub.user?.name || 'User'}</div>
+                        <div className="text-[11px] text-[#64748B]">{sub.user?.email || '—'}</div>
                       </td>
                       <td className="py-3 px-3.5">
-                        <div className="font-semibold text-[#292720]">{sub.planName}</div>
-                        <div className="text-[11px] text-[#68665F] capitalize">{sub.billingInterval}</div>
+                        <div className="font-semibold text-[#0F172A]">{sub.planName}</div>
+                        <div className="text-[11px] text-[#64748B] capitalize">{sub.billingInterval}</div>
                       </td>
                       <td className="py-3 px-3.5">
                         <div className="flex flex-col gap-1 items-start">
                           <AdminStatusBadge status={sub.effectiveStatus} />
                           {sub.inGracePeriod && (
-                            <span className="text-[10px] font-semibold text-[#B98137]">In 72h Grace</span>
+                            <span className="text-[10px] font-semibold text-[#F59E0B]">In 72h Grace</span>
                           )}
                         </div>
                       </td>
@@ -199,13 +199,13 @@ const AdminSubscriptions = () => {
                       <td className="py-3 px-3.5">
                         <AdminEnvironmentBadge gatewayMode={sub.gatewayMode} />
                       </td>
-                      <td className="py-3 px-3.5 text-[#68665F]">
+                      <td className="py-3 px-3.5 text-[#64748B]">
                         {sub.currentPeriodStart ? new Date(sub.currentPeriodStart).toLocaleDateString() : '—'}
                       </td>
-                      <td className="py-3 px-3.5 text-[#292720] font-medium">
+                      <td className="py-3 px-3.5 text-[#0F172A] font-medium">
                         {sub.currentPeriodEnd ? new Date(sub.currentPeriodEnd).toLocaleDateString() : 'Lifetime'}
                       </td>
-                      <td className="py-3 px-3.5 text-[11px] text-[#68665F]">
+                      <td className="py-3 px-3.5 text-[11px] text-[#64748B]">
                         {sub.cancelAtPeriodEnd
                           ? 'Scheduled at cycle end'
                           : sub.cancelledAt
@@ -214,7 +214,7 @@ const AdminSubscriptions = () => {
                           ? 'Access expired'
                           : '—'}
                       </td>
-                      <td className="py-3 px-3.5 font-mono text-[11px] text-[#68665F]">
+                      <td className="py-3 px-3.5 font-mono text-[11px] text-[#64748B]">
                         {sub.razorpaySubscriptionId || '—'}
                       </td>
                     </tr>
@@ -224,33 +224,33 @@ const AdminSubscriptions = () => {
             </div>
 
             {/* Mobile Cards */}
-            <div className="md:hidden space-y-3">
+            <div className="md:hidden p-4 space-y-3">
               {subscriptions.map((sub) => (
                 <div
                   key={sub.id}
-                  className="rounded-xl border border-[#E7E3DA] bg-[#F7F5F0]/70 p-4 space-y-3 text-xs"
+                  className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC]/70 p-4 space-y-3 text-xs"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="font-semibold text-[#292720] truncate">{sub.user?.name || 'User'}</p>
-                      <p className="text-[11px] text-[#68665F] truncate">{sub.user?.email || '—'}</p>
+                      <p className="font-semibold text-[#0F172A] truncate">{sub.user?.name || 'User'}</p>
+                      <p className="text-[11px] text-[#64748B] truncate">{sub.user?.email || '—'}</p>
                     </div>
                     <AdminEnvironmentBadge gatewayMode={sub.gatewayMode} />
                   </div>
 
                   <div className="flex items-center flex-wrap gap-1.5">
-                    <span className="font-semibold text-[#292720] mr-1">{sub.planName}</span>
+                    <span className="font-semibold text-[#0F172A] mr-1">{sub.planName}</span>
                     <AdminStatusBadge status={sub.effectiveStatus} />
                     <AdminStatusBadge status={sub.billingMethod} />
                     {sub.inGracePeriod && (
-                      <span className="text-[10px] font-semibold text-[#B98137]">In 72h Grace</span>
+                      <span className="text-[10px] font-semibold text-[#F59E0B]">In 72h Grace</span>
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-[#E7E3DA] text-[11px] text-[#68665F]">
+                  <div className="flex items-center justify-between pt-2 border-t border-[#CBD5E1] text-[11px] text-[#64748B]">
                     <span>
                       Access until:{' '}
-                      <strong className="text-[#292720]">
+                      <strong className="text-[#0F172A]">
                         {sub.currentPeriodEnd ? new Date(sub.currentPeriodEnd).toLocaleDateString() : 'Lifetime'}
                       </strong>
                     </span>
@@ -260,14 +260,16 @@ const AdminSubscriptions = () => {
               ))}
             </div>
 
-            <AdminPagination
-              pagination={pagination}
-              loading={loading}
-              onPageChange={(nextPage) => {
-                setPage(nextPage);
-                fetchSubscriptions(nextPage);
-              }}
-            />
+            <div className="px-5 py-3.5 border-t border-[#E2E8F0] bg-[#F8FAFC]">
+              <AdminPagination
+                pagination={pagination}
+                loading={loading}
+                onPageChange={(nextPage) => {
+                  setPage(nextPage);
+                  fetchSubscriptions(nextPage);
+                }}
+              />
+            </div>
           </AdminPanel>
         )}
       </div>

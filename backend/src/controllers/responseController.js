@@ -7,6 +7,7 @@ const {
   buildExportFilename,
   streamResponsesWorkbook,
 } = require('../utils/excelExportService');
+const { attachSignedFileUrls } = require('../utils/fileAccess');
 
 // GET /api/forms/:formId/responses - Get all responses for a form belonging to the creator
 const getFormResponses = async (req, res) => {
@@ -55,7 +56,7 @@ const getFormResponses = async (req, res) => {
     const parsedResponses = responses
       .map((r) => {
         const answersObj = parseAnswersSafely(r.answers);
-        const maskedAnswers = maskAnswersObject(answersObj, form.fields);
+        const maskedAnswers = attachSignedFileUrls(maskAnswersObject(answersObj, form.fields));
         return {
           id: r.id,
           formId: r.formId,

@@ -2,9 +2,10 @@ const express = require('express');
 const router = express.Router();
 const paymentController = require('../controllers/paymentController');
 const authMiddleware = require('../middleware/authMiddleware');
+const requireCreator = require('../middleware/creatorMiddleware');
 
-// All payment history and invoice endpoints require authentication
-router.use(authMiddleware);
+// All payment history and invoice endpoints require Creator authentication
+router.use(authMiddleware, requireCreator);
 
 // GET /api/payments/history - Paginated payment history with filtering
 router.get('/history', paymentController.getPaymentHistory);
