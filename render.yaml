@@ -16,7 +16,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: NODE_VERSION
-        value: "20"
+        value: "24.22.1"
       - key: TRUST_PROXY
         value: "1"
       - key: UPLOADS_DIR
