@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const path = require('path');
+const fs = require('fs');
 const sequelize = require('./config/db');
 const { serveProtectedUpload } = require('./controllers/fileController');
 
@@ -127,6 +128,25 @@ app.use('/api/forms', formFieldRoutes);
 app.use('/api/forms', responseRoutes);
 app.use('/api/public', publicRoutes);
 app.use('/api/admin', adminRoutes);
+
+// Serve built React frontend assets from backend/public on /
+const publicDir = path.resolve(__dirname, '..', 'public');
+const publicIndexPath = path.join(publicDir, 'index.html');
+
+app.use(express.static(publicDir));
+
+// SPA fallback for client-side React Router routes (excluding API and uploads routes)
+app.use((req, res, next) => {
+  if (
+    (req.method === 'GET' || req.method === 'HEAD') &&
+    !req.path.startsWith('/api') &&
+    !req.path.startsWith('/uploads') &&
+    fs.existsSync(publicIndexPath)
+  ) {
+    return res.sendFile(publicIndexPath);
+  }
+  return next();
+});
 
 // 404 fallback handler for unmatched routes
 app.use((req, res) => {

@@ -6,7 +6,7 @@ const sequelize = require('./src/config/db');
 const app = require('./src/app');
 const runMigration = require('./src/config/migrate');
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 2324;
 
 async function startServer() {
   try {
