@@ -77,7 +77,7 @@ const RouteFallback = () => (
 
 const GOOGLE_CLIENT_ID =
   import.meta.env.VITE_GOOGLE_CLIENT_ID ||
-  '772530598573-ijkns1v0lheg4a9s4rhidovsthtrqtrr.apps.googleusercontent.com';
+  '114026142642-ne0la9oonohi6839j5pumrrknkcrvhij.apps.googleusercontent.com';
 
 const RECAPTCHA_SITE_KEY =
   import.meta.env.VITE_RECAPTCHA_SITE_KEY ||

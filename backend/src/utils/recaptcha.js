@@ -15,6 +15,8 @@ const DEFAULT_ALLOWED_HOSTNAMES = [
   'localhost:5000',
   'test',
   'cloudforms.dev',
+  'forms.cloudregex.com',
+  'cloudregex.com',
 ];
 
 /**
