@@ -81,7 +81,7 @@ const GOOGLE_CLIENT_ID =
 
 const RECAPTCHA_SITE_KEY =
   import.meta.env.VITE_RECAPTCHA_SITE_KEY ||
-  '6LeAijkuAAAAAP-QctdrPJdsmgTXfFwGPbPIVlh_';
+  '6LfIFkkuAAAAAEfutWgFGJptsbicmisEp487trZB';
 
 function App() {
   return (
