@@ -28,11 +28,9 @@ import {
 } from 'lucide-react';
 import { DEFAULT_THEME, sanitizeTheme, isThemeDark, isTextLight, isColorDark } from '../lib/themePresets';
 import { getFieldIconComponent } from '../lib/fieldIcons';
-import { useGoogleReCaptcha } from 'react-google-recaptcha-v3';
 
 const PublicForm = () => {
   const { slug } = useParams();
-  const { executeRecaptcha } = useGoogleReCaptcha();
 
   const [form, setForm] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -248,19 +246,9 @@ const PublicForm = () => {
       return;
     }
 
-    let recaptchaToken = null;
-    if (executeRecaptcha) {
-      try {
-        recaptchaToken = await executeRecaptcha('public_form_submit');
-      } catch (captchaErr) {
-        console.error('reCAPTCHA error during public form submission:', captchaErr);
-      }
-    }
-
     try {
       const response = await api.post(`/public/forms/${slug}/submit`, {
         answers,
-        recaptchaToken,
       });
 
       setSubmitted(true);

@@ -3,7 +3,6 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { GoogleLogin } from '@react-oauth/google';
-import { useGoogleReCaptcha } from 'react-google-recaptcha-v3';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -25,7 +24,6 @@ const Login = () => {
   const [error, setError] = useState('');
   const { login, loginWithGoogle, loading, isAuthenticated, authSyncing, user } = useAuth();
   const { toast } = useToast();
-  const { executeRecaptcha } = useGoogleReCaptcha();
   const navigate = useNavigate();
 
   const getRoleDestination = (role) => {
@@ -46,16 +44,7 @@ const Login = () => {
       return;
     }
 
-    let recaptchaToken = null;
-    if (executeRecaptcha) {
-      try {
-        recaptchaToken = await executeRecaptcha('google_login');
-      } catch (captchaErr) {
-        console.error('reCAPTCHA error during Google sign-in:', captchaErr);
-      }
-    }
-
-    const result = await loginWithGoogle(idToken, null, recaptchaToken);
+    const result = await loginWithGoogle(idToken);
     if (result.success) {
       const dest = getRoleDestination(result.user?.role);
       toast.success(
@@ -82,16 +71,7 @@ const Login = () => {
       return;
     }
 
-    let recaptchaToken = null;
-    if (executeRecaptcha) {
-      try {
-        recaptchaToken = await executeRecaptcha('login');
-      } catch (captchaErr) {
-        console.error('reCAPTCHA error during login:', captchaErr);
-      }
-    }
-
-    const result = await login(email.trim(), password, recaptchaToken);
+    const result = await login(email.trim(), password);
     if (result.success) {
       const dest = getRoleDestination(result.user?.role);
       toast.success(

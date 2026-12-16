@@ -16,7 +16,6 @@ import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService';
 import NotFound from './pages/NotFound';
 import { GoogleOAuthProvider } from '@react-oauth/google';
-import { GoogleReCaptchaProvider } from 'react-google-recaptcha-v3';
 
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const MyForms = lazy(() => import('./pages/MyForms'));
@@ -79,22 +78,10 @@ const GOOGLE_CLIENT_ID =
   import.meta.env.VITE_GOOGLE_CLIENT_ID ||
   '114026142642-ne0la9oonohi6839j5pumrrknkcrvhij.apps.googleusercontent.com';
 
-const RECAPTCHA_SITE_KEY =
-  import.meta.env.VITE_RECAPTCHA_SITE_KEY ||
-  '6LfIFkkuAAAAAEfutWgFGJptsbicmisEp487trZB';
-
 function App() {
   return (
     <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-      <GoogleReCaptchaProvider
-        reCaptchaKey={RECAPTCHA_SITE_KEY}
-        scriptProps={{
-          async: true,
-          defer: true,
-          appendTo: 'head',
-        }}
-      >
-        <Router>
+      <Router>
           <ScrollManager />
           <AuthProvider>
             <AdminScopeProvider>
@@ -277,8 +264,7 @@ function App() {
             </AdminScopeProvider>
           </AuthProvider>
         </Router>
-  </GoogleReCaptchaProvider>
-</GoogleOAuthProvider>
+    </GoogleOAuthProvider>
   );
 }
 

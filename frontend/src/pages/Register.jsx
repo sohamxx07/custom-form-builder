@@ -3,7 +3,6 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { GoogleLogin } from '@react-oauth/google';
-import { useGoogleReCaptcha } from 'react-google-recaptcha-v3';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -29,7 +28,6 @@ const Register = () => {
   const [success, setSuccess] = useState('');
   const { register, loginWithGoogle, loading, isAuthenticated, authSyncing, user } = useAuth();
   const { toast } = useToast();
-  const { executeRecaptcha } = useGoogleReCaptcha();
   const navigate = useNavigate();
 
   const getRoleDestination = (role) => {
@@ -51,16 +49,7 @@ const Register = () => {
       return;
     }
 
-    let recaptchaToken = null;
-    if (executeRecaptcha) {
-      try {
-        recaptchaToken = await executeRecaptcha('google_login');
-      } catch (captchaErr) {
-        console.error('reCAPTCHA error during Google sign-up:', captchaErr);
-      }
-    }
-
-    const result = await loginWithGoogle(idToken, null, recaptchaToken);
+    const result = await loginWithGoogle(idToken);
     if (result.success) {
       const dest = getRoleDestination(result.user?.role);
       toast.success(
@@ -98,16 +87,7 @@ const Register = () => {
       return;
     }
 
-    let recaptchaToken = null;
-    if (executeRecaptcha) {
-      try {
-        recaptchaToken = await executeRecaptcha('register');
-      } catch (captchaErr) {
-        console.error('reCAPTCHA error during registration:', captchaErr);
-      }
-    }
-
-    const result = await register(name.trim(), email.trim(), password, recaptchaToken);
+    const result = await register(name.trim(), email.trim(), password);
     if (result.success) {
       setSuccess('Account created successfully! Redirecting to sign in...');
       toast.success('Account created! Redirecting to login.');
